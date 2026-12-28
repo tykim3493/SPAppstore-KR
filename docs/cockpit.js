@@ -28,35 +28,39 @@
   const ALL_SHORTCUTS = ['wheel', 'fuel', 'naver', 'news', 'web', 'game'];
 
   const NAV_PROVIDERS = {
-    tmap:  { label: '티맵',       color: '#2563eb', text: '#ffffff', route: ['#1d4ed8', '#3b82f6', '#7dd3fc'] },
-    kakao: { label: '카카오내비', color: '#facc15', text: '#1e293b', route: ['#ca8a04', '#facc15', '#fef08a'] },
-    naver: { label: '네이버지도', color: '#03c75a', text: '#ffffff', route: ['#047857', '#03c75a', '#6ee7b7'] },
+    tmap:  { label: 'TMAP',     short: 'TMAP',   turnBg: '#009c5b', turnSub: '#065f3c', turnText: '#ffffff', route: ['#0078ff', '#00b2ff', '#7dd3fc'] },
+    kakao: { label: '카카오내비', short: '카카오', turnBg: '#1e3a8a', turnSub: '#172554', turnText: '#facc15', route: ['#ca8a04', '#facc15', '#fef08a'] },
+    naver: { label: '네이버지도', short: '네이버', turnBg: '#03c75a', turnSub: '#047857', turnText: '#ffffff', route: ['#059669', '#03c75a', '#6ee7b7'] },
   };
   const MUSIC_PROVIDERS = {
-    melon:   { label: '멜론',     short: '멜론',   accent: '#00cd3c', text: '#052010' },
-    ytmusic: { label: 'YT뮤직',   short: 'YT뮤직', accent: '#ff2e55', text: '#ffffff' },
-    spotify: { label: '스포티파이', short: '스포티', accent: '#1ed760', text: '#052010' },
-    apple:   { label: '애플뮤직', short: '애플',   accent: '#fa2d48', text: '#ffffff' },
+    melon:   { label: '멜론',     short: '멜론',   accent: '#00cd3c', text: '#052010', tag: 'Melon FLAC' },
+    ytmusic: { label: 'YT Music', short: 'YTMusic', accent: '#ff0033', text: '#ffffff', tag: 'YouTube Music' },
+    spotify: { label: 'Spotify',  short: 'Spotify', accent: '#1db954', text: '#052010', tag: 'Spotify Lossless' },
+    apple:   { label: 'Music',    short: 'Music',   accent: '#fa2d48', text: '#ffffff', tag: 'Apple Music' },
   };
 
   const ROUTES = {
-    office: { name: '성수 연무장길', dist: '350m 우회전', road: '테헤란로', eta: '13:18 · 8.6km', limit: 60, speed: 58, arrow: '↱' },
-    home:   { name: '반포자이',      dist: '600m 좌회전', road: '신반포로', eta: '13:25 · 14.8km', limit: 70, speed: 64, arrow: '↰' },
-    pangyo: { name: '판교 테크노밸리', dist: '1.2km 직진', road: '경부고속도로', eta: '13:34 · 21.4km', limit: 100, speed: 94, arrow: '↑' },
+    office: { name: '성수 오피스',    label: '성수 오피스',    dist: '350m', turnLabel: '우회전', nextDist: '1.2km', nextRoad: '영동대교 남단', road: '성수 연무장길', etaMin: 18, etaKm: '8.6km', eta: '18분 · 8.6km', limit: 60, speed: 58, camDist: '420m', arrow: '↱', nextArrow: '↑' },
+    home:   { name: '반포자이',       label: '반포자이',       dist: '600m', turnLabel: '좌회전', nextDist: '2.4km', nextRoad: '올림픽대로 진입', road: '신반포로',     etaMin: 24, etaKm: '14.8km', eta: '24분 · 14.8km', limit: 70, speed: 64, camDist: '650m', arrow: '↰', nextArrow: '↱' },
+    pangyo: { name: '판교 테크노밸리', label: '판교 테크노밸리', dist: '1.2km', turnLabel: '직진',   nextDist: '4.8km', nextRoad: '판교IC 진출',     road: '경부고속도로', etaMin: 31, etaKm: '21.4km', eta: '31분 · 21.4km', limit: 100, speed: 94, camDist: '1.1km', arrow: '↑', nextArrow: '↱' },
   };
 
   const TRACKS = [
     {
-      title: '밤양갱', artist: '비비 (BIBI)', grad: 'linear-gradient(135deg,#00cd3c,#0d9488)', short: 'BG', dur: 146,
+      title: '밤양갱', artist: '비비 (BIBI)', album: '밤양갱 · Single', grad: 'linear-gradient(135deg,#00cd3c,#0d9488)', bg: '#0c2620', glow: '#14b8a6', short: 'BG', dur: 146, artId: 'yanggaeng',
       lyrics: ['떠나는 길에 네가 내게 말했지', '너는 바라는 게 너무나 많아', '달디달고 달디달고 달디단 밤양갱', '내가 먹고 싶었던 건 달디단 밤양갱'],
     },
     {
-      title: 'APT.', artist: '로제 & Bruno Mars', grad: 'linear-gradient(135deg,#f43f5e,#fb7185)', short: 'AP', dur: 170,
+      title: 'APT.', artist: '로제 & Bruno Mars', album: 'rosie · Single', grad: 'linear-gradient(135deg,#f43f5e,#fb7185)', bg: '#2d0d1c', glow: '#f43f5e', short: 'AP', dur: 170, artId: 'apt',
       lyrics: ['채영이가 좋아하는 랜덤 게임', '아파트 아파트, 아파트 아파트', "Kiss your face, I'll see you tonight", "Don't you want me like I want you, baby"],
     },
     {
-      title: 'Welcome to the Show', artist: 'DAY6', grad: 'linear-gradient(135deg,#3182f6,#6366f1)', short: 'D6', dur: 217,
+      title: 'Welcome to the Show', artist: 'DAY6', album: 'Fourever · Mini', grad: 'linear-gradient(135deg,#3182f6,#6366f1)', bg: '#101c3a', glow: '#3b82f6', short: 'D6', dur: 217, artId: 'day6',
       lyrics: ['이젠 혼자가 아닐 무대', '너무나 감격스러워 끝없는 가능성 중에', 'Welcome to the show', '함께할 이 순간을 기억해 줘'],
+    },
+    {
+      title: 'Whiplash', artist: 'aespa', album: 'Whiplash · Mini', grad: 'linear-gradient(135deg,#475569,#0f172a)', bg: '#111622', glow: '#94a3b8', short: 'ae', dur: 183, artId: 'whiplash',
+      lyrics: ['One look give em whiplash', 'Beat drop with a big flash', '집중해 좀 더 Think fast', '이유 넌 이해 못 해'],
     },
   ];
 
@@ -180,6 +184,7 @@
         carplaySize: r.carplaySize === 'oem' ? 'oem' : 'full',
         autoBoot: r.autoBoot !== false,
         autoCarplay: r.autoCarplay !== false,
+        homePill: r.homePill !== false,
         dimMapOn: r.dimMapOn !== false,
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
         dimFit: r.dimFit === 1 ? 1 : 0, // 0: inward text/safeArea on 100% full map (default), 1: shrink whole frame
@@ -195,7 +200,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', autoBoot: true, autoCarplay: true, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -208,6 +213,12 @@
   let page = 'home';            // 'home' | 'weather' | 'fuel' | 'car' | 'web' | 'android' | 'aa' | 'setup' | 'game' | 'waiting'
   let setupTab = 0;             // 0: 테마, 1: 홈, 2: 연결, 3: 계기판, 4: 차량
   let cpView = 'cp-dash';       // 'cp-dash' | 'cp-nav' | 'cp-music' | 'cp-apps'
+  let melonTab = 'now';         // 'now' | 'library' | 'top100' | 'rec'
+  let navMuted = false;
+  let likedTracks = { 0: true };
+  let shuffleOn = false;
+  let repeatOn = false;
+  const climateState = { leftTemp: 21.0, rightTemp: 21.0, leftSeat: 2, rightSeat: 0, auto: true, fan: 3 };
   let phoneMode = 'iphone';     // 'iphone' | 'android' | 'none'
   let offlineMode = false;
   let doorWarning = false;
@@ -280,23 +291,187 @@
     return `<img class="lv-wall-bg" src="${wallSrc}" alt="" aria-hidden="true" draggable="false" /><span class="lv-wall-scrim" aria-hidden="true"></span>`;
   }
 
+  function fmtArrivalKst(addMin) {
+    const d = new Date(Date.now() + (addMin || 18) * 60000);
+    const parts = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit', hour12: true }).format(d);
+    return `${parts} 도착`;
+  }
+
+  function fmtClimateTemp(t) {
+    if (t <= 16.0) return 'LO';
+    if (t >= 28.0) return 'HI';
+    return `${t.toFixed(1)}°`;
+  }
+
+  function renderVolvoSeatSvg(level, flip) {
+    const bar = (n, x) => `<rect x="${x}" y="${level >= n ? 14 : 16}" width="2.4" height="${level >= n ? 6 : 4}" rx="1.2" fill="${level >= n ? '#f97316' : 'rgba(255,255,255,0.22)'}"/>`;
+    const glow = level > 0 ? ' filter="url(#none)"' : '';
+    return `<svg class="sc-seat-svg" viewBox="0 0 28 24" aria-hidden="true"${flip ? ' style="transform:scaleX(-1)"' : ''}>
+      <path d="M8.5 5.2c0-.9.7-1.6 1.6-1.6h1.2c.8 0 1.5.6 1.6 1.4l.9 8.6h6.4c1 0 1.8.8 1.8 1.8v1.1c0 .8-.7 1.5-1.5 1.5H10.5c-1 0-1.9-.8-2-1.8L8.5 5.2z" fill="none" stroke="${level > 0 ? '#f8fafc' : 'rgba(226,232,240,0.68)'}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M12.2 12.2h6.8" stroke="rgba(226,232,240,0.3)" stroke-width="1" stroke-linecap="round"/>
+      <g${glow}>${bar(1, 13)}${bar(2, 16.8)}${bar(3, 20.6)}</g>
+    </svg>`;
+  }
+
+  function renderSensusChrome() {
+    const statusEl = document.querySelector('.sensus-status');
+    const c = getCity();
+    if (statusEl) {
+      const online = !offlineMode;
+      statusEl.innerHTML = `
+        <div class="st-left">
+          <span class="st-sig ${online ? '' : 'off'}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="st-lte">${online ? 'LTE' : '오프'}</span>
+          <svg class="st-ico ${online ? 'on' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.2 6.4a8.2 8.2 0 0 1 11.6 0"/><path d="M4.6 9a5 5 0 0 1 6.8 0"/><circle cx="8" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+          <svg class="st-ico ${phoneMode !== 'none' ? 'on' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M8 2.2v11.6l3.4-3L5 5.2"/><path d="M8 2.2l3.4 3L5 10.8"/></svg>
+        </div>
+        <span class="st-handle" aria-hidden="true"></span>
+        <div class="st-right">
+          <span class="st-temp js-st-temp">${c.temp.toFixed(1)}°</span>
+          <span class="st-clock" id="simClock">${kstTime()}</span>
+        </div>`;
+    }
+
+    const climEl = document.querySelector('.sensus-climate');
+    if (climEl) {
+      const lt = climateState.leftTemp, rt = climateState.rightTemp;
+      const dotCol = (t) => t <= 19.0 ? '#38bdf8' : t >= 23.0 ? '#fb923c' : '#cbd5e1';
+      climEl.innerHTML = `
+        <div class="sc-zone left">
+          <button class="sc-seat-btn ${climateState.leftSeat > 0 ? 'lit' : ''}" data-clim="l-seat" aria-label="운전석 열선시트 ${climateState.leftSeat}단">
+            ${renderVolvoSeatSvg(climateState.leftSeat, false)}
+            <span class="sc-heat-bars">${[1,2,3].map(n => `<i class="${climateState.leftSeat >= n ? 'on' : ''}"></i>`).join('')}</span>
+          </button>
+          <div class="sc-temp-ctrl">
+            <button class="sc-step" data-clim="l-dn" aria-label="운전석 온도 내림">−</button>
+            <span class="sc-temp-val"><strong>${fmtClimateTemp(lt)}</strong><i style="background:${dotCol(lt)}"></i></span>
+            <button class="sc-step" data-clim="l-up" aria-label="운전석 온도 올림">+</button>
+          </div>
+        </div>
+        <button class="sc-center" data-clim="fan" aria-label="공조 풍량 제어">
+          <svg class="sc-person-svg" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13" cy="6.2" r="2.1"/>
+            <path d="M13 10.2l-3.4 2.8v4.2h5.2"/>
+            <path d="M10 12.6L5.5 11.2M10 15l-4.2 1.2" opacity="0.65"/>
+          </svg>
+          <span class="sc-mid-stack">
+            <strong>${climateState.auto ? 'AUTO' : `풍량 ${climateState.fan}`}</strong>
+            <span class="sc-fan-ticks">${[1,2,3,4,5].map(n => `<i class="${climateState.fan >= n ? 'on' : ''}"></i>`).join('')}</span>
+          </span>
+          <svg class="sc-fan-svg ${climateState.auto ? 'auto' : ''}" viewBox="0 0 20 20" fill="currentColor">
+            <circle cx="10" cy="10" r="1.7"/>
+            <path d="M10 8.2c0-2.6 1.2-5 3-5 1.1 0 1.4 1.3.7 2.5-.6 1.1-1.9 2.2-3.7 2.5z"/>
+            <path d="M11.8 10c2.6 0 5 1.2 5 3 0 1.1-1.3 1.4-2.5.7-1.1-.6-2.2-1.9-2.5-3.7z"/>
+            <path d="M10 11.8c0 2.6-1.2 5-3 5-1.1 0-1.4-1.3-.7-2.5.6-1.1 1.9-2.2 3.7-2.5z"/>
+            <path d="M8.2 10c-2.6 0-5-1.2-5-3 0-1.1 1.3-1.4 2.5-.7 1.1.6 2.2 1.9 2.5 3.7z"/>
+          </svg>
+        </button>
+        <div class="sc-zone right">
+          <div class="sc-temp-ctrl">
+            <button class="sc-step" data-clim="r-dn" aria-label="동승석 온도 내림">−</button>
+            <span class="sc-temp-val"><strong>${fmtClimateTemp(rt)}</strong><i style="background:${dotCol(rt)}"></i></span>
+            <button class="sc-step" data-clim="r-up" aria-label="동승석 온도 올림">+</button>
+          </div>
+          <button class="sc-seat-btn ${climateState.rightSeat > 0 ? 'lit' : ''}" data-clim="r-seat" aria-label="동승석 열선시트 ${climateState.rightSeat}단">
+            <span class="sc-heat-bars">${[1,2,3].map(n => `<i class="${climateState.rightSeat >= n ? 'on' : ''}"></i>`).join('')}</span>
+            ${renderVolvoSeatSvg(climateState.rightSeat, true)}
+          </button>
+        </div>`;
+      climEl.querySelectorAll('[data-clim]').forEach(btn => {
+        btn.onclick = () => {
+          const act = btn.dataset.clim;
+          if (act === 'l-dn') climateState.leftTemp = Math.max(16.0, +(climateState.leftTemp - 0.5).toFixed(1));
+          else if (act === 'l-up') climateState.leftTemp = Math.min(28.0, +(climateState.leftTemp + 0.5).toFixed(1));
+          else if (act === 'r-dn') climateState.rightTemp = Math.max(16.0, +(climateState.rightTemp - 0.5).toFixed(1));
+          else if (act === 'r-up') climateState.rightTemp = Math.min(28.0, +(climateState.rightTemp + 0.5).toFixed(1));
+          else if (act === 'l-seat') climateState.leftSeat = (climateState.leftSeat + 3) % 4;
+          else if (act === 'r-seat') climateState.rightSeat = (climateState.rightSeat + 3) % 4;
+          else if (act === 'fan') {
+            if (climateState.auto) { climateState.auto = false; climateState.fan = 1; }
+            else if (climateState.fan < 5) climateState.fan += 2;
+            else { climateState.auto = true; climateState.fan = 3; }
+          }
+          renderSensusChrome();
+        };
+      });
+    }
+  }
+
+  function renderAlbumArtSvg(artId, size = 'sm') {
+    const cls = `cp-art-svg ${size}`;
+    if (artId === 'yanggaeng') {
+      return `<svg class="${cls}" viewBox="0 0 80 80"><defs><linearGradient id="ag1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b3b2e"/><stop offset="55%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="80" height="80" fill="url(#ag1)"/><circle cx="58" cy="24" r="14" fill="#fef08a" opacity="0.86"/><path d="M-4 60 Q22 36 44 52 T88 46 L88 86 L-4 86 Z" fill="#062c22" opacity="0.88"/><rect x="16" y="46" width="28" height="16" rx="5" fill="#7c2d12" stroke="#fdba74" stroke-width="1.5" opacity="0.92"/><circle cx="30" cy="54" r="4" fill="#fef3c7" opacity="0.7"/></svg>`;
+    }
+    if (artId === 'apt') {
+      return `<svg class="${cls}" viewBox="0 0 80 80"><defs><linearGradient id="ag2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b2e"/><stop offset="50%" stop-color="#e11d48"/><stop offset="100%" stop-color="#fb7185"/></linearGradient></defs><rect width="80" height="80" fill="url(#ag2)"/><circle cx="40" cy="40" r="24" fill="none" stroke="#fff" stroke-width="2" opacity="0.5"/><rect x="14" y="18" width="18" height="44" rx="3" fill="#fff" opacity="0.92"/><rect x="36" y="12" width="14" height="50" rx="3" fill="#fda4af" opacity="0.92"/><rect x="54" y="24" width="12" height="38" rx="3" fill="#18181b" opacity="0.88"/><g fill="#f43f5e"><rect x="18" y="24" width="4" height="4" rx="1"/><rect x="24" y="24" width="4" height="4" rx="1"/><rect x="18" y="34" width="4" height="4" rx="1"/><rect x="24" y="44" width="4" height="4" rx="1"/></g></svg>`;
+    }
+    if (artId === 'day6') {
+      return `<svg class="${cls}" viewBox="0 0 80 80"><defs><linearGradient id="ag3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#2563eb"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><rect width="80" height="80" fill="url(#ag3)"/><circle cx="40" cy="40" r="28" fill="none" stroke="#bae6fd" stroke-width="1.5" opacity="0.5"/><path d="M12 58 L28 24 L40 44 L52 20 L68 58" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="24" r="4" fill="#fde047"/><circle cx="52" cy="20" r="4" fill="#38bdf8"/></svg>`;
+    }
+    return `<svg class="${cls}" viewBox="0 0 80 80"><defs><linearGradient id="ag4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#020617"/><stop offset="55%" stop-color="#334155"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient></defs><rect width="80" height="80" fill="url(#ag4)"/><polygon points="40,12 68,40 40,68 12,40" fill="none" stroke="#e2e8f0" stroke-width="3"/><polygon points="40,22 58,40 40,58 22,40" fill="#e2e8f0" opacity="0.22"/><line x1="8" y1="40" x2="72" y2="40" stroke="#f8fafc" stroke-width="2" opacity="0.7"/></svg>`;
+  }
+
+  function renderBrandSquircle(id, extraCls = '') {
+    const svgMap = {
+      tmap: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><defs><linearGradient id="tm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00d4aa"/><stop offset="45%" stop-color="#0078ff"/><stop offset="100%" stop-color="#ff2e63"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#0d1117"/><path d="M10 13.5h20v4.8h-7.4V29h-5.2V18.3H10z" fill="url(#tm1)"/><circle cx="29" cy="27" r="2.6" fill="#00d4aa"/></svg>`,
+      kakao: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><rect width="40" height="40" rx="10" fill="#fee500"/><path d="M20 9.5L9.5 29h4.6l5.9-11.2L25.9 29h4.6L20 9.5z" fill="#1d4ed8"/><path d="M20 20.5l-2.6 5.2h5.2z" fill="#38bdf8"/></svg>`,
+      naver: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><rect width="40" height="40" rx="10" fill="#03c75a"/><path d="M11 11h5.8l6.4 9.8V11H29v18h-5.8l-6.4-9.8V29H11z" fill="#fff"/></svg>`,
+      melon: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><rect width="40" height="40" rx="10" fill="#111613"/><circle cx="20" cy="20" r="11" fill="#00cd3c"/><path d="M14.5 24.5v-9l5.5 5 5.5-5v9" fill="none" stroke="#111613" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      ytmusic: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><rect width="40" height="40" rx="10" fill="#ff0033"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="#fff" stroke-width="1.9"/><polygon points="17.5,15.5 25,20 17.5,24.5" fill="#fff"/></svg>`,
+      spotify: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><rect width="40" height="40" rx="10" fill="#121212"/><circle cx="20" cy="20" r="11.5" fill="#1db954"/><path d="M13.5 16.5c4.5-1.3 9.2-1 13.4.9M14.5 20.5c3.7-1 7.6-.8 11 .8M15.6 24.2c3-.8 6-.6 8.8.6" fill="none" stroke="#121212" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+      apple: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><defs><linearGradient id="am1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fc5c7d"/><stop offset="100%" stop-color="#fa233b"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#am1)"/><path d="M16 25.5V14.2l11-2.2v11.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="25.8" r="3" fill="#fff"/><circle cx="25" cy="23.8" r="3" fill="#fff"/></svg>`,
+      phone: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><defs><linearGradient id="ph1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5cf278"/><stop offset="100%" stop-color="#1cb841"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#ph1)"/><path d="M27.4 24.3c-1.4-.2-2.7-.6-3.9-1.2-.5-.2-1-.1-1.3.3l-1.5 1.8c-2.5-1.3-4.6-3.4-5.9-5.9l1.8-1.5c.4-.3.5-.8.3-1.3-.6-1.2-1-2.5-1.2-3.9-.1-.6-.6-1.1-1.2-1.1h-2.9c-.7 0-1.3.6-1.2 1.3.6 8.3 7.4 15.1 15.7 15.7.7.1 1.3-.5 1.3-1.2v-2.8c0-.6-.5-1.1-1-1.2z" fill="#fff"/></svg>`,
+      msg: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><defs><linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5ef57a"/><stop offset="100%" stop-color="#1fbc44"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#mg1)"/><path d="M20 10.5c-6.1 0-11 4.1-11 9.1 0 2.9 1.6 5.5 4.2 7.2l-.9 3.7 3.9-2c1.2.3 2.5.5 3.8.5 6.1 0 11-4.1 11-9.1s-4.9-9.4-11-9.4z" fill="#fff"/></svg>`,
+      podcast: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><defs><linearGradient id="pc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#pc1)"/><circle cx="20" cy="18" r="3" fill="#fff"/><path d="M18 22h4l-1 8h-2z" fill="#fff"/><path d="M14.5 21.5a6.5 6.5 0 1 1 11 0M11.5 23.5a10 10 0 1 1 17 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      volvo: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><rect width="40" height="40" rx="10" fill="#101827"/><circle cx="19" cy="21" r="8.5" fill="none" stroke="#e2e8f0" stroke-width="2.1"/><path d="M25.2 14.8l4.3-4.3M25.2 10.5h4.3v4.3" fill="none" stroke="#e2e8f0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><rect x="12.5" y="19" width="13" height="4" rx="1" fill="#101827" stroke="#e2e8f0" stroke-width="1.2"/><text x="19" y="22.1" font-size="3.4" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">VOLVO</text></svg>`,
+      sensus: `<svg viewBox="0 0 40 40" class="cp-sq-svg"><defs><linearGradient id="sp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#sp1)"/><path d="M9 17.5h15l5.5-3.2v11.4L24 22.5H9z" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/><path d="M12.5 20h10.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    };
+    return `<span class="cp-brand-sq ${extraCls}">${svgMap[id] || svgMap.tmap}</span>`;
+  }
+
   function renderMapSvg() {
     const [c1, c2, c3] = getNav().route;
-    return `<svg class="tmap-svg" viewBox="0 0 420 340" preserveAspectRatio="xMidYMid slice">
+    return `<svg class="tmap-svg" viewBox="0 0 420 380" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="spMapBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#091122"/><stop offset="100%" stop-color="#0e1a32"/></linearGradient>
+        <linearGradient id="spMapBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d1726"/><stop offset="100%" stop-color="#09111e"/></linearGradient>
         <linearGradient id="spRoute" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="${c1}"/><stop offset="55%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></linearGradient>
       </defs>
-      <rect width="420" height="340" fill="url(#spMapBg)"/>
-      <path d="M-20 112 Q120 78 240 120 T440 100 L440 144 Q320 164 230 150 T-20 148 Z" fill="#12274a" opacity="0.88"/>
-      <rect x="24" y="182" width="90" height="58" rx="14" fill="#0f2928" opacity="0.5"/>
-      <rect x="298" y="198" width="96" height="68" rx="16" fill="#0f2928" opacity="0.46"/>
-      <g stroke="#1c2e4c" stroke-width="4" stroke-linecap="round"><path d="M0 210 L420 202"/><path d="M0 278 L420 272"/><path d="M98 0 L84 340"/><path d="M210 0 L218 340"/><path d="M332 0 L316 340"/></g>
-      <g stroke="#294066" stroke-width="7" stroke-linecap="round"><path d="M0 168 L420 158"/><path d="M180 0 L196 340"/></g>
-      <path d="M192 342 L192 206 Q192 162 238 160 L358 156 Q378 154 374 128 L352 44" fill="none" stroke="url(#spRoute)" stroke-width="9" stroke-linecap="round" opacity="0.95"/>
-      <path d="M192 342 L192 206 Q192 162 238 160 L358 156 Q378 154 374 128 L352 44" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-dasharray="6 10" stroke-linecap="round"/>
-      <circle cx="352" cy="44" r="9.5" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
-      <g transform="translate(192,208)"><circle r="17" fill="rgba(59,130,246,0.22)"/><circle r="10" fill="${c2}" stroke="#ffffff" stroke-width="2.5"/><polygon points="0,-6 4.5,4.5 0,2 -4.5,4.5" fill="${getNav().text}"/></g>
+      <rect width="420" height="380" fill="url(#spMapBg)"/>
+      <g fill="#122136" opacity="0.72">
+        <rect x="20" y="180" width="54" height="34" rx="4"/><rect x="88" y="186" width="60" height="32" rx="4"/>
+        <rect x="26" y="232" width="48" height="42" rx="4"/><rect x="92" y="238" width="56" height="36" rx="4"/>
+        <rect x="228" y="190" width="70" height="38" rx="4"/><rect x="228" y="244" width="66" height="42" rx="4"/>
+        <rect x="316" y="188" width="72" height="40" rx="4"/><rect x="312" y="246" width="78" height="44" rx="4"/>
+        <rect x="46" y="294" width="104" height="48" rx="4"/><rect x="234" y="302" width="146" height="44" rx="4"/>
+      </g>
+      <path d="M-20 96 Q110 64 235 104 T440 84 L440 134 Q315 156 225 138 T-20 138 Z" fill="#123059" opacity="0.92"/>
+      <path d="M-20 104 Q110 74 235 112 T440 92" fill="none" stroke="#1e497a" stroke-width="1.5" opacity="0.55"/>
+      <rect x="22" y="148" width="78" height="22" rx="10" fill="#11312a" opacity="0.82"/>
+      <rect x="292" y="152" width="98" height="24" rx="10" fill="#11312a" opacity="0.72"/>
+      <g stroke="#1b2c44" stroke-width="3.2" stroke-linecap="round">
+        <path d="M0 226 L420 220"/><path d="M0 290 L420 284"/><path d="M80 0 L72 380"/>
+        <path d="M214 0 L218 380"/><path d="M306 0 L298 380"/><path d="M396 0 L388 380"/>
+      </g>
+      <g stroke="#293f60" stroke-width="6.5" stroke-linecap="round">
+        <path d="M0 166 L420 160"/><path d="M174 0 L186 380"/><path d="M342 0 L348 168"/>
+      </g>
+      <path d="M188 384 L188 228 Q188 164 234 162 L322 160 Q352 158 348 124 L336 64" fill="none" stroke="#082447" stroke-width="15" stroke-linecap="round"/>
+      <path d="M188 384 L188 228 Q188 164 234 162 L322 160 Q352 158 348 124 L336 64" fill="none" stroke="url(#spRoute)" stroke-width="9.5" stroke-linecap="round"/>
+      <path d="M188 292 L188 240" fill="none" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
+      <path d="M236 162 L292 161" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
+      <path d="M188 362 L188 228 Q188 164 234 162 L322 160 Q352 158 348 124 L336 64" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 14" stroke-linecap="round" opacity="0.88"/>
+      <g fill="#64748b" font-size="8.5" font-weight="600" font-family="system-ui,sans-serif">
+        <text x="128" y="122" fill="#60a5fa" opacity="0.72">한강</text>
+        <text x="196" y="114">성수대교</text>
+        <text x="36" y="162">서울숲</text>
+        <text x="236" y="152">성수 연무장길</text>
+      </g>
+      <circle cx="336" cy="64" r="11" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/>
+      <text x="336" y="67.5" font-size="8.5" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">착</text>
+      <g transform="translate(188,248)">
+        <ellipse cx="0" cy="4" rx="22" ry="14" fill="rgba(0,178,255,0.22)"/>
+        <polygon points="0,-13 11,10 0,5 -11,10" fill="#0078ff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+      </g>
     </svg>`;
   }
 
@@ -334,6 +509,7 @@
     if (connBadge) {
       connBadge.textContent = offlineMode ? '오프라인' : (phoneMode === 'iphone' ? '카링킷 · LTE' : phoneMode === 'android' ? 'Android · USB' : '연결 대기 · LTE');
     }
+    renderSensusChrome();
 
     // 12.3" DIM Hardware-Accurate Canvas Compositor (Sharp LQ123B5RW01 1440×540 / DU1 640×480)
     renderDimCluster();
@@ -795,7 +971,7 @@
         fctx.strokeStyle = '#ffffff';
         fctx.lineWidth = 3;
         fctx.beginPath(); fctx.arc(px, py, 13, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
-        fctx.fillStyle = getNav().text;
+        fctx.fillStyle = getNav().turnText;
         fctx.beginPath();
         fctx.moveTo(px, py - 8); fctx.lineTo(px + 6, py + 6); fctx.lineTo(px, py + 3); fctx.lineTo(px - 6, py + 6);
         fctx.closePath(); fctx.fill();
@@ -819,10 +995,10 @@
 
         // Turn arrow badge
         const ico = prefs.dimKind === 2 ? 64 : 44;
-        fctx.fillStyle = c2;
+        fctx.fillStyle = getNav().turnBg;
         roundRectPath(fctx, cardX + 12, cardY + Math.floor((cardH - ico) / 2), ico, ico, 12);
         fctx.fill();
-        fctx.fillStyle = getNav().text;
+        fctx.fillStyle = getNav().turnText;
         fctx.font = `800 ${prefs.dimKind === 2 ? 36 : 26}px Pretendard, sans-serif`;
         fctx.textAlign = 'center';
         fctx.textBaseline = 'middle';
@@ -869,8 +1045,8 @@
         fctx.fill();
         fctx.stroke();
         fctx.fillStyle = '#93c5fd';
-        fctx.font = '700 14px Pretendard, -apple-system, sans-serif';
-        fctx.fillText(`${getNav().label.slice(0, 3)}`, bx + 39, by + 15.5);
+        fctx.font = '700 13.5px Pretendard, -apple-system, sans-serif';
+        fctx.fillText(getNav().short, bx + 39, by + 15.5);
       }
     }
 
@@ -1341,15 +1517,19 @@
           <div class="lv-row-info"><strong>CarPlay 자동 전환</strong><span>iPhone 연결 시 바로 전체화면 표시</span></div>
           <button class="lv-toggle ${prefs.autoCarplay ? 'on' : ''}" data-pref="autoCarplay"></button>
         </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>CarPlay 내 홈 버튼</strong><span>하단 독에 Sensus Play 복귀 버튼 표시</span></div>
+          <button class="lv-toggle ${prefs.homePill ? 'on' : ''}" data-pref="homePill"></button>
+        </div>
         <div class="lv-row">
-          <div class="lv-row-title">CarPlay 화면 크기</div>
+          <div class="lv-row-title">CarPlay 화면 크기 <small>${prefs.carplaySize === 'full' ? '748×856 적용됨' : '748×480 순정'}</small></div>
           <div class="lv-seg">
             <button class="${prefs.carplaySize === 'full' ? 'active' : ''}" data-cpsize="full">9인치 전체화면</button>
             <button class="${prefs.carplaySize === 'oem' ? 'active' : ''}" data-cpsize="oem">순정 기본 크기</button>
           </div>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>iPhone (CarPlay)</strong><span>${phoneMode === 'iphone' ? (prefs.carplaySize === 'full' ? '748×856 · 60fps 연결됨' : '748×480 · 재연결 필요') : '연결 대기 중'}</span></div>
+          <div class="lv-row-info"><strong>iPhone (CarPlay)</strong><span>${phoneMode === 'iphone' ? (prefs.carplaySize === 'full' ? '연결됨 · 준비 완료' : '재연결 필요') : '연결 대기 중'}</span></div>
           <span class="lv-status-badge ${phoneMode === 'iphone' ? '' : 'warn'}">${phoneMode === 'iphone' ? '연결됨' : '미연결'}</span>
         </div>
         <div class="lv-row lv-row-inline">
@@ -1416,103 +1596,229 @@
     </div>`;
   }
 
-  // --- Full-Screen 9" Apple CarPlay (748x856) ---
+  // --- Full-Screen 9" Apple CarPlay (748x856 Authentic Portrait UI) ---
   function renderCarPlay() {
     const nav = getNav();
     const mus = getMusic();
     const tr = TRACKS[trackIdx];
     const pct = Math.min(100, (mediaSec / tr.dur) * 100);
-    const lyricIdx = Math.min(tr.lyrics.length - 1, Math.floor((mediaSec / tr.dur) * tr.lyrics.length));
+    const remSec = Math.max(0, tr.dur - mediaSec);
+    const arrivalStr = fmtArrivalKst(routeState.etaMin || 18);
+    const isLiked = !!likedTracks[trackIdx];
 
-    const mapBlock = (cls) => `<div class="cp-map-card ${cls}">
-      ${renderMapSvg()}
-      <div class="cp-turn-card">
-        <div class="cp-turn-ico" style="background:${nav.color};color:${nav.text};">${turnSvg(routeState.arrow)}</div>
-        <div class="cp-turn-txt"><strong>${esc(routeState.dist)}</strong><span>${esc(routeState.road)}</span></div>
+    const speedSign = `<div class="cp-speed-cluster">
+      <div class="cp-limit-sign"><span>${routeState.limit || 60}</span></div>
+      <div class="cp-gps-speed"><strong>${routeState.speed || 58}</strong><small>km/h</small></div>
+    </div>`;
+
+    const tmapTurnBox = (compact) => `<div class="cp-tmap-turn ${compact ? 'compact' : ''}" style="--tbg:${nav.turnBg};--tsub:${nav.turnSub};--ttxt:${nav.turnText};">
+      <div class="cp-tmap-turn-main">
+        <span class="cp-tmap-arrow">${turnSvg(routeState.arrow)}</span>
+        <div class="cp-tmap-dist">
+          <strong>${esc(routeState.dist)}</strong>
+          <span>${esc(routeState.road)}</span>
+        </div>
       </div>
-      <div class="cp-prov-row">${Object.entries(NAV_PROVIDERS).map(([k, v]) => `<button class="cp-prov-pill ${prefs.navProvider === k ? 'on' : ''}" style="--pcol:${v.color};--ptxt:${v.text};" data-nav-prov="${k}">${esc(v.label)}</button>`).join('')}</div>
-      <div class="cp-dest-chips">
-        <button class="cp-dest-chip ${routeState.key === 'office' ? 'active' : ''}" data-dest="office">회사</button>
-        <button class="cp-dest-chip ${routeState.key === 'home' ? 'active' : ''}" data-dest="home">자택</button>
-        <button class="cp-dest-chip ${routeState.key === 'pangyo' ? 'active' : ''}" data-dest="pangyo">판교</button>
-        <button class="cp-dest-chip ${routeState.key === 'fuel' ? 'active' : ''}" data-dest="fuel">최저가 주유소</button>
-      </div>
-      <div class="cp-eta-bar"><strong>${esc(routeState.name)}</strong><span>${esc(routeState.eta)}</span></div>
+      ${compact ? '' : `<div class="cp-tmap-turn-sub">
+        <span class="cp-tmap-sub-tag">다음</span>
+        <span class="cp-tmap-sub-ico">${turnSvg(routeState.nextArrow || '↑')}</span>
+        <strong>${esc(routeState.nextDist || '1.2km')}</strong>
+        <span class="cp-tmap-sub-road">${esc(routeState.nextRoad || '')}</span>
+      </div>`}
     </div>`;
 
     let canvas = '';
     if (cpView === 'cp-dash') {
-      canvas = `${mapBlock('dash')}
-        <div class="cp-dash-bottom">
-          <div class="cp-widget" style="--maccent:${mus.accent};--mtxt:${mus.text};">
-            <div class="cp-prov-row inline">${Object.entries(MUSIC_PROVIDERS).map(([k, v]) => `<button class="cp-prov-pill ${prefs.musicProvider === k ? 'on' : ''}" style="--pcol:${v.accent};--ptxt:${v.text};" data-mus-prov="${k}">${esc(v.short)}</button>`).join('')}</div>
-            <div class="cp-m-top">
-              <div class="cp-m-art" style="background:${tr.grad};">${esc(tr.short)}</div>
-              <div class="cp-m-info"><strong>${esc(tr.title)}</strong><span>${esc(tr.artist)}</span></div>
-              <div class="cp-m-ctrl">
-                <button class="m-btn" data-m-act="prev" aria-label="이전 곡">${ICONS.prev}</button>
-                <button class="m-btn play" data-m-act="play" aria-label="재생">${playing ? ICONS.pause : ICONS.play}</button>
-                <button class="m-btn" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button>
+      canvas = `<div class="cp-dash-wrap">
+        <div class="cp-dash-map" data-cp-view="cp-nav" role="button" tabindex="0" aria-label="TMAP 전체화면 열기">
+          ${renderMapSvg()}
+          ${tmapTurnBox(true)}
+          ${speedSign}
+        </div>
+        <div class="cp-dash-cards">
+          <div class="cp-eta-card">
+            <div class="cp-eta-card-top">
+              <div>
+                <div class="cp-eta-dest">${esc(routeState.name)}</div>
+                <div class="cp-eta-meta"><strong>${esc(arrivalStr)}</strong> · ${esc(routeState.eta)}</div>
               </div>
+              <button class="cp-nav-open-btn" data-cp-view="cp-nav">${esc(nav.short)}</button>
             </div>
-            <div class="cp-prog"><span class="js-cp-cur">${fmtTime(mediaSec)}</span><div class="prog-bar"><div class="prog-fill js-cp-fill" style="width:${pct}%;"></div></div><span>${fmtTime(tr.dur)}</span></div>
+            <div class="cp-dest-row">
+              <button class="cp-dest-chip ${routeState.key === 'office' ? 'active' : ''}" data-dest="office">회사</button>
+              <button class="cp-dest-chip ${routeState.key === 'home' ? 'active' : ''}" data-dest="home">자택</button>
+              <button class="cp-dest-chip ${routeState.key === 'pangyo' ? 'active' : ''}" data-dest="pangyo">판교</button>
+              <button class="cp-dest-chip ${routeState.key === 'fuel' ? 'active' : ''}" data-dest="fuel">주유소</button>
+            </div>
+          </div>
+          <div class="cp-np-card" style="--maccent:${mus.accent};--mtxt:${mus.text};">
+            <button class="cp-np-main" data-cp-view="cp-music">
+              ${renderAlbumArtSvg(tr.artId, 'sm')}
+              <div class="cp-m-info">
+                <div class="cp-m-prov"><i style="background:${mus.accent}"></i>${esc(mus.label)}</div>
+                <strong>${esc(tr.title)}</strong>
+                <span>${esc(tr.artist)}</span>
+              </div>
+            </button>
+            <div class="cp-m-ctrl">
+              <button class="m-btn" data-m-act="prev" aria-label="이전 곡">${ICONS.prev}</button>
+              <button class="m-btn play" data-m-act="play" aria-label="재생">${playing ? ICONS.pause : ICONS.play}</button>
+              <button class="m-btn" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button>
+            </div>
+            <div class="cp-np-prog"><div class="prog-bar"><div class="prog-fill js-cp-fill" style="width:${pct}%;"></div></div></div>
+          </div>
+        </div>
+      </div>`;
+    } else if (cpView === 'cp-nav') {
+      canvas = `<div class="cp-nav-full">
+        ${renderMapSvg()}
+        ${tmapTurnBox(false)}
+        ${speedSign}
+        <div class="cp-nav-top-right">
+          <button class="cp-map-pill" data-act="cycle-dest">${esc(routeState.key === 'office' ? '회사' : routeState.key === 'home' ? '자택' : routeState.key === 'pangyo' ? '판교' : '주유소')} ▾</button>
+          <button class="cp-map-circle ${navMuted ? 'muted' : ''}" data-act="toggle-mute" aria-label="음성 안내 전환">${navMuted
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.5a9.5 9.5 0 0 1 0 13"/></svg>'}</button>
+        </div>
+        <div class="cp-map-zoom">
+          <button data-cp-app="toast:지도를 확대합니다." aria-label="확대">+</button>
+          <button data-cp-app="toast:지도를 축소합니다." aria-label="축소">−</button>
+          <button class="compass" data-cp-app="toast:3D 주행 방향 기준">3D</button>
+        </div>
+        <div class="cp-tmap-eta">
+          <div class="cp-tmap-eta-info">
+            <strong>${esc(arrivalStr)}</strong>
+            <span>${esc(routeState.etaMin || 18)}분 · ${esc(routeState.etaKm || '8.6km')}</span>
+          </div>
+          <div class="cp-tmap-eta-btns">
+            <button class="cp-eta-opt" data-act="cycle-dest">경로변경</button>
+            <button class="cp-eta-end" data-cp-view="cp-dash">안내종료</button>
+          </div>
+        </div>
+      </div>`;
+    } else if (cpView === 'cp-music') {
+      const tabs = [
+        { id: 'now', label: '지금 재생 중' },
+        { id: 'library', label: '보관함' },
+        { id: 'top100', label: 'TOP100' },
+        { id: 'rec', label: '추천' },
+      ];
+      let body = '';
+      if (melonTab === 'now') {
+        body = `<div class="cp-melon-now">
+          <div class="cp-melon-hero">
+            ${renderAlbumArtSvg(tr.artId, 'lg')}
+            <div class="cp-melon-meta">
+              <span class="cp-melon-tag" style="color:${mus.accent};">${esc(mus.tag)}</span>
+              <strong>${esc(tr.title)}</strong>
+              <span class="artist">${esc(tr.artist)}</span>
+              <small>${esc(tr.album || '')}</small>
+            </div>
+          </div>
+          <div class="cp-melon-actions">
+            <button class="cp-m-act-btn ${isLiked ? 'active' : ''}" data-act="toggle-like" aria-label="좋아요">
+              <svg viewBox="0 0 24 24" fill="${isLiked ? '#ef4444' : 'none'}" stroke="${isLiked ? '#ef4444' : 'currentColor'}" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+              <span>좋아요</span>
+            </button>
+            <button class="cp-m-act-btn ${shuffleOn ? 'active-g' : ''}" data-act="toggle-shuffle" aria-label="셔플">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+              <span>셔플</span>
+            </button>
+            <button class="cp-m-act-btn ${repeatOn ? 'active-g' : ''}" data-act="toggle-repeat" aria-label="반복">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span>반복</span>
+            </button>
+            <button class="cp-m-act-btn" data-melon-tab="top100" aria-label="차트 목록">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+              <span>목록</span>
+            </button>
+          </div>
+          <div class="cp-prog melon">
+            <span class="js-cp-cur">${fmtTime(mediaSec)}</span>
+            <div class="prog-bar"><div class="prog-fill js-cp-fill" style="width:${pct}%;"></div></div>
+            <span class="js-cp-rem">-${fmtTime(remSec)}</span>
+          </div>
+          <div class="cp-mf-controls melon">
+            <button class="m-btn-plain" data-m-act="prev" aria-label="이전 곡">${ICONS.prev}</button>
+            <button class="m-btn-plain play" data-m-act="play" aria-label="재생">${playing ? ICONS.pause : ICONS.play}</button>
+            <button class="m-btn-plain" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button>
           </div>
         </div>`;
-    } else if (cpView === 'cp-nav') {
-      canvas = mapBlock('full');
-    } else if (cpView === 'cp-music') {
-      canvas = `<div class="cp-music-full" style="--maccent:${mus.accent};--mtxt:${mus.text};">
-        <div class="cp-prov-row inline">${Object.entries(MUSIC_PROVIDERS).map(([k, v]) => `<button class="cp-prov-pill ${prefs.musicProvider === k ? 'on' : ''}" style="--pcol:${v.accent};--ptxt:${v.text};" data-mus-prov="${k}">${esc(v.short)}</button>`).join('')}</div>
-        <div class="cp-mf-hero">
-          <div class="cp-mf-art" style="background:${tr.grad};">${esc(tr.short)}</div>
-          <div class="cp-mf-meta"><strong>${esc(tr.title)}</strong><span>${esc(tr.artist)} · ${esc(mus.label)}</span></div>
+      } else {
+        const list = melonTab === 'rec' ? [TRACKS[2], TRACKS[0], TRACKS[3], TRACKS[1]] : TRACKS;
+        body = `<div class="cp-melon-list">
+          ${list.map((t, idx) => {
+            const realIdx = TRACKS.indexOf(t);
+            const isAct = realIdx === trackIdx;
+            return `<button class="cp-melon-row ${isAct ? 'active' : ''}" data-track-idx="${realIdx}">
+              <span class="cp-mrank ${isAct ? 'on' : ''}">${idx + 1}</span>
+              ${renderAlbumArtSvg(t.artId, 'xs')}
+              <span class="cp-tname"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span>
+              <span class="cp-tdur">${isAct && playing ? '<span class="cp-eq"><i></i><i></i><i></i></span>' : fmtTime(t.dur)}</span>
+            </button>`;
+          }).join('')}
+        </div>`;
+      }
+
+      canvas = `<div class="cp-music-full melon" style="--maccent:${mus.accent};--mtxt:${mus.text};--mbg:${tr.bg};--mglow:${tr.glow};">
+        <div class="cp-melon-tabbar">
+          ${tabs.map(tb => `<button class="cp-melon-tab ${melonTab === tb.id ? 'active' : ''}" data-melon-tab="${tb.id}">${esc(tb.label)}</button>`).join('')}
         </div>
-        <div class="cp-lyrics">${tr.lyrics.map((l, i) => `<div class="lyric-line ${i === lyricIdx ? 'active' : ''}">${esc(l)}</div>`).join('')}</div>
-        <div class="cp-prog"><span class="js-cp-cur">${fmtTime(mediaSec)}</span><div class="prog-bar"><div class="prog-fill js-cp-fill" style="width:${pct}%;"></div></div><span>${fmtTime(tr.dur)}</span></div>
-        <div class="cp-mf-controls">
-          <button class="m-btn lg" data-m-act="prev" aria-label="이전 곡">${ICONS.prev}</button>
-          <button class="m-btn play lg" data-m-act="play" aria-label="재생">${playing ? ICONS.pause : ICONS.play}</button>
-          <button class="m-btn lg" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button>
-        </div>
-        <div class="cp-playlist">${TRACKS.map((t, i) => `<button class="cp-track ${i === trackIdx ? 'active' : ''}" data-track-idx="${i}"><span class="cp-tdot" style="background:${t.grad};"></span><span class="cp-tname"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span><span class="cp-tdur">${fmtTime(t.dur)}</span></button>`).join('')}</div>
+        ${body}
       </div>`;
     } else {
       const items = [
-        { lbl: '티맵',       bg: '#2563eb', ico: 'nav',   act: 'nav:tmap' },
-        { lbl: '카카오내비', bg: '#facc15', ico: 'nav',   act: 'nav:kakao', col: '#1e293b' },
-        { lbl: '네이버지도', bg: '#03c75a', ico: 'nav',   act: 'nav:naver' },
-        { lbl: '멜론',       bg: '#00cd3c', ico: 'music', act: 'mus:melon', col: '#052010' },
-        { lbl: 'YT뮤직',     bg: '#ff2e55', ico: 'music', act: 'mus:ytmusic' },
-        { lbl: '스포티파이', bg: '#1ed760', ico: 'music', act: 'mus:spotify', col: '#052010' },
-        { lbl: '애플뮤직',   bg: '#fa2d48', ico: 'music', act: 'mus:apple' },
-        { lbl: '전화',       bg: '#22c55e', ico: 'call',  act: 'toast:전화 앱은 iPhone CarPlay 기본 앱입니다.' },
-        { lbl: '메시지',     bg: '#10b981', ico: 'msg',   act: 'toast:메시지는 Siri 음성 안내로 지원됩니다.' },
-        { lbl: '대시보드',   bg: '#334155', ico: 'dash',  act: 'view:cp-dash' },
-        { lbl: '설정',       bg: '#475569', ico: 'gear',  act: 'go:setup' },
-        { lbl: 'Sensus 복귀',bg: '#1f5aa8', ico: 'home',  act: 'go:home' },
+        { lbl: 'TMAP',        sq: 'tmap',    act: 'nav:tmap' },
+        { lbl: '멜론',        sq: 'melon',   act: 'mus:melon' },
+        { lbl: '전화',        sq: 'phone',   act: 'toast:최근 통화 목록을 표시합니다.' },
+        { lbl: '메시지',      sq: 'msg',     act: 'toast:메시지는 Siri 음성 안내로 지원됩니다.' },
+        { lbl: '카카오내비',  sq: 'kakao',   act: 'nav:kakao' },
+        { lbl: '네이버지도',  sq: 'naver',   act: 'nav:naver' },
+        { lbl: 'YT Music',    sq: 'ytmusic', act: 'mus:ytmusic' },
+        { lbl: 'Spotify',     sq: 'spotify', act: 'mus:spotify' },
+        { lbl: 'Apple Music', sq: 'apple',   act: 'mus:apple' },
+        { lbl: '팟캐스트',    sq: 'podcast', act: 'toast:팟캐스트 보관함을 불러옵니다.' },
+        { lbl: 'Volvo',       sq: 'volvo',   act: 'tile:oem' },
+        { lbl: 'Sensus Play', sq: 'sensus',  act: 'go:home' },
       ];
-      canvas = `<div class="cp-apps-grid">${items.map(it => `<button class="cp-app-tile" data-cp-app="${esc(it.act)}">
-        <span class="cp-squircle" style="background:${it.bg};color:${it.col || '#fff'};">${ICONS[it.ico]}</span>
-        <span>${esc(it.lbl)}</span>
-      </button>`).join('')}</div>`;
+      canvas = `<div class="cp-apps-wrap">
+        <div class="cp-apps-grid">${items.map(it => `<button class="cp-app-tile" data-cp-app="${esc(it.act)}">
+          ${renderBrandSquircle(it.sq, 'lg')}
+          <span>${esc(it.lbl)}</span>
+        </button>`).join('')}</div>
+        <div class="cp-page-dots" aria-hidden="true"><i class="on"></i><i></i></div>
+      </div>`;
     }
 
+    const navSqId = prefs.navProvider === 'kakao' ? 'kakao' : prefs.navProvider === 'naver' ? 'naver' : 'tmap';
+    const musSqId = prefs.musicProvider === 'ytmusic' ? 'ytmusic' : prefs.musicProvider === 'spotify' ? 'spotify' : prefs.musicProvider === 'apple' ? 'apple' : 'melon';
+
     return `<div class="cp-shell">
-      <div class="cp-bridge-bar">
-        <span class="cp-live-ind"><span class="cp-live-dot"></span>CarPlay 전체화면 (748×856 · 60fps)</span>
-        <button class="cp-exit-btn" data-act="back-to-sp">Sensus Play 홈</button>
-      </div>
-      <div class="cp-canvas">${canvas}</div>
+      <div class="cp-canvas ${cpView}">${canvas}</div>
       <div class="cp-dock">
-        <div class="cp-dock-left">
-          <button class="cp-dock-btn home-grid ${cpView === 'cp-apps' ? 'active' : ''}" data-cp-view="${cpView === 'cp-apps' ? 'cp-dash' : 'cp-apps'}" aria-label="CarPlay 홈">${cpView === 'cp-apps' ? ICONS.dash : ICONS.game}</button>
-          <div class="cp-dock-apps">
-            <button class="cp-dock-btn ${cpView === 'cp-nav' ? 'active' : ''}" style="background:${nav.color};color:${nav.text};border-color:transparent;" data-cp-view="cp-nav" aria-label="내비게이션">${ICONS.nav}</button>
-            <button class="cp-dock-btn ${cpView === 'cp-music' ? 'active' : ''}" style="background:${mus.accent};color:${mus.text};border-color:transparent;" data-cp-view="cp-music" aria-label="음악">${ICONS.music}</button>
-            <button class="cp-dock-btn ${cpView === 'cp-dash' ? 'active' : ''}" data-cp-view="cp-dash" aria-label="분할 대시보드">${ICONS.dash}</button>
+        <div class="cp-dock-status">
+          <strong class="js-lv-clock">${kstTime()}</strong>
+          <div class="cp-dock-sig">
+            <span class="cp-sig-bars"><i></i><i></i><i></i><i></i></span>
+            <span>5G</span>
           </div>
         </div>
-        <button class="cp-dock-btn sensus-ret" data-act="back-to-sp">홈 복귀</button>
+        <div class="cp-dock-apps">
+          <button class="cp-dock-sq ${cpView === 'cp-nav' ? 'active' : ''}" data-cp-view="cp-nav" aria-label="내비게이션">${renderBrandSquircle(navSqId)}</button>
+          <button class="cp-dock-sq ${cpView === 'cp-music' ? 'active' : ''}" data-cp-view="cp-music" aria-label="음악">${renderBrandSquircle(musSqId)}</button>
+          <button class="cp-dock-sq" data-cp-app="toast:최근 통화 목록을 표시합니다." aria-label="전화">${renderBrandSquircle('phone')}</button>
+        </div>
+        <div class="cp-dock-right">
+          ${prefs.homePill !== false ? `<button class="cp-sp-home-pill" data-act="back-to-sp" aria-label="Sensus Play 홈으로 이동">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 9.2L10 3l7.2 6.2"/><path d="M5 8.5v7.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8.5"/></svg>
+            <span>홈</span>
+          </button>` : ''}
+          <button class="cp-dock-grid" data-cp-view="${cpView === 'cp-apps' ? 'cp-dash' : 'cp-apps'}" aria-label="CarPlay 홈 / 분할 대시보드">
+            ${cpView === 'cp-apps'
+              ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="11" height="18" rx="3"/><rect x="16" y="3" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/></svg>'
+              : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="4" width="4.4" height="4.4" rx="1.2"/><rect x="9.8" y="4" width="4.4" height="4.4" rx="1.2"/><rect x="17.1" y="4" width="4.4" height="4.4" rx="1.2"/><rect x="2.5" y="10.2" width="4.4" height="4.4" rx="1.2"/><rect x="9.8" y="10.2" width="4.4" height="4.4" rx="1.2"/><rect x="17.1" y="10.2" width="4.4" height="4.4" rx="1.2"/><rect x="2.5" y="16.4" width="4.4" height="4.4" rx="1.2"/><rect x="9.8" y="16.4" width="4.4" height="4.4" rx="1.2"/><rect x="17.1" y="16.4" width="4.4" height="4.4" rx="1.2"/></svg>'}
+          </button>
+        </div>
       </div>
     </div>`;
   }
@@ -1596,6 +1902,20 @@
         } else if (act === 'back-to-sp' || act === 'open-home') {
           vState = 'home';
           page = 'home';
+        } else if (act === 'cycle-dest') {
+          const order = ['office', 'home', 'pangyo'];
+          const nextKey = order[(order.indexOf(routeState.key) + 1) % order.length];
+          routeState = { ...ROUTES[nextKey], key: nextKey };
+          showToast(`${routeState.name} 경로로 변경했습니다.`);
+        } else if (act === 'toggle-mute') {
+          navMuted = !navMuted;
+          showToast(navMuted ? '음성 안내 음소거' : '음성 안내 켜짐');
+        } else if (act === 'toggle-like') {
+          likedTracks[trackIdx] = !likedTracks[trackIdx];
+        } else if (act === 'toggle-shuffle') {
+          shuffleOn = !shuffleOn;
+        } else if (act === 'toggle-repeat') {
+          repeatOn = !repeatOn;
         } else if (act === 'toggle-door') {
           doorWarning = !doorWarning;
           showToast(doorWarning ? '운전석 도어 열림 알림이 활성화되었습니다.' : '모든 도어가 닫힘 상태로 복원되었습니다.');
@@ -1687,13 +2007,20 @@
       el.onclick = () => {
         const s = getStations().find(x => String(x.idx) === el.dataset.routeStation);
         if (!s) return;
+        const mins = Math.max(3, Math.round(s.distKm * 3));
+        const kmStr = `${Number(s.distKm).toFixed(1)}km`;
         routeState = {
           key: 'fuel',
           name: s.name,
-          dist: `${Number(s.distKm).toFixed(1)}km`,
+          dist: kmStr,
+          turnLabel: '우회전',
+          nextDist: '300m',
+          nextRoad: '주유소 진입',
           road: `${s.brand} · ${fmtWon(s.price)}`,
-          eta: `${Math.max(3, Math.round(s.distKm * 3))}분 · ${Number(s.distKm).toFixed(1)}km`,
-          limit: 60, speed: 48, arrow: '↱',
+          etaMin: mins,
+          etaKm: kmStr,
+          eta: `${mins}분 · ${kmStr}`,
+          limit: 60, speed: 48, arrow: '↱', nextArrow: '↱',
         };
         syncScreens();
         showToast(`${s.name} 경로를 계기판에 반영했습니다.`);
@@ -1730,7 +2057,11 @@
         const d = el.dataset.dest;
         if (d === 'fuel') {
           const s = getStations()[0];
-          if (s) routeState = { key: 'fuel', name: s.name, dist: `${s.distKm.toFixed(1)}km`, road: s.brand, eta: `${Math.max(3, Math.round(s.distKm * 3))}분 · ${s.distKm.toFixed(1)}km`, limit: 60, speed: 48, arrow: '↱' };
+          if (s) {
+            const mins = Math.max(3, Math.round(s.distKm * 3));
+            const kmStr = `${s.distKm.toFixed(1)}km`;
+            routeState = { key: 'fuel', name: s.name, dist: kmStr, turnLabel: '우회전', nextDist: '300m', nextRoad: '주유소 진입', road: s.brand, etaMin: mins, etaKm: kmStr, eta: `${mins}분 · ${kmStr}`, limit: 60, speed: 48, arrow: '↱', nextArrow: '↱' };
+          }
         } else if (ROUTES[d]) {
           routeState = { ...ROUTES[d], key: d };
         }
@@ -1749,12 +2080,16 @@
     vp.querySelectorAll('[data-track-idx]').forEach(el => {
       el.onclick = () => { trackIdx = Number(el.dataset.trackIdx); mediaSec = 0; playing = true; renderViewport(); };
     });
+    vp.querySelectorAll('[data-melon-tab]').forEach(el => {
+      el.onclick = () => { melonTab = el.dataset.melonTab; renderViewport(); };
+    });
     vp.querySelectorAll('[data-cp-app]').forEach(el => {
       el.onclick = () => {
         const [kind, val] = el.dataset.cpApp.split(':');
         if (kind === 'nav') { prefs.navProvider = val; savePrefs(); cpView = 'cp-nav'; }
-        else if (kind === 'mus') { prefs.musicProvider = val; savePrefs(); cpView = 'cp-music'; }
+        else if (kind === 'mus') { prefs.musicProvider = val; savePrefs(); melonTab = 'now'; cpView = 'cp-music'; }
         else if (kind === 'view') { cpView = val; }
+        else if (kind === 'tile') { vState = 'tile'; }
         else if (kind === 'go') { vState = 'home'; page = val; }
         else if (kind === 'toast') { showToast(val); return; }
         syncScreens(); renderViewport();
@@ -1794,6 +2129,7 @@
         }
       }
       if (vState === 'home' && (page === 'home' || page === 'weather' || page === 'web')) renderViewport();
+      renderSensusChrome();
     } catch {}
   }
 
@@ -1908,10 +2244,7 @@
         mediaSec = (mediaSec + 1) % tr.dur;
         document.querySelectorAll('.js-cp-fill').forEach(el => { el.style.width = `${(mediaSec / tr.dur) * 100}%`; });
         document.querySelectorAll('.js-cp-cur').forEach(el => { el.textContent = fmtTime(mediaSec); });
-        if (vState === 'carplay' && cpView === 'cp-music') {
-          const li = Math.min(tr.lyrics.length - 1, Math.floor((mediaSec / tr.dur) * tr.lyrics.length));
-          document.querySelectorAll('.cp-lyrics .lyric-line').forEach((line, i) => line.classList.toggle('active', i === li));
-        }
+        document.querySelectorAll('.js-cp-rem').forEach(el => { el.textContent = `-${fmtTime(Math.max(0, tr.dur - mediaSec))}`; });
       }
     };
     syncScreens();
