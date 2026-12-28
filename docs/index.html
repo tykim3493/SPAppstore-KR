@@ -3,158 +3,163 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sensus Play · OpenIHU Korea — 볼보 풀스크린 &amp; 자동 업데이트</title>
-  <meta name="description" content="볼보 Sensus(XC90/S90/XC60/V60/XC40) 9인치 풀스크린 카플레이·안드로이드 오토와 6시간 자동 업데이트 스토어 설치 페이지." />
+  <title>Sensus Play</title>
+  <meta name="description" content="볼보 Sensus 9인치 전체화면 CarPlay·Android Auto 및 계기판 실시간 지도 연동." />
   <style>
     :root {
       --ink: #0f172a;
+      --ink-2: #334155;
       --muted: #64748b;
+      --hairline: rgba(15, 23, 42, 0.08);
       --glass: rgba(255, 255, 255, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.94);
-      --toss: #3182f6;
-      --toss-dark: #1b64da;
-      --melon: #00cd3c;
+      --glass-edge: rgba(255, 255, 255, 0.92);
+      --accent: #2563eb;
+      --accent-soft: #3182f6;
       --ok: #047857;
-      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-dot: #10b981;
       --warn: #92400e;
-      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-dot: #f59e0b;
       --bad: #b91c1c;
-      --bad-bg: rgba(239, 68, 68, 0.14);
-      --shadow-lg: 0 22px 52px -22px rgba(15, 23, 42, 0.16);
-      --shadow-sm: 0 6px 18px -8px rgba(15, 23, 42, 0.12);
-      --max: 1240px;
+      --bad-dot: #ef4444;
+      --shadow-glass: 0 20px 48px -28px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      --shadow-sm: 0 4px 14px -6px rgba(15, 23, 42, 0.12);
+      --max: 1120px;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; background: #eef2f7; }
     html, body {
       margin: 0; padding: 0; color: var(--ink);
       font-family: "Pretendard", "Apple SD Gothic Neo", "SF Pro Display", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 14px; line-height: 1.55;
       word-break: keep-all; overflow-wrap: break-word;
       -webkit-font-smoothing: antialiased;
-      background: #edf2f9;
+      -moz-osx-font-smoothing: grayscale;
+      background: #eef2f7;
+      overflow-x: clip;
     }
-    .aurora-bg {
-      position: fixed; inset: 0; z-index: -1;
+    .canvas-bg {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
       background:
-        radial-gradient(680px 460px at 8% 4%, rgba(49, 130, 246, 0.2), transparent 68%),
-        radial-gradient(620px 480px at 92% 10%, rgba(139, 92, 246, 0.14), transparent 70%),
-        radial-gradient(540px 420px at 56% 96%, rgba(16, 185, 129, 0.12), transparent 68%),
-        linear-gradient(160deg, #f6f8fd 0%, #eaf0f8 55%, #f1f5fb 100%);
+        radial-gradient(960px 540px at 50% -120px, rgba(49, 130, 246, 0.09), transparent 72%),
+        linear-gradient(180deg, #f5f7fb 0%, #edf1f7 100%);
     }
-    a { color: var(--toss-dark); text-decoration: none; }
+    a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    h1, h2, h3 { margin: 0; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+    h1, h2, h3 { margin: 0; letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
     p { margin: 0; text-wrap: pretty; }
     .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 
     /* Sticky Frosted Header */
     header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.68);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.88);
-      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05);
+      background: rgba(245, 247, 251, 0.78);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--hairline);
     }
-    .gnb { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .gnb { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand {
       display: inline-flex; align-items: center;
       font-weight: 800; font-size: 19px; letter-spacing: -0.04em;
       line-height: 1; color: var(--ink); white-space: nowrap; flex-shrink: 0;
     }
     .brand:hover { text-decoration: none; }
-    nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+    nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
     nav a {
-      padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      color: var(--muted); white-space: nowrap; flex-shrink: 0; transition: all 0.15s ease;
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      color: var(--muted); white-space: nowrap; flex-shrink: 0; transition: color 0.15s ease, background 0.15s ease;
     }
-    nav a:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink); text-decoration: none; }
+    nav a:hover { background: rgba(15, 23, 42, 0.05); color: var(--ink); text-decoration: none; }
 
-    /* Buttons & Glass Cards */
+    /* Glass Surface (single layer only) */
     .glass-card {
       background: var(--glass);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-edge);
       border-radius: 24px;
-      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-glass);
+      overflow: hidden;
     }
+
+    /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
-      height: 44px; padding: 0 20px; border-radius: 14px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
+      height: 44px; padding: 0 22px; border-radius: 999px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
       white-space: nowrap; flex-shrink: 0; font-family: inherit;
-      transition: transform 0.14s ease, filter 0.14s ease;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
     }
     .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn:active { transform: scale(0.98); }
     .btn-primary {
       border: 0; color: #fff;
-      background: linear-gradient(180deg, #3b89ff 0%, #2563eb 100%);
-      box-shadow: 0 10px 22px -8px rgba(49, 130, 246, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: var(--ink);
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.45);
     }
+    .btn-primary:hover { filter: brightness(1.12); }
     .btn-glass {
-      background: rgba(255, 255, 255, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.96);
-      box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-sm);
       color: var(--ink);
     }
-    .btn.sm { height: 34px; padding: 0 14px; font-size: 12.5px; border-radius: 11px; }
-    .pill {
-      display: inline-flex; align-items: center; height: 26px; padding: 0 11px;
-      border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
-      background: rgba(49, 130, 246, 0.13); color: var(--toss-dark);
+    .btn-glass:hover { background: #fff; }
+    .btn.sm { height: 36px; padding: 0 16px; font-size: 13px; }
+    .btn.blue {
+      border: 0; color: #fff;
+      background: var(--accent);
+      box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.5);
     }
-    .pill.ok { background: var(--ok-bg); color: var(--ok); }
 
-    section { padding: 36px 0; }
-    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
-    .sec-head h2 { font-size: 24px; font-weight: 800; }
-    .sec-head p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    /* Sections */
+    section { padding: 48px 0; }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .sec-head h2 { font-size: clamp(22px, 2.4vw, 26px); font-weight: 700; letter-spacing: -0.03em; }
+    .sec-meta { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-    /* Hero + Interactive Simulator */
-    .hero { padding: 44px 0 32px; }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) 400px; gap: 36px; align-items: center; }
-    .hero h1 { font-size: 40px; font-weight: 800; line-height: 1.18; letter-spacing: -0.03em; margin-top: 14px; }
-    .hero-desc { font-size: 16px; color: #475569; margin-top: 16px; max-width: 540px; line-height: 1.65; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .trust-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
-    .trust-item {
-      padding: 13px 14px; border-radius: 16px;
-      background: rgba(255, 255, 255, 0.62); border: 1px solid rgba(255, 255, 255, 0.92);
+    /* Hero */
+    .hero { padding: 64px 0 48px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) 392px; gap: 56px; align-items: center; }
+    .hero h1 {
+      font-size: clamp(34px, 4.2vw, 50px);
+      font-weight: 700; line-height: 1.14; letter-spacing: -0.035em;
     }
-    .trust-item strong { display: block; font-size: 14px; color: var(--ink); }
-    .trust-item span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .hero-desc {
+      font-size: 16.5px; color: var(--ink-2); margin-top: 20px;
+      max-width: 460px; line-height: 1.62; font-weight: 400;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 
     /* Interactive 9-inch Preview */
     .sim-col { display: flex; flex-direction: column; gap: 10px; }
+    .sim-controls { display: flex; flex-direction: column; gap: 6px; }
     .sim-seg {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 3px;
-      border-radius: 999px; background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: var(--shadow-sm);
+      border-radius: 999px; background: rgba(15, 23, 42, 0.055);
     }
     .sim-seg button {
       border: 0; background: transparent; height: 30px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer;
-      white-space: nowrap; font-family: inherit;
+      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
+      white-space: nowrap; font-family: inherit; transition: background 0.15s ease, color 0.15s ease;
     }
-    .sim-seg button.active { background: var(--ink); color: #fff; }
+    .sim-seg button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
     .combo-seg {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px;
-      border-radius: 12px; background: rgba(255, 255, 255, 0.56);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 2px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.52);
+      border: 1px solid var(--hairline);
     }
     .combo-seg button {
-      border: 0; background: transparent; height: 26px; border-radius: 9px;
-      font-size: 10.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+      border: 0; background: transparent; height: 26px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer;
       white-space: nowrap; font-family: inherit;
     }
-    .combo-seg button.active { background: #3182f6; color: #fff; box-shadow: 0 3px 8px -3px rgba(49, 130, 246, 0.55); }
+    .combo-seg button.active { background: var(--accent-soft); color: #fff; }
     .dim-mini {
       border-radius: 18px; padding: 7px;
       background: linear-gradient(180deg, #1b2230, #0b1019);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 14px 28px -12px rgba(10, 15, 28, 0.55);
+      box-shadow: 0 14px 28px -16px rgba(10, 15, 28, 0.5);
     }
     .dim-mini-in {
       border-radius: 12px; background: #050911; padding: 8px 12px;
@@ -162,21 +167,21 @@
     }
     .dim-mini-spd { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .dim-mini-spd small { font-size: 10px; color: #94a3b8; font-weight: 600; margin-left: 2px; }
-    .dim-mini-route { font-size: 11px; color: #7dd3fc; font-weight: 700; }
+    .dim-mini-route { font-size: 11px; color: #7dd3fc; font-weight: 700; white-space: nowrap; }
     .dim-mini-song { font-size: 11px; color: #86efac; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
 
     .bezel {
       border-radius: 26px; padding: 10px;
       background: linear-gradient(180deg, #1b2230, #0b1019);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 26px 56px -22px rgba(10, 15, 28, 0.68);
+      box-shadow: 0 28px 60px -24px rgba(10, 15, 28, 0.58);
     }
     .screen {
       height: 416px; border-radius: 18px; overflow: hidden;
       display: flex; flex-direction: column; color: #f8fafc;
       background:
         radial-gradient(120% 70% at 15% 10%, rgba(49, 130, 246, 0.25), transparent 55%),
-        radial-gradient(90% 60% at 88% 18%, rgba(139, 92, 246, 0.18), transparent 55%),
+        radial-gradient(90% 60% at 88% 18%, rgba(139, 92, 246, 0.16), transparent 55%),
         #070b14;
     }
     .st-bar { height: 24px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
@@ -213,124 +218,141 @@
     .pv-melon {
       flex: 1; border-radius: 16px; padding: 14px; display: flex; flex-direction: column;
       justify-content: space-between;
-      background: radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.34), transparent 60%), rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .pv-album { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #f43f5e, #fb7185); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; }
+    .pv-album { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; }
     .pv-lyric { padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); text-align: center; font-size: 12px; color: #86efac; font-weight: 700; }
     .pv-clim { height: 24px; padding: 0 16px; background: rgba(5, 9, 17, 0.8); display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
 
-    /* Compat */
-    .panel { padding: 24px; }
-    .compat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
-    select {
-      height: 44px; padding: 0 14px; border-radius: 13px;
-      border: 1px solid rgba(15, 23, 42, 0.12); background: rgba(255, 255, 255, 0.86);
-      font-size: 14px; color: var(--ink); font-family: inherit;
+    /* Single-layer hairlined sections */
+    .pane-row {
+      padding: 26px 32px;
+      border-top: 1px solid var(--hairline);
     }
-    .result-box {
-      margin-top: 14px; padding: 15px 18px; border-radius: 16px;
-      background: var(--ok-bg); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--ok);
+    .pane-row:first-child { border-top: 0; }
+    .pane-split {
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
     }
-    .result-box.warn { background: var(--warn-bg); border-color: rgba(245, 158, 11, 0.35); color: var(--warn); }
-    .result-box.bad { background: var(--bad-bg); border-color: rgba(239, 68, 68, 0.32); color: var(--bad); }
-    .result-box strong { display: block; font-size: 15px; }
-    .result-box p { margin-top: 4px; font-size: 13px; }
+    .pane-info { flex: 1; min-width: 240px; }
+    .pane-info h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+    .pane-info p { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+    .pane-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
-    /* USB Installer */
-    .usb-hero {
-      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
-      padding: 20px 22px; border-radius: 18px;
-      background: rgba(49, 130, 246, 0.085); border: 1px solid rgba(49, 130, 246, 0.24);
+    /* Compat */
+    .compat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    select {
+      height: 46px; padding: 0 16px; border-radius: 14px;
+      border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.88);
+      font-size: 14.5px; font-weight: 600; color: var(--ink); font-family: inherit;
     }
-    .usb-hero h3 { font-size: 20px; margin-top: 8px; }
-    .usb-hero p { font-size: 13.5px; color: #475569; margin-top: 4px; }
-    .usb-acts { display: flex; flex-wrap: wrap; gap: 10px; }
-    .dl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
-    .dl-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 14px 16px; border-radius: 15px;
-      background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.94);
+    .status-line {
+      display: flex; align-items: flex-start; gap: 12px;
     }
-    .dl-card strong { display: block; font-size: 13.5px; }
-    .dl-card span { display: block; font-size: 11.5px; color: var(--muted); }
-    .mac-box {
-      margin-top: 16px; padding: 18px 20px; border-radius: 18px;
-      background: rgba(11, 18, 32, 0.93); color: #f8fafc;
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 999px; margin-top: 7px; flex-shrink: 0;
+      background: var(--ok-dot);
     }
-    .mac-box strong { font-size: 14.5px; display: block; }
-    .mac-box span { font-size: 12.5px; color: #94a3b8; display: block; margin-top: 2px; }
-    .mac-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
-    .mac-row code {
-      flex: 1; min-width: 240px; padding: 11px 14px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #7dd3fc; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+    .status-line.warn .status-dot { background: var(--warn-dot); }
+    .status-line.bad .status-dot { background: var(--bad-dot); }
+    .status-line strong { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .status-line.warn strong { color: var(--warn); }
+    .status-line.bad strong { color: var(--bad); }
+    .status-line p { margin-top: 3px; font-size: 13.5px; color: var(--ink-2); }
+
+    /* Mac inline command */
+    .cmd-bar {
+      display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap;
+    }
+    .cmd-bar code {
+      flex: 1; min-width: 240px; padding: 11px 15px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.055);
+      color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
       overflow-x: auto; white-space: nowrap;
     }
-    .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-    .step-card {
-      padding: 18px; border-radius: 18px;
-      background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.94);
-    }
-    .step-num {
-      width: 26px; height: 26px; border-radius: 999px; background: var(--ink); color: #fff;
-      font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;
-    }
-    .step-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
-    .step-card p { font-size: 13px; color: var(--muted); }
 
-    /* Dropzone */
-    .dropzone {
-      display: block; width: 100%; padding: 30px 20px; text-align: center;
-      border-radius: 18px; border: 2px dashed rgba(49, 130, 246, 0.35);
-      background: rgba(255, 255, 255, 0.56); cursor: pointer;
+    /* Typographic 3-step row (no boxes, no numbered circles) */
+    .steps-row {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px;
     }
-    .dropzone:hover, .dropzone.drag { background: rgba(49, 130, 246, 0.08); border-color: #3182f6; }
-    .dropzone input { display: none; }
-    .dropzone strong { display: block; font-size: 15px; }
-    .dropzone span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .step-item strong { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+    .step-item p { font-size: 13px; color: var(--muted); line-height: 1.58; }
 
-    /* Table */
-    .table-wrap { width: 100%; overflow-x: auto; border-radius: 18px; background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.94); }
+    /* Extra file inline links */
+    .files-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    .files-label { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .files-links { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+    .files-links a { font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .files-links a span { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 4px; }
+    .files-links a:hover { color: var(--accent); text-decoration: none; }
+
+    /* Single-surface dropzone */
+    .drop-panel {
+      display: block; width: 100%; padding: 40px 28px; text-align: center; cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .drop-panel:hover, .drop-panel.drag {
+      border-color: var(--accent-soft);
+      background: rgba(255, 255, 255, 0.88);
+    }
+    .drop-panel input { display: none; }
+    .drop-panel strong { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .drop-panel span { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .drop-result { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hairline); text-align: left; }
+
+    /* Catalog Table */
+    .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    thead { background: rgba(15, 23, 42, 0.04); }
-    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid rgba(15, 23, 42, 0.06); vertical-align: middle; }
+    thead { border-bottom: 1px solid var(--hairline); }
+    th, td { padding: 15px 22px; text-align: left; border-bottom: 1px solid rgba(15, 23, 42, 0.055); vertical-align: middle; }
     tbody tr:last-child td { border-bottom: 0; }
     table th, table td.tabular-nums { white-space: nowrap; }
-    th { font-size: 12px; font-weight: 700; color: var(--muted); }
+    th { font-size: 12px; font-weight: 600; color: var(--muted); }
     .nowrap { white-space: nowrap; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .app-name { display: block; font-weight: 700; color: var(--ink); white-space: nowrap; }
 
-    footer { padding: 28px 0 40px; border-top: 1px solid rgba(15, 23, 42, 0.06); margin-top: 24px; color: var(--muted); font-size: 12.5px; }
-    .foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    /* Quiet Footer */
+    footer { padding: 28px 0 44px; border-top: 1px solid var(--hairline); margin-top: 32px; color: var(--muted); font-size: 13px; }
+    .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .foot-brand { font-weight: 700; color: var(--ink); }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a { color: var(--muted); font-weight: 500; }
+    .foot-links a:hover { color: var(--ink); text-decoration: none; }
 
     @media (max-width: 980px) {
-      .hero-grid { grid-template-columns: 1fr; }
-      .hero h1 { font-size: 32px; }
-      .sim-col { max-width: 420px; width: 100%; margin: 0 auto; }
-      .dl-grid, .steps-grid, .trust-strip { grid-template-columns: 1fr; }
+      .hero { padding: 40px 0 32px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .sim-col { max-width: 400px; width: 100%; margin: 0 auto; }
+      .steps-row { grid-template-columns: 1fr; gap: 18px; }
     }
     @media (max-width: 680px) {
-      .container { padding: 0 14px; }
-      .gnb { flex-wrap: wrap; padding: 8px 0; gap: 8px; }
+      .container { padding: 0 16px; }
+      section { padding: 34px 0; }
+      .gnb { flex-wrap: wrap; padding: 10px 0 8px; gap: 6px; }
+      nav { width: 100%; justify-content: space-between; gap: 2px; }
+      nav a { padding: 5px 7px; font-size: 12px; }
       .compat-grid { grid-template-columns: 1fr; }
-      .panel { padding: 18px; }
-      .table-wrap table { min-width: 640px; }
+      .pane-row { padding: 22px 20px; }
+      th, td { padding: 13px 14px; }
+      .table-wrap table { min-width: 600px; }
     }
   </style>
 </head>
 <body>
-  <div class="aurora-bg" aria-hidden="true"></div>
+  <div class="canvas-bg" aria-hidden="true"></div>
 
   <header>
     <div class="container gnb">
       <a class="brand" href="#">Sensus Play</a>
       <nav aria-label="주요 메뉴">
-        <a href="#preview">화면 체험</a>
-        <a href="#compat">차량 확인</a>
-        <a href="#install">USB 만들기</a>
+        <a href="#preview">미리보기</a>
+        <a href="#compat">호환 확인</a>
+        <a href="#install">설치</a>
         <a href="#verifier">파일 검사</a>
         <a href="#catalog">수록 앱</a>
         <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
@@ -339,46 +361,33 @@
   </header>
 
   <main>
-    <!-- Hero + Live Simulator -->
+    <!-- Hero -->
     <section class="hero" id="preview">
       <div class="container hero-grid">
         <div>
-          <span class="pill ok">비영리 오픈소스 · 6시간 자동 업데이트</span>
-          <h1>볼보 Sensus 9인치<br />풀스크린 &amp; 자동 스토어</h1>
+          <h1>볼보 Sensus 9인치,<br />빈틈없는 전체화면으로.</h1>
           <p class="hero-desc">
-            USB 한 번 설치로 반쪽 카플레이를 9인치 전체화면과 12.3인치 계기판 실시간 지도로 확장합니다. 차량 인터넷이 연결되면 앱은 알아서 최신 상태를 유지합니다.
+            반쪽 화면에 머물던 카플레이와 안드로이드&nbsp;오토를 9인치 중앙 화면과 12.3인치 계기판 전체로&nbsp;넓힙니다.
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="#install">USB 바로 만들기</a>
-            <a class="btn btn-glass" href="#compat">내 차 호환 확인</a>
-          </div>
-          <div class="trust-strip">
-            <div class="trust-item">
-              <strong>내 앱 그대로</strong>
-              <span>폰에 깔린 내비·음악 앱 자동 구성</span>
-            </div>
-            <div class="trust-item">
-              <strong>무인 자동 유지보수</strong>
-              <span>6시간마다 새 버전 자동 반영</span>
-            </div>
-            <div class="trust-item">
-              <strong>언제든 원상복구</strong>
-              <span>비상 복구 USB 파일 제공</span>
-            </div>
+            <a class="btn btn-primary" href="#install">설치 USB 만들기</a>
+            <a class="btn btn-glass" href="#compat">호환 차량 확인</a>
           </div>
         </div>
 
         <div class="sim-col">
-          <div class="sim-seg" role="tablist" aria-label="화면 미리보기">
-            <button class="active" data-pv="home">홈</button>
-            <button data-pv="tmap" id="pvBtnNav">티맵</button>
-            <button data-pv="melon" id="pvBtnMus">멜론</button>
-            <button data-pv="split">분할</button>
-          </div>
-          <div class="combo-seg" role="group" aria-label="내 앱 조합 미리보기">
-            <button class="active" data-combo="tm">티맵 · 멜론</button>
-            <button data-combo="ky">카카오내비 · YT뮤직</button>
-            <button data-combo="ns">네이버지도 · 스포티파이</button>
+          <div class="sim-controls">
+            <div class="sim-seg" role="tablist" aria-label="화면 미리보기">
+              <button class="active" data-pv="home">홈</button>
+              <button data-pv="tmap" id="pvBtnNav">티맵</button>
+              <button data-pv="melon" id="pvBtnMus">멜론</button>
+              <button data-pv="split">분할</button>
+            </div>
+            <div class="combo-seg" role="group" aria-label="앱 조합 선택">
+              <button class="active" data-combo="tm">티맵 · 멜론</button>
+              <button data-combo="ky">카카오내비 · YT뮤직</button>
+              <button data-combo="ns">네이버지도 · 스포티파이</button>
+            </div>
           </div>
           <div class="dim-mini">
             <div class="dim-mini-in">
@@ -402,143 +411,131 @@
     <section id="compat">
       <div class="container">
         <div class="sec-head">
-          <div>
-            <h2>내 차 호환성 3초 확인</h2>
-            <p>차종과 연식을 고르면 설치 가능 여부를 바로 알려드립니다.</p>
-          </div>
+          <h2>호환 차량 확인</h2>
         </div>
-        <div class="glass-card panel">
-          <div class="compat-grid">
-            <label class="field">
-              차량 모델
-              <select id="selModel">
-                <option value="xc90" selected>XC90 (2세대)</option>
-                <option value="s90">S90 / V90 CC</option>
-                <option value="xc60">XC60 (2세대)</option>
-                <option value="v60">S60 / V60 CC</option>
-                <option value="xc40">XC40 (Sensus)</option>
-              </select>
-            </label>
-            <label class="field">
-              연식
-              <select id="selYear">
-                <option value="2016">MY16 (2015~2016)</option>
-                <option value="2017">MY17 (2016~2017)</option>
-                <option value="2018">MY18 (2017~2018)</option>
-                <option value="2019">MY19 (2018~2019)</option>
-                <option value="2020" selected>MY20 (2019~2020)</option>
-                <option value="2021">MY21 (2020~2021)</option>
-                <option value="2022">MY22 (2021~2022)</option>
-                <option value="2023">MY23+ (Google AAOS)</option>
-              </select>
-            </label>
+        <div class="glass-card">
+          <div class="pane-row">
+            <div class="compat-grid">
+              <label class="field">
+                모델
+                <select id="selModel">
+                  <option value="xc90" selected>XC90 (2세대)</option>
+                  <option value="s90">S90 / V90 CC</option>
+                  <option value="xc60">XC60 (2세대)</option>
+                  <option value="v60">S60 / V60 CC</option>
+                  <option value="xc40">XC40 (Sensus)</option>
+                </select>
+              </label>
+              <label class="field">
+                연식
+                <select id="selYear">
+                  <option value="2016">MY16 (2015~2016)</option>
+                  <option value="2017">MY17 (2016~2017)</option>
+                  <option value="2018">MY18 (2017~2018)</option>
+                  <option value="2019">MY19 (2018~2019)</option>
+                  <option value="2020" selected>MY20 (2019~2020)</option>
+                  <option value="2021">MY21 (2020~2021)</option>
+                  <option value="2022">MY22 (2021~2022)</option>
+                  <option value="2023">MY23+ (Google AAOS)</option>
+                </select>
+              </label>
+            </div>
           </div>
-          <div id="compatResult" class="result-box" role="status">
-            <strong>IHU 3.2 — 전체 기능 권장 호환</strong>
-            <p>Homebrew KR, Sensus Play, 풀스크린 CarPlay(60fps + 계기판 지도), Android Auto+를 그대로 사용할 수 있습니다.</p>
+          <div class="pane-row">
+            <div id="compatResult" class="status-line" role="status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <div>
+                <strong>IHU 3.2 — 전체 기능 권장 호환</strong>
+                <p>Homebrew KR, Sensus Play, 전체화면 CarPlay와 Android Auto+를 그대로 사용할 수 있습니다.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Fail-proof USB Installer -->
+    <!-- USB Installer (single glass card, hairline rows) -->
     <section id="install">
       <div class="container">
         <div class="sec-head">
-          <div>
-            <h2>실패 없는 원클릭 USB 만들기</h2>
-            <p>파일 복사 후 맥 숨김파일(._*) 때문에 차에서 안 보이는 문제를 자동으로 해결합니다.</p>
-          </div>
+          <h2>설치 USB 만들기</h2>
         </div>
-        <div class="glass-card panel">
-          <div class="usb-hero">
-            <div>
-              <span class="pill">최초 1회 설치용 (권장)</span>
+        <div class="glass-card">
+          <div class="pane-row pane-split">
+            <div class="pane-info">
               <h3>Homebrew_KR_install.vbf</h3>
-              <p>USB 폴더를 선택하면 복사 · 숨김파일 자동 제거 · 무결성 검증까지 한 번에 끝납니다.</p>
+              <p>USB 폴더를 선택하면 파일 복사와 맥 숨김파일 정리가 함께&nbsp;끝납니다.</p>
             </div>
-            <div class="usb-acts">
-              <button class="btn btn-primary" id="btnDirectUsb">USB 폴더 선택해 바로 넣기</button>
-              <a class="btn btn-glass" href="./downloads/Homebrew_KR_install.vbf" download>직접 다운로드 (.vbf)</a>
-            </div>
-          </div>
-
-          <div id="directUsbResult" class="result-box" style="display:none;" role="status"></div>
-
-          <div class="dl-grid">
-            <div class="dl-card">
-              <div>
-                <strong>비상 복구 파일</strong>
-                <span>Homebrew_KR_rescue.vbf</span>
-              </div>
-              <a class="btn btn-glass sm" href="./downloads/Homebrew_KR_rescue.vbf" download>받기</a>
-            </div>
-            <div class="dl-card">
-              <div>
-                <strong>기존 스토어 업데이트</strong>
-                <span>Homebrew_KR_update.vbf</span>
-              </div>
-              <a class="btn btn-glass sm" href="./downloads/Homebrew_KR_update.vbf" download>받기</a>
-            </div>
-            <div class="dl-card">
-              <div>
-                <strong>Sensus Play 단독</strong>
-                <span>SensusPlay_latest.vbf</span>
-              </div>
-              <a class="btn btn-glass sm" href="./downloads/SensusPlay_latest.vbf" download>받기</a>
+            <div class="pane-acts">
+              <button class="btn btn-primary" id="btnDirectUsb">USB에 바로 넣기</button>
+              <a class="btn btn-glass" href="./downloads/Homebrew_KR_install.vbf" download>파일 다운로드</a>
             </div>
           </div>
 
-          <div class="mac-box">
-            <strong>맥북 원클릭 자동 포맷 · 설치 (안 보임 문제 100% 해결)</strong>
-            <span>터미널 앱에 붙여넣으면 FAT32+MBR 표준 포맷부터 파일 복사 · 숨김파일 제거 · 안전 꺼내기까지 자동 완료됩니다.</span>
-            <div class="mac-row">
+          <div class="pane-row" id="directUsbWrap" style="display:none;">
+            <div id="directUsbResult" class="status-line" role="status"></div>
+          </div>
+
+          <div class="pane-row">
+            <div class="pane-info">
+              <h3>맥북 자동 포맷 · 복사</h3>
+              <p>FAT32·MBR 포맷부터 숨김파일 제거까지 한 번에&nbsp;처리합니다.</p>
+            </div>
+            <div class="cmd-bar">
               <code id="macCmd">curl -fsSL https://tykim3493.github.io/SPAppstore-KR/downloads/make-usb-mac.sh | bash</code>
-              <button class="btn btn-primary sm" id="btnCopyMac">명령어 복사</button>
+              <button class="btn btn-glass sm" id="btnCopyMac">복사</button>
             </div>
           </div>
 
-          <div class="steps-grid">
-            <div class="step-card">
-              <span class="step-num">1</span>
-              <strong>흰색 테두리 포트 삽입</strong>
-              <p>콘솔 안 2개 USB 포트 중 흰색 테두리 포트에 꽂으면 업데이트 알림이 뜹니다.</p>
+          <div class="pane-row">
+            <div class="steps-row">
+              <div class="step-item">
+                <strong>흰색 테두리 포트</strong>
+                <p>콘솔 안 2개 USB 포트 중 흰색 테두리 포트에 꽂으면 업데이트 알림이&nbsp;뜹니다.</p>
+              </div>
+              <div class="step-item">
+                <strong>설치 후 5분 대기</strong>
+                <p>업데이트가 끝나면 USB를 꽂은 채 시동을 끄고 5분 뒤 다시&nbsp;시동을 겁니다.</p>
+              </div>
+              <div class="step-item">
+                <strong>스토어에서 앱 선택</strong>
+                <p>Homebrew에서 원하는 앱을 설치하면 인터넷 연결 시 새 버전을&nbsp;받습니다.</p>
+              </div>
             </div>
-            <div class="step-card">
-              <span class="step-num">2</span>
-              <strong>수락 후 차량 잠금 5분</strong>
-              <p>업데이트를 수락하고 완료되면 USB를 꽂은 채 시동을 끄고 5분 대기합니다.</p>
-            </div>
-            <div class="step-card">
-              <span class="step-num">3</span>
-              <strong>핫스팟 연결 시 자동 유지</strong>
-              <p>Homebrew에서 원하는 앱을 설치하면 이후 인터넷이 잡힐 때마다 자동 업데이트됩니다.</p>
+          </div>
+
+          <div class="pane-row files-row">
+            <span class="files-label">추가 파일</span>
+            <div class="files-links">
+              <a href="./downloads/Homebrew_KR_rescue.vbf" download>비상 복구<span>rescue.vbf</span></a>
+              <a href="./downloads/Homebrew_KR_update.vbf" download>스토어 업데이트<span>update.vbf</span></a>
+              <a href="./downloads/SensusPlay_latest.vbf" download>Sensus Play 단독<span>.vbf</span></a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Browser VBF Verifier -->
+    <!-- Browser VBF Verifier (single surface) -->
     <section id="verifier">
       <div class="container">
         <div class="sec-head">
-          <div>
-            <h2>내 USB 파일 정상 여부 검사</h2>
-            <p>파일은 외부 서버로 전송되지 않으며 브라우저 안에서 즉시 검증합니다.</p>
-          </div>
+          <h2>파일 무결성 검사</h2>
         </div>
-        <div class="glass-card panel">
-          <label class="dropzone" id="dropzone" for="vbfInput">
-            <input type="file" id="vbfInput" accept=".vbf" />
-            <strong>여기에 .vbf 파일을 끌어다 놓거나 클릭해 선택하세요</strong>
-            <span>예: Homebrew_KR_install.vbf</span>
-          </label>
-          <div id="vbfStatus" class="result-box" style="display:none;" role="status">
-            <strong id="vbfTitle"></strong>
-            <p id="vbfDesc"></p>
+        <label class="glass-card drop-panel" id="dropzone" for="vbfInput">
+          <input type="file" id="vbfInput" accept=".vbf" />
+          <strong>.vbf 파일을 끌어다 놓거나 클릭해 선택하세요</strong>
+          <span>CRC-32 체크섬 일치 여부를 바로 확인합니다.</span>
+          <div id="vbfStatus" class="drop-result" style="display:none;" role="status">
+            <div class="status-line" id="vbfLine">
+              <span class="status-dot" aria-hidden="true"></span>
+              <div>
+                <strong id="vbfTitle"></strong>
+                <p id="vbfDesc"></p>
+              </div>
+            </div>
           </div>
-        </div>
+        </label>
       </div>
     </section>
 
@@ -546,17 +543,14 @@
     <section id="catalog">
       <div class="container">
         <div class="sec-head">
-          <div>
-            <h2>자동 업데이트 수록 앱</h2>
-            <p>6시간마다 원작자 저장소를 추적해 자동 반영됩니다.</p>
-          </div>
-          <span class="pill ok" id="syncBadge">불러오는 중</span>
+          <h2>수록 앱</h2>
+          <span class="sec-meta" id="syncBadge"></span>
         </div>
-        <div class="table-wrap">
+        <div class="glass-card table-wrap">
           <table>
             <thead>
               <tr>
-                <th>앱 이름</th>
+                <th>앱</th>
                 <th>버전</th>
                 <th>지원 IHU</th>
                 <th>용량</th>
@@ -564,7 +558,7 @@
               </tr>
             </thead>
             <tbody id="catalogBody">
-              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">불러오는 중입니다.</td></tr>
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">불러오는 중입니다.</td></tr>
             </tbody>
           </table>
         </div>
@@ -574,21 +568,20 @@
 
   <footer>
     <div class="container foot-in">
-      <span>OpenIHU Korea · 비영리 커뮤니티 오픈소스 (PolyForm Noncommercial 1.0.0) · 볼보자동차·Apple·Google과 무관</span>
-      <span>
-        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">SPAppstore-KR</a> ·
-        <a href="https://github.com/aaayd/SPAppstore" target="_blank" rel="noopener">SPAppstore</a> ·
-        <a href="https://github.com/x119/OpenIHU" target="_blank" rel="noopener">OpenIHU</a>
-      </span>
+      <span class="foot-brand">Sensus Play</span>
+      <div class="foot-links">
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
     </div>
   </footer>
 
   <script>
-    // --- Interactive Preview Simulator (Customizable App Combos) ---
+    // --- Interactive Preview Simulator ---
     const PV_COMBOS = {
-      tm: { nav: '티맵',       navGrad: 'linear-gradient(145deg,#3B82F6,#1D4ED8)', navIco: '#fff',    route: '#3B82F6', mus: '멜론',       musGrad: 'linear-gradient(145deg,#00D845,#059669)', musAccent: '#00cd3c', musTxt: '#052010', musGlow: 'rgba(0,205,60,.3)' },
-      ky: { nav: '카카오내비', navGrad: 'linear-gradient(145deg,#FACC15,#EAB308)', navIco: '#1E293B', route: '#FACC15', mus: 'YT뮤직',     musGrad: 'linear-gradient(145deg,#FF0033,#BE123C)', musAccent: '#FF2E55', musTxt: '#fff',    musGlow: 'rgba(255,46,85,.32)' },
-      ns: { nav: '네이버지도', navGrad: 'linear-gradient(145deg,#03C75A,#059669)', navIco: '#fff',    route: '#03C75A', mus: '스포티파이', musGrad: 'linear-gradient(145deg,#1ED760,#15803D)', musAccent: '#1ED760', musTxt: '#052010', musGlow: 'rgba(30,215,96,.3)' },
+      tm: { nav: '티맵',       navGrad: 'linear-gradient(145deg,#3B82F6,#1D4ED8)', navIco: '#fff',    route: '#3B82F6', mus: '멜론',       musGrad: 'linear-gradient(145deg,#00D845,#059669)', musAccent: '#00cd3c', musTxt: '#052010', musGlow: 'rgba(0,205,60,.26)' },
+      ky: { nav: '카카오내비', navGrad: 'linear-gradient(145deg,#FACC15,#EAB308)', navIco: '#1E293B', route: '#FACC15', mus: 'YT뮤직',     musGrad: 'linear-gradient(145deg,#FF0033,#BE123C)', musAccent: '#FF2E55', musTxt: '#fff',    musGlow: 'rgba(255,46,85,.28)' },
+      ns: { nav: '네이버지도', navGrad: 'linear-gradient(145deg,#03C75A,#059669)', navIco: '#fff',    route: '#03C75A', mus: '스포티파이', musGrad: 'linear-gradient(145deg,#1ED760,#15803D)', musAccent: '#1ED760', musTxt: '#052010', musGlow: 'rgba(30,215,96,.26)' },
     };
     let pvMode = 'home', pvComboKey = 'tm';
     const PV_ICONS = {
@@ -662,18 +655,18 @@
       if (y >= 2023 || (m === 'xc60' && y >= 2022) || (m === 'v60' && y >= 2022) || (m === 's90' && y >= 2022)) {
         if (m === 'xc90' && y === 2022) {
           title = 'IHU 3.2 — 전체 기능 호환';
-          desc = 'MY22 XC90은 Sensus IHU 3.2가 탑재되어 Homebrew KR, Sensus Play, 풀스크린 CarPlay를 그대로 쓸 수 있습니다.';
+          desc = 'MY22 XC90은 Sensus IHU 3.2가 탑재되어 Homebrew KR, Sensus Play, 전체화면 CarPlay를 사용할 수 있습니다.';
         } else {
           cls = 'bad';
-          title = 'Google AAOS (티맵 순정 내장) — 설치 대상 아님';
+          title = 'Google AAOS — 설치 대상 아님';
           desc = '2022년식 이후 구글 탑재 차량은 Sensus가 아니므로 이 파일을 설치하지 않습니다.';
         }
       } else if (m === 'xc40') {
         title = 'IHU 3.2 (CMA Sensus) — 호환 대상';
-        desc = 'Sensus 탑재 XC40은 풀스크린 CarPlay와 Sensus Play 설치가 가능합니다.';
+        desc = 'Sensus 탑재 XC40은 전체화면 CarPlay와 Sensus Play 설치가 가능합니다.';
       } else if (y >= 2019) {
         title = 'IHU 3.2 — 전체 기능 권장 호환';
-        desc = 'Homebrew KR, Sensus Play, 풀스크린 CarPlay(60fps + 계기판 지도), Android Auto+를 그대로 사용할 수 있습니다.';
+        desc = 'Homebrew KR, Sensus Play, 전체화면 CarPlay와 Android Auto+를 그대로 사용할 수 있습니다.';
       } else if (y === 2018) {
         cls = 'warn';
         title = 'IHU 3.1 / 3.2 혼재 연식';
@@ -683,8 +676,8 @@
         title = 'IHU 3.0 구형 하드웨어';
         desc = 'Sensus Play 등 기본 앱은 지원되지만 CarPlay Full·Lysview는 IHU 3.2 전용입니다. 비상 복구 USB를 함께 준비하세요.';
       }
-      compatResult.className = 'result-box' + (cls ? ' ' + cls : '');
-      compatResult.innerHTML = `<strong>${title}</strong><p>${desc}</p>`;
+      compatResult.className = 'status-line' + (cls ? ' ' + cls : '');
+      compatResult.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>${title}</strong><p>${desc}</p></div>`;
     }
     selModel.addEventListener('change', updateCompat);
     selYear.addEventListener('change', updateCompat);
@@ -718,19 +711,20 @@
       return { ok: expected !== null && expected === actual, size: bytes.length, expected: expected !== null ? hex8(expected) : '-', actual: hex8(actual) };
     }
 
-    // --- 1-Click Direct USB Writer & Hidden File Cleaner ---
+    // --- Direct USB Writer & Cleaner ---
     document.getElementById('btnDirectUsb').addEventListener('click', async () => {
+      const wrap = document.getElementById('directUsbWrap');
       const box = document.getElementById('directUsbResult');
-      box.style.display = 'block';
+      wrap.style.display = 'block';
       if (!window.showDirectoryPicker) {
-        box.className = 'result-box warn';
-        box.innerHTML = '<strong>브라우저 안내</strong><p>Safari에서는 폴더 직접 쓰기가 지원되지 않습니다. Chrome·Edge에서 열거나 [직접 다운로드] 또는 아래 맥북 원클릭 명령어를 이용해 주세요.</p>';
+        box.className = 'status-line warn';
+        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>Chrome 또는 Edge를 사용해 주세요</strong><p>Safari는 폴더 직접 쓰기를 지원하지 않습니다. [파일 다운로드] 또는 맥북 자동 명령어를 이용해 주세요.</p></div>';
         return;
       }
       try {
         const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
-        box.className = 'result-box';
-        box.innerHTML = '<strong>설치 파일 검증 중...</strong><p>잠시만 기다려 주세요.</p>';
+        box.className = 'status-line';
+        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>설치 파일 검증 중</strong><p>잠시만 기다려 주세요.</p></div>';
         const resp = await fetch('./downloads/Homebrew_KR_install.vbf');
         if (!resp.ok) throw new Error('다운로드 실패');
         const buf = await resp.arrayBuffer();
@@ -750,12 +744,12 @@
         const back = inspectVbf(await (await fh.getFile()).arrayBuffer());
         if (!back.ok || back.size !== ck.size) throw new Error('USB 검증 실패');
 
-        box.className = 'result-box';
-        box.innerHTML = `<strong>설치 USB 준비 완료!</strong><p>'${dir.name}'에 Homebrew_KR_install.vbf (${(ck.size/1024).toFixed(1)} KB) 복사·검증 완료 (숨김/중복 파일 ${cleaned}개 제거). 차량 흰색 테두리 USB 포트에 꽂으세요.</p>`;
+        box.className = 'status-line';
+        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 준비 완료</strong><p>'${dir.name}'에 Homebrew_KR_install.vbf (${(ck.size/1024).toFixed(1)} KB) 복사·검증을 마쳤습니다. 숨김·중복 파일 ${cleaned}개를 정리했습니다.</p></div>`;
       } catch (e) {
-        if (e && e.name === 'AbortError') { box.style.display = 'none'; return; }
-        box.className = 'result-box bad';
-        box.innerHTML = `<strong>USB 쓰기 실패</strong><p>${e.message} — FAT32 포맷이 아닐 수 있습니다. 아래 맥북 원클릭 명령어를 사용하세요.</p>`;
+        if (e && e.name === 'AbortError') { wrap.style.display = 'none'; return; }
+        box.className = 'status-line bad';
+        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 쓰기 실패</strong><p>${e.message} — FAT32 포맷이 아닐 수 있습니다. 위 맥북 자동 명령어를 사용하세요.</p></div>`;
       }
     });
 
@@ -763,8 +757,8 @@
     document.getElementById('btnCopyMac').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(document.getElementById('macCmd').textContent.trim()); } catch {}
       const b = document.getElementById('btnCopyMac');
-      b.textContent = '복사됨 ✓';
-      setTimeout(() => { b.textContent = '명령어 복사'; }, 1600);
+      b.textContent = '복사됨';
+      setTimeout(() => { b.textContent = '복사'; }, 1600);
     });
 
     // Drag-and-drop verifier
@@ -773,11 +767,12 @@
       if (!f) return;
       const r = inspectVbf(await f.arrayBuffer());
       const box = document.getElementById('vbfStatus');
+      const line = document.getElementById('vbfLine');
       box.style.display = 'block';
-      box.className = 'result-box' + (r.ok ? '' : ' bad');
-      document.getElementById('vbfTitle').textContent = r.ok ? '정상 파일 확인 완료 (CRC-32 일치)' : '파일 손상 감지';
+      line.className = 'status-line' + (r.ok ? '' : ' bad');
+      document.getElementById('vbfTitle').textContent = r.ok ? '정상 파일 (CRC-32 일치)' : '파일 손상 감지';
       document.getElementById('vbfDesc').textContent = r.ok
-        ? `${f.name} (${(r.size/1024).toFixed(1)} KB, ${r.actual}) — 차량에 바로 사용하셔도 안전합니다.`
+        ? `${f.name} · ${(r.size/1024).toFixed(1)} KB · ${r.actual}`
         : (r.reason || `체크섬 불일치 (기대 ${r.expected} / 실제 ${r.actual}). 다시 다운로드해 주세요.`);
     }
     vbfInput.addEventListener('change', e => runVerify(e.target.files && e.target.files[0]));
@@ -787,25 +782,30 @@
 
     // Live catalog
     function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function cleanSummary(s) {
+      return String(s || '')
+        .replace(/^\[[^\]]+\]\s*/g, '')
+        .trim();
+    }
     async function loadCatalog() {
-      const tbody = document.getElementById('catalogBody'), badge = document.getElementById('syncBadge');
+      const tbody = document.getElementById('catalogBody'), meta = document.getElementById('syncBadge');
       let data = null;
       for (const u of ['./catalog.json', '../spappstore.json']) {
         try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { data = await r.json(); break; } } catch {}
       }
       if (!data || !Array.isArray(data.apps)) {
-        badge.textContent = '오프라인';
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">카탈로그를 불러오지 못했습니다.</td></tr>';
+        meta.textContent = '';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">카탈로그를 불러오지 못했습니다.</td></tr>';
         return;
       }
-      badge.textContent = data.syncedAtKst ? `최근 동기화 ${data.syncedAtKst}` : `${data.apps.length}개 수록`;
+      meta.textContent = `${data.apps.length}개 앱`;
       tbody.innerHTML = data.apps.map(a => `
         <tr>
           <td><span class="app-name">${esc(a.name)}</span></td>
           <td class="tabular-nums nowrap">v${esc(a.version)}</td>
           <td class="tabular-nums nowrap">IHU ${esc((a.ihu || ['3.2']).join(', '))}</td>
           <td class="tabular-nums nowrap">${((a.size || 0) / 1024).toFixed(0)} KB</td>
-          <td>${esc(a.summary)}</td>
+          <td>${esc(cleanSummary(a.summary))}</td>
         </tr>`).join('');
     }
     loadCatalog();

@@ -29,33 +29,45 @@ LICS_DIR = os.path.join(REPO, "licenses")
 KST = timezone(timedelta(hours=9))
 UA = "SPAppstore-KR-Sync/1.0 (+https://github.com/tykim3493/SPAppstore-KR)"
 
+KR_SUMMARIES = {
+    "0X000000EC": "날씨 · 미세먼지 · 주변 최저가 주유소 및 차량 상태 대시보드",
+    "0X000000B9": "9인치 전체화면 CarPlay(60fps) 및 계기판 실시간 지도 연동",
+    "0X000000DA": "유·무선 전체화면 Android Auto 및 계기판 실시간 지도 연동",
+    "0X000000DB": "9인치 단독 전체화면 CarPlay (748×856)",
+    "0X000000D3": "실시간 기상 및 주간 예보",
+    "0X000000D5": "네트워크 기반 차량 로그 수집 도구",
+    "0X000000E0": "차량용 WireGuard VPN 클라이언트",
+    "0X000000D9": "온라인 체스 대국 클라이언트",
+    "0X000000D0": "클래식 DOOM 쉐어웨어",
+}
+
 # Trusted upstream repositories and curated app IDs to auto-mirror
 UPSTREAM_REPOS = [
     {
         "repo": "Zephyre195/lysviewv2.0",
         "branch": "main",
         "allow_ids": {
-            "0x000000B9": "[한국어] 풀스크린 CarPlay(60fps) + 계기판(DIM) 실시간 지도 미러링 & 대시보드 (IHU 3.2 전용, CarPlay Full과 중복 금지) · ",
+            "0x000000B9": KR_SUMMARIES["0X000000B9"],
         },
     },
     {
         "repo": "aaayd/SPAppstore-Repo",
         "branch": "main",
         "allow_ids": {
-            "0x000000DA": "[한국어] 유·무선 풀스크린 안드로이드 오토 + 계기판(DIM) 지도 연동 (IHU 3.2 권장) · ",
-            "0x000000B9": "[한국어] 풀스크린 CarPlay & 안드로이드 오토 대시보드 (IHU 3.2 전용, CarPlay Full과 중복 설치 금지) · ",
-            "0x000000D3": "[한국어] 실시간 날씨 앱 (Open-Meteo 기반) · ",
-            "0x000000D5": "[한국어] 원격 로그 수집기 (실차 디버깅용) · ",
-            "0x000000E0": "[한국어] WireGuard VPN 클라이언트 · ",
-            "0x000000D9": "[한국어] Lichess 체스 클라이언트 · ",
-            "0x000000D0": "[한국어] DOOM 쉐어웨어 · ",
+            "0x000000DA": KR_SUMMARIES["0X000000DA"],
+            "0x000000B9": KR_SUMMARIES["0X000000B9"],
+            "0x000000D3": KR_SUMMARIES["0X000000D3"],
+            "0x000000D5": KR_SUMMARIES["0X000000D5"],
+            "0x000000E0": KR_SUMMARIES["0X000000E0"],
+            "0x000000D9": KR_SUMMARIES["0X000000D9"],
+            "0x000000D0": KR_SUMMARIES["0X000000D0"],
         },
     },
     {
         "repo": "klusekP/CarPlayFull",
         "branch": "main",
         "allow_all": True,
-        "prefix": "[한국어] 원탭 순수 풀스크린 CarPlay 748×856 (IHU 3.2 전용, Lysview와 중복 설치 금지) · ",
+        "prefix": "",
     },
 ]
 
@@ -176,7 +188,7 @@ def ensure_local_korea_drive(index):
         "name": conf_name or "Sensus Play",
         "version": ver,
         "versionCode": code,
-        "summary": "[한국 전용] 실시간 날씨·초미세먼지·세차지수 + 오피넷 주유소/EV 충전소 + CarPlay 호환 판별 + 자동 업데이트 (IHU 3.0/3.1/3.2)",
+        "summary": KR_SUMMARIES["0X000000EC"],
         "author": "tykim3493 / OpenIHU-KR",
         "url": f"packages/{pkg_name}",
         "size": size,
@@ -267,9 +279,8 @@ def sync_source(index, src_cfg, disabled_ids=None):
             except Exception:
                 pass
 
-        prefix = allow_ids.get(aid, src_cfg.get("prefix", ""))
         orig_summary = str(up_app.get("summary", "")).strip()
-        summary = orig_summary if orig_summary.startswith("[한국어]") else f"{prefix}{orig_summary}"
+        summary = KR_SUMMARIES.get(aid) or orig_summary
 
         new_entry = {
             "id": up_app.get("id"),
@@ -331,6 +342,12 @@ def main():
     if "--skip-network" not in sys.argv:
         for cfg in UPSTREAM_REPOS:
             updated_count += sync_source(index, cfg, disabled_ids)
+
+    # Normalize existing summaries to clean Korean one-liners
+    for a in index.get("apps", []):
+        aid = normalize_id(a.get("id"))
+        if aid in KR_SUMMARIES:
+            a["summary"] = KR_SUMMARIES[aid]
 
     # Sort: Korea Drive first, then alphabetical by name
     index["apps"].sort(key=lambda a: (0 if normalize_id(a.get("id")) == "0X000000EC" else 1, str(a.get("name", "")).lower()))
