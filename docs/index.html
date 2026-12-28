@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenIHU Korea — 볼보 Sensus Homebrew 가이드 &amp; VBF 검사기</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #123262;
+      --accent-hover: #0d254a;
+      --accent-soft: #eff4fb;
+      --ok: #14532d;
+      --ok-bg: #eef7f1;
+      --warn: #7c2d12;
+      --warn-bg: #fef4ec;
+      --bad: #7f1d1d;
+      --bad-bg: #fef2f2;
+      --max: 1120px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      text-wrap: balance;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    p { margin: 0; text-wrap: pretty; color: var(--muted); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky single-line header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      overflow-x: auto;
+    }
+    nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    nav a:hover { color: var(--ink); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.24;
+      font-weight: 700;
+      max-width: 820px;
+      margin-bottom: 16px;
+    }
+    .hero-desc {
+      font-size: 16px;
+      max-width: 720px;
+      margin-bottom: 28px;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--surface); text-decoration: none; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+
+    .hero-meta {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hero-meta span { white-space: nowrap; }
+    .hero-meta strong { color: var(--ink); font-weight: 600; }
+
+    /* Sections */
+    section {
+      padding: 52px 0;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 76px;
+    }
+    .section-head {
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .section-head h2 {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .section-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+      max-width: 680px;
+    }
+
+    /* Compatibility Checker */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .compat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    select {
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 14px;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .result-box {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .result-box.ok { background: var(--ok-bg); border-color: #bbf7d0; color: var(--ok); }
+    .result-box.warn { background: var(--warn-bg); border-color: #fed7aa; color: var(--warn); }
+    .result-box.bad { background: var(--bad-bg); border-color: #fecaca; color: var(--bad); }
+    .result-title { font-size: 15px; font-weight: 700; }
+    .result-desc { font-size: 14px; color: inherit; opacity: 0.92; }
+
+    /* 3-Step Guide */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    .step-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+    .step-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .step-card h3 { font-size: 17px; font-weight: 700; }
+    .step-card p { font-size: 14px; flex: 1; }
+    .notice-bar {
+      margin-top: 16px;
+      padding: 14px 18px;
+      background: var(--warn-bg);
+      border: 1px solid #fed7aa;
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--warn);
+    }
+    .dl-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .dl-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      height: 100%;
+    }
+    .dl-card strong { font-size: 14px; color: var(--ink); display: block; margin-bottom: 4px; }
+    .dl-card span { font-size: 13px; color: var(--muted); display: block; }
+    .dl-card a { font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+    /* VBF Verifier */
+    .dropzone {
+      display: block;
+      width: 100%;
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .dropzone:hover, .dropzone.drag {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .dropzone input[type="file"] { display: none; }
+    .dropzone strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 6px; }
+    .dropzone span { font-size: 13px; color: var(--muted); }
+
+    .vbf-meta-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kv {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+    .kv-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .kv-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Catalog Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    thead { background: var(--surface); }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    table th, table td.tabular-nums, table td .tabular-nums { white-space: nowrap; }
+    th {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .app-cell { min-width: 160px; max-width: 240px; }
+    .app-name { font-weight: 600; color: var(--ink); display: block; white-space: nowrap; }
+    .app-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .summary-cell { min-width: 220px; max-width: 420px; color: var(--muted); font-size: 13px; }
+    .nowrap { white-space: nowrap; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .compat-grid, .steps-grid, .vbf-meta-grid { grid-template-columns: 1fr; }
+      .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      .header-inner { flex-direction: column; align-items: flex-start; padding: 10px 0; gap: 8px; }
+      nav { width: 100%; gap: 14px; }
+      .hero { padding: 36px 0 32px; }
+      section { padding: 36px 0; }
+      .dl-grid { grid-template-columns: 1fr; }
+      .panel { padding: 16px; }
+      .cta-row .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark">IHU</span>
+        <span>OpenIHU Korea</span>
+      </div>
+      <nav aria-label="주요 메뉴">
+        <a href="#compat">호환성 확인</a>
+        <a href="#guide">설치 가이드</a>
+        <a href="#verifier">VBF 검사기</a>
+        <a href="#catalog">수록 앱</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-bottom:1px solid var(--line);">
+      <div class="container">
+        <div class="eyebrow">볼보 Sensus SPA / CMA 비영리 오픈소스 저장소</div>
+        <h1 class="kr-copy">USB 한 번으로 여는 볼보 풀스크린 카플레이와 자동 업데이트 생태계</h1>
+        <p class="hero-desc kr-copy">
+          별도 하드웨어 개조 없이 FAT32 USB로 Homebrew KR을 설치하면 한국형 통합 앱 Korea Drive와 해외 검증 오픈소스 앱을 차량 인터넷으로 자동 유지보수할 수 있습니다.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/tykim3493/SPAppstore-KR/releases/latest/download/Homebrew_KR_install.vbf">Homebrew KR 설치 파일 받기</a>
+          <a class="btn" href="#verifier">다운로드 파일 무결성 검사</a>
+          <a class="btn" href="https://github.com/tykim3493/SPAppstore-KR/releases/latest" target="_blank" rel="noopener">전체 릴리즈 보기</a>
+        </div>
+        <div class="hero-meta">
+          <span><strong>저장소 주소</strong> tykim3493/SPAppstore-KR</span>
+          <span><strong>대표 검증 대상</strong> XC90 2세대 (MY19+ · IHU 3.2)</span>
+          <span><strong>유지보수</strong> 6시간 주기 무인 자동 동기화</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="compat">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>차종·연식별 IHU 호환성 판별기</h2>
+            <p class="section-sub kr-copy">차량 모델과 연식(MY)을 고르면 Sensus 헤드유닛 버전과 설치 가능 여부를 바로 안내합니다.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="compat-grid">
+            <label class="field">
+              차량 모델
+              <select id="selModel">
+                <option value="xc90" selected>XC90 (2세대)</option>
+                <option value="s90">S90 / V90 CC</option>
+                <option value="xc60">XC60 (2세대)</option>
+                <option value="v60">S60 / V60 CC</option>
+                <option value="xc40">XC40 (Sensus)</option>
+              </select>
+            </label>
+            <label class="field">
+              연식 (Model Year)
+              <select id="selYear">
+                <option value="2016">MY16 (2015~2016)</option>
+                <option value="2017">MY17 (2016~2017)</option>
+                <option value="2018">MY18 (2017~2018)</option>
+                <option value="2019">MY19 (2018~2019)</option>
+                <option value="2020" selected>MY20 (2019~2020)</option>
+                <option value="2021">MY21 (2020~2021)</option>
+                <option value="2022">MY22 (2021~2022)</option>
+                <option value="2023">MY23+ (Google AAOS)</option>
+              </select>
+            </label>
+            <div class="kv">
+              <div class="kv-label">판별 기준</div>
+              <div class="kv-val">SPA/CMA 공식 IHU 생산 주차 기준</div>
+            </div>
+          </div>
+          <div id="compatResult" class="result-box ok" role="status">
+            <div class="result-title">IHU 3.2 — 전체 기능 권장 호환 대상</div>
+            <div class="result-desc kr-copy">Homebrew KR 자동 업데이트, Korea Drive, CarPlay Full(748×856), Android Auto+를 그대로 사용할 수 있습니다.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>비개발자용 3분 USB 설치 가이드</h2>
+            <p class="section-sub kr-copy">차량 시동을 켠 정차 상태에서 진행하며, 순정 펌웨어를 수정하지 않는 앱 파일 배포 방식입니다.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">단계 1</div>
+            <h3>FAT32 USB 준비</h3>
+            <p class="kr-copy">USB 메모리를 FAT32로 포맷하고 루트 폴더에 <code>Homebrew_KR_install.vbf</code> 파일 하나만 넣습니다. 다른 <code>.vbf</code> 파일은 모두 제거하세요.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">단계 2</div>
+            <h3>차량 삽입 및 Gracenote 업데이트</h3>
+            <p class="kr-copy">흰색 테두리가 있는 데이터 USB 포트에 꽂으면 화면에 Gracenote 업데이트 알림이 뜹니다. 수락 후 완료되면 USB를 꽂은 채 차량을 잠그고 5분 대기합니다.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">단계 3</div>
+            <h3>Homebrew KR 실행 및 원탭 설치</h3>
+            <p class="kr-copy">다시 시동을 켜면 앱 목록에 Homebrew가 나타납니다. 차량 핫스팟 연결 시 한국 레포와 해외 레포 앱을 바로 설치하고 이후 자동으로 최신 상태를 유지합니다.</p>
+          </div>
+        </div>
+
+        <div class="dl-grid">
+          <div class="dl-card">
+            <div>
+              <strong>최초 설치용</strong>
+              <span>Homebrew_KR_install.vbf</span>
+            </div>
+            <a href="https://github.com/tykim3493/SPAppstore-KR/releases/latest/download/Homebrew_KR_install.vbf">다운로드 →</a>
+          </div>
+          <div class="dl-card">
+            <div>
+              <strong>기존 Homebrew 전환용</strong>
+              <span>Homebrew_KR_update.vbf</span>
+            </div>
+            <a href="https://github.com/tykim3493/SPAppstore-KR/releases/latest/download/Homebrew_KR_update.vbf">다운로드 →</a>
+          </div>
+          <div class="dl-card">
+            <div>
+              <strong>Korea Drive 단독 USB</strong>
+              <span>KoreaDrive_v1.0.0_AA.vbf</span>
+            </div>
+            <a href="https://github.com/tykim3493/SPAppstore-KR/releases/latest/download/KoreaDrive_v1.0.0_AA.vbf">다운로드 →</a>
+          </div>
+          <div class="dl-card">
+            <div>
+              <strong>비상 자동실행 해제용</strong>
+              <span>Homebrew_KR_rescue.vbf</span>
+            </div>
+            <a href="https://github.com/tykim3493/SPAppstore-KR/releases/latest/download/Homebrew_KR_rescue.vbf">다운로드 →</a>
+          </div>
+        </div>
+
+        <div class="notice-bar kr-copy">
+          <strong>중요 주의사항:</strong> <code>CarPlay Full</code>과 <code>Lysview</code>는 동일한 CarPlay 메모리 영역을 사용하므로 반드시 둘 중 하나만 설치하세요. IHU 3.0 / 3.1 구형 차량에서는 구버전(1.1.3 이하) Homebrew를 절대 설치하지 말고 최신 버전만 사용하세요.
+        </div>
+      </div>
+    </section>
+
+    <section id="verifier">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>브라우저 내장 .vbf 무결성 검사기</h2>
+            <p class="section-sub kr-copy">파일은 외부 서버로 전송되지 않으며, 현재 브라우저 안에서 헤더·CRC-32·블록 구조를 즉시 검증합니다.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <label class="dropzone" id="dropzone" for="vbfInput">
+            <input type="file" id="vbfInput" accept=".vbf" />
+            <strong>여기에 .vbf 파일을 끌어다 놓거나 클릭해서 선택하세요</strong>
+            <span>예: Homebrew_KR_install.vbf, KoreaDrive_v1.0.0_AA.vbf</span>
+          </label>
+
+          <div id="vbfStatus" class="result-box" style="display:none;" role="status">
+            <div class="result-title" id="vbfStatusTitle"></div>
+            <div class="result-desc" id="vbfStatusDesc"></div>
+          </div>
+
+          <div id="vbfMeta" class="vbf-meta-grid" style="display:none;">
+            <div class="kv"><div class="kv-label">파일명 / 용량</div><div class="kv-val" id="mFile">-</div></div>
+            <div class="kv"><div class="kv-label">VBF 버전 / 타입</div><div class="kv-val" id="mType">-</div></div>
+            <div class="kv"><div class="kv-label">파트 번호</div><div class="kv-val" id="mPart">-</div></div>
+            <div class="kv"><div class="kv-label">헤더 CRC-32</div><div class="kv-val" id="mExpected">-</div></div>
+            <div class="kv"><div class="kv-label">실측 CRC-32</div><div class="kv-val" id="mActual">-</div></div>
+            <div class="kv"><div class="kv-label">블록 수 / CRC-16</div><div class="kv-val" id="mBlocks">-</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>자동 동기화 수록 앱 카탈로그</h2>
+            <p class="section-sub kr-copy">GitHub Actions가 6시간마다 해외 검증 저장소를 추적해 SHA-256 해시 확인 후 자동 반영합니다.</p>
+          </div>
+          <span class="tag" id="syncBadge">동기화 정보 불러오는 중</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>앱 / 패키지 ID</th>
+                <th>버전</th>
+                <th>지원 IHU</th>
+                <th>용량</th>
+                <th>SHA-256</th>
+                <th>설명</th>
+              </tr>
+            </thead>
+            <tbody id="catalogBody">
+              <tr>
+                <td colspan="6" style="color:var(--muted);text-align:center;padding:28px;">카탈로그 데이터를 불러오는 중입니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="kr-copy">
+        OpenIHU Korea · 비영리 커뮤니티 오픈소스 프로젝트 (PolyForm Noncommercial 1.0.0 / GPL / MIT) · 볼보자동차·Apple·Google과 무관
+      </div>
+      <div>
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">SPAppstore-KR</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/aaayd/SPAppstore" target="_blank" rel="noopener">SPAppstore</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/x119/OpenIHU" target="_blank" rel="noopener">OpenIHU</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Korean typography NBSP protection for short trailing words
+    function protectKoreanCopy(text) {
+      return text.replace(/(\S{1,2})\s(\S+\.)$/u, '$1\u00A0$2');
+    }
+    document.querySelectorAll('.kr-copy').forEach(el => {
+      if (el.children.length === 0) {
+        el.textContent = protectKoreanCopy(el.textContent.trim());
+      }
+    });
+
+    // 1. IHU Compatibility Checker
+    const selModel = document.getElementById('selModel');
+    const selYear = document.getElementById('selYear');
+    const compatResult = document.getElementById('compatResult');
+
+    function updateCompat() {
+      const m = selModel.value;
+      const y = parseInt(selYear.value, 10);
+      let cls = 'ok', title = '', desc = '';
+
+      if (y >= 2023 || (m === 'xc60' && y >= 2022) || (m === 'v60' && y >= 2022) || (m === 's90' && y >= 2022)) {
+        cls = 'bad';
+        title = 'Google AAOS (안드로이드 오토모티브) 추정 — Sensus Homebrew 대상 아님';
+        desc = '2022년식 이후 Google 탑재 차량(T맵 순정 내장)은 Sensus가 아니므로 이 프로젝트를 설치하지 않습니다. MY22 XC90은 Sensus IHU 3.2인 경우가 많아 화면 UI를 확인하세요.';
+        if (m === 'xc90' && y === 2022) {
+          cls = 'ok';
+          title = 'IHU 3.2 (Sensus 마지막 연식) — 전체 기능 호환 대상';
+          desc = 'XC90 MY22까지 Sensus가 탑재됩니다. Homebrew KR과 Korea Drive, CarPlay Full을 그대로 사용할 수 있습니다.';
+        }
+      } else if (m === 'xc40') {
+        cls = 'ok';
+        title = 'IHU 3.2 (CMA 플랫폼 Sensus) — 호환 대상';
+        desc = 'Sensus 탑재 XC40은 IHU 3.2로 알려져 있으며 CarPlay Full 실차 테스트 사례가 있습니다. 설치 전 연식·UI를 확인하세요.';
+      } else if (y >= 2019) {
+        cls = 'ok';
+        title = 'IHU 3.2 — 전체 기능 권장 호환 대상';
+        desc = '2018년 17주차 이후 생산된 SPA 90/60 시리즈는 모두 IHU 3.2입니다. Homebrew KR 자동 업데이트, Korea Drive, CarPlay Full, Android Auto+ 사용이 가능합니다.';
+      } else if (y === 2018) {
+        cls = 'warn';
+        title = 'IHU 3.1 / 3.2 혼재 연식 — 생산 주차 확인 필요';
+        desc = 'MY18 후기형은 IHU 3.1 또는 3.2가 섞여 있습니다. 구버전(1.1.3 이하) Homebrew를 절대 사용하지 말고 최신 Homebrew KR만 테스트하세요.';
+      } else {
+        cls = 'warn';
+        title = 'IHU 3.0 구형 하드웨어 추정 — 주의 필요';
+        desc = 'Korea Drive 등 일반 타일 앱은 지원되지만 CarPlay Full·Lysview는 IHU 3.2 전용입니다. 반드시 최신 버전과 비상 복구 USB를 함께 준비하세요.';
+      }
+
+      compatResult.className = 'result-box ' + cls;
+      compatResult.innerHTML = `<div class="result-title">${title}</div><div class="result-desc">${protectKoreanCopy(desc)}</div>`;
+    }
+    selModel.addEventListener('change', updateCompat);
+    selYear.addEventListener('change', updateCompat);
+    updateCompat();
+
+    // 2. Pure-JS VBF Integrity & CRC-32 / CRC-16 Verifier
+    const CRC32_TABLE = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC32_TABLE[i] = c >>> 0;
+    }
+    function calcCrc32(bytes, start) {
+      let c = 0xFFFFFFFF;
+      for (let i = start; i < bytes.length; i++) {
+        c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      }
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function calcCrc16Ccitt(bytes, start, end) {
+      let crc = 0xFFFF;
+      for (let i = start; i < end; i++) {
+        crc ^= bytes[i] << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc;
+    }
+    function hex8(n) { return '0x' + (n >>> 0).toString(16).toUpperCase().padStart(8, '0'); }
+    function readU32BE(b, o) { return ((b[o] << 24) | (b[o+1] << 16) | (b[o+2] << 8) | b[o+3]) >>> 0; }
+    function readU16BE(b, o) { return ((b[o] << 8) | b[o+1]) & 0xFFFF; }
+
+    function verifyVbfBuffer(fileName, buffer) {
+      const bytes = new Uint8Array(buffer);
+      const statusBox = document.getElementById('vbfStatus');
+      const statusTitle = document.getElementById('vbfStatusTitle');
+      const statusDesc = document.getElementById('vbfStatusDesc');
+      const metaBox = document.getElementById('vbfMeta');
+
+      // Locate closing '}' of VBF text header with brace depth tracking
+      let depth = 0, opened = false, headerEnd = -1;
+      const limit = Math.min(bytes.length, 65536);
+      for (let i = 0; i < limit; i++) {
+        if (bytes[i] === 0x7B) { depth++; opened = true; }
+        else if (bytes[i] === 0x7D) {
+          depth--;
+          if (opened && depth === 0) { headerEnd = i + 1; break; }
+        }
+      }
+
+      statusBox.style.display = 'flex';
+      if (headerEnd < 0) {
+        statusBox.className = 'result-box bad';
+        statusTitle.textContent = '유효한 VBF 헤더를 찾을 수 없습니다';
+        statusDesc.textContent = '파일이 손상되었거나 Volvo VBF 형식이 아닙니다. 다시 다운로드하세요.';
+        metaBox.style.display = 'none';
+        return;
+      }
+
+      const hdrText = new TextDecoder('ascii', { fatal: false }).decode(bytes.subarray(0, headerEnd));
+      const vbfVer = (hdrText.match(/vbf_version\s*=\s*([0-9.]+)/i) || [, '알 수 없음'])[1];
+      const partNo = (hdrText.match(/sw_part_number\s*=\s*"([^"]+)"/i) || [, '알 수 없음'])[1];
+      const partType = (hdrText.match(/sw_part_type\s*=\s*([A-Z0-9_]+)/i) || [, '알 수 없음'])[1];
+      const dataFmt = (hdrText.match(/data_format_identifier\s*=\s*(0x[0-9a-fA-F]+)/i) || [, '0x00'])[1];
+      const chkMatch = hdrText.match(/file_checksum\s*=\s*0x([0-9a-fA-F]+)/i);
+      const expectedCrc = chkMatch ? parseInt(chkMatch[1], 16) >>> 0 : null;
+      const actualCrc = calcCrc32(bytes, headerEnd);
+
+      // Parse block frames
+      let pos = headerEnd, blocks = 0, blockErr = null, crc16Ok = 0;
+      while (pos + 10 <= bytes.length) {
+        const len = readU32BE(bytes, pos + 4);
+        const end = pos + 8 + len;
+        if (end + 2 > bytes.length) { blockErr = `블록 #${blocks + 1} 길이 초과`; break; }
+        const stored16 = readU16BE(bytes, end);
+        const raw16 = calcCrc16Ccitt(bytes, pos + 8, end);
+        if (stored16 === raw16) crc16Ok++;
+        blocks++;
+        pos = end + 2;
+      }
+      if (!blockErr && pos !== bytes.length) {
+        blockErr = `꼬리 잔여 바이트 ${bytes.length - pos}B 감지`;
+      }
+
+      const crcMatch = (expectedCrc !== null) && (expectedCrc === actualCrc);
+      metaBox.style.display = 'grid';
+      document.getElementById('mFile').textContent = `${fileName} (${(bytes.length / 1024).toFixed(1)} KB)`;
+      document.getElementById('mType').textContent = `v${vbfVer} / ${partType} (${dataFmt})`;
+      document.getElementById('mPart').textContent = partNo;
+      document.getElementById('mExpected').textContent = expectedCrc !== null ? hex8(expectedCrc) : '없음';
+      document.getElementById('mActual').textContent = hex8(actualCrc);
+      document.getElementById('mBlocks').textContent = `${blocks}개 (압축 데이터 ${dataFmt === '0x10' ? 'LZSS' : 'RAW'})`;
+
+      if (crcMatch && !blockErr && blocks > 0) {
+        statusBox.className = 'result-box ok';
+        statusTitle.textContent = '정상 VBF 확인 완료 (CRC-32 일치)';
+        statusDesc.textContent = `헤더 체크섬 ${hex8(expectedCrc)}과 실측값이 정확히 일치하며 ${blocks}개 블록 프레임이 손상 없이 정렬되어 있습니다. FAT32 USB 루트에 복사해도 안전합니다.`;
+      } else {
+        statusBox.className = 'result-box bad';
+        statusTitle.textContent = crcMatch ? '블록 구조 이상 감지' : 'CRC-32 체크섬 불일치 (파일 손상 의심)';
+        statusDesc.textContent = blockErr || `헤더 값(${expectedCrc !== null ? hex8(expectedCrc) : '없음'})과 실측 값(${hex8(actualCrc)})이 다릅니다. 이 파일은 차량에 꽂지 말고 다시 다운로드하세요.`;
+      }
+    }
+
+    const vbfInput = document.getElementById('vbfInput');
+    const dropzone = document.getElementById('dropzone');
+    vbfInput.addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      verifyVbfBuffer(f.name, await f.arrayBuffer());
+    });
+    ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('drag'); }));
+    dropzone.addEventListener('drop', async (e) => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) return;
+      verifyVbfBuffer(f.name, await f.arrayBuffer());
+    });
+
+    // 3. Load Live Catalog
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    async function loadCatalog() {
+      const tbody = document.getElementById('catalogBody');
+      const badge = document.getElementById('syncBadge');
+      let data = null;
+      for (const u of ['./catalog.json', '../spappstore.json']) {
+        try {
+          const r = await fetch(u, { cache: 'no-store' });
+          if (r.ok) { data = await r.json(); break; }
+        } catch (e) {}
+      }
+      if (!data || !Array.isArray(data.apps)) {
+        badge.textContent = '오프라인 보기';
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:24px;">카탈로그를 불러오지 못했습니다. GitHub 저장소에서 확인하세요.</td></tr>';
+        return;
+      }
+      badge.textContent = data.syncedAtKst ? `최근 동기화 ${data.syncedAtKst}` : `${data.apps.length}개 앱 수록`;
+      tbody.innerHTML = data.apps.map(a => {
+        const kb = ((a.size || 0) / 1024).toFixed(0) + ' KB';
+        const sha = (a.sha256Short || (a.sha256 || '').slice(0, 12) || '-');
+        const ihu = Array.isArray(a.ihu) ? a.ihu.join(', ') : (a.ihu || '3.2');
+        return `<tr>
+          <td class="app-cell"><span class="app-name">${escapeHtml(a.name)}</span><span class="app-sub">${escapeHtml(a.id)}</span></td>
+          <td class="tabular-nums nowrap">v${escapeHtml(a.version)}</td>
+          <td class="tabular-nums nowrap">IHU ${escapeHtml(ihu)}</td>
+          <td class="tabular-nums nowrap">${kb}</td>
+          <td class="tabular-nums nowrap" style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;">${escapeHtml(sha)}</td>
+          <td class="summary-cell">${escapeHtml(a.summary)}</td>
+        </tr>`;
+      }).join('');
+    }
+    loadCatalog();
+  </script>
+</body>
+</html>

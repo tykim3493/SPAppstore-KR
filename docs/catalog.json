@@ -1,0 +1,162 @@
+{
+  "repo": "tykim3493/SPAppstore-KR",
+  "name": "OpenIHU Korea (SPAppstore-KR)",
+  "syncedAtKst": "2026-12-28 11:46 KST",
+  "updatedAppsCount": 8,
+  "upstreamStoreRelease": {
+    "tag": "1.2.2",
+    "publishedAt": "2026-12-27T21:35:15Z",
+    "url": "https://github.com/aaayd/SPAppstore/releases/tag/1.2.2"
+  },
+  "apps": [
+    {
+      "id": "0x000000EC",
+      "name": "Korea Drive",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "summary": "[한국 전용] 실시간 날씨·초미세먼지·결빙경고·세차지수 + 주유소/EV 충전소 + 한국 정발 CarPlay 판별 + 무인 자동 업데이트 (IHU 3.0/3.1/3.2)",
+      "author": "tykim3493 / OpenIHU-KR",
+      "ihu": [
+        "3.0",
+        "3.1",
+        "3.2"
+      ],
+      "size": 625362,
+      "sha256Short": "2a92cf7bfcb3",
+      "url": "packages/0x000000EC-1.0.0.zip",
+      "icon": "images/korea-drive.png"
+    },
+    {
+      "id": "0x000000DA",
+      "name": "Android Auto+",
+      "version": "3.3.0",
+      "versionCode": 51,
+      "summary": "[한국어] 유·무선 풀스크린 안드로이드 오토 + 계기판(DIM) 지도 연동 (IHU 3.2 권장) · Android Auto on the full screen, with a fast live map on the driver display (set its application to Map). First turn off auto-launch of the car's own Android Auto.",
+      "author": "aaayd",
+      "ihu": [
+        "3.0",
+        "3.1",
+        "3.2"
+      ],
+      "size": 854936,
+      "sha256Short": "7689191502da",
+      "url": "packages/0x000000DA-3.3.0.zip",
+      "icon": ""
+    },
+    {
+      "id": "0x000000DB",
+      "name": "CarPlay Full",
+      "version": "0.1.4",
+      "versionCode": 5,
+      "summary": "[한국어] 원탭 순수 풀스크린 CarPlay 748×856 (IHU 3.2 전용, Lysview와 중복 설치 금지) · The iPhone's CarPlay in full view, 748 x 856, with touches. Unofficial, IHU 3.2 only.",
+      "author": "nis057489, Zephyre195, aaayd",
+      "ihu": [
+        "3.2"
+      ],
+      "size": 65142,
+      "sha256Short": "0ca092a2d572",
+      "url": "packages/0x000000DB-0.1.4.zip",
+      "icon": ""
+    },
+    {
+      "id": "0x000000D0",
+      "name": "Doom",
+      "version": "0.1.3",
+      "versionCode": 4,
+      "summary": "[한국어] DOOM 쉐어웨어 · Need we say more",
+      "author": "id Software / doomgeneric",
+      "ihu": [
+        "3.0",
+        "3.1",
+        "3.2"
+      ],
+      "size": 2022263,
+      "sha256Short": "25709a935463",
+      "url": "packages/0x000000D0-0.1.3.zip",
+      "icon": ""
+    },
+    {
+      "id": "0x000000D9",
+      "name": "Lichess",
+      "version": "1.0.0",
+      "versionCode": 8,
+      "summary": "[한국어] Lichess 체스 클라이언트 · Unofficial client for Lichess",
+      "author": "aaayd",
+      "ihu": [
+        "3.0",
+        "3.1",
+        "3.2"
+      ],
+      "size": 481062,
+      "sha256Short": "184d5d4e8001",
+      "url": "packages/0x000000D9-1.0.0.zip",
+      "icon": ""
+    },
+    {
+      "id": "0x000000B9",
+      "name": "Lysview",
+      "version": "0.1.0-beta",
+      "versionCode": 1,
+      "summary": "[한국어] 풀스크린 CarPlay & 안드로이드 오토 대시보드 (IHU 3.2 전용, CarPlay Full과 중복 설치 금지) · CarPlay in full view, with news, Wikipedia and a browser. Not yet tried in a car.",
+      "author": "Zephyre195",
+      "ihu": [
+        "3.2"
+      ],
+      "size": 258731,
+      "sha256Short": "87fc1a0f8285",
+      "url": "packages/0x000000B9-0.1.0-beta.zip",
+      "icon": ""
+    },
+    {
+      "id": "0x000000D5",
+      "name": "RemoteLogger",
+      "version": "0.1.2",
+      "versionCode": 3,
+      "summary": "[한국어] 원격 로그 수집기 (실차 디버깅용) · Uploads the logs of all homebrew apps, and those on a USB stick, to your own log server, on the internet or at home.",
+      "author": "aaayd",
+      "ihu": [
+        "3.0",
+        "3.1",
+        "3.2"
+      ],
+      "size": 274452,
+      "sha256Short": "82ec96d02ea9",
+      "url": "packages/0x000000D5-0.1.2.zip",
+      "icon": ""
+    },
+    {
+      "id": "0x000000E0",
+      "name": "VPN",
+      "version": "0.1.1",
+      "versionCode": 4,
+      "summary": "[한국어] WireGuard VPN 클라이언트 · WireGuard for homebrew apps: reaches your own network, such as Home Assistant at home. Not yet tried in a car.",
+      "author": "nis057489",
+      "ihu": [
+        "3.0",
+        "3.1",
+        "3.2"
+      ],
+      "size": 262058,
+      "sha256Short": "75a358fa86bc",
+      "url": "packages/0x000000E0-0.1.1.zip",
+      "icon": ""
+    },
+    {
+      "id": "0x000000D3",
+      "name": "Weather",
+      "version": "0.1.4",
+      "versionCode": 5,
+      "summary": "[한국어] 실시간 날씨 앱 (Open-Meteo 기반) · Weather for half and full screen, from Open-Meteo.",
+      "author": "aaayd",
+      "ihu": [
+        "3.0",
+        "3.1",
+        "3.2"
+      ],
+      "size": 2387898,
+      "sha256Short": "4cc60f2379c7",
+      "url": "packages/0x000000D3-0.1.4.zip",
+      "icon": ""
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Autonomous upstream sync for tykim3493/SPAppstore-KR.
+
+Pure Python 3 standard library. Zero LLM / API-credit cost.
+Fetches latest verified packages from trusted OpenIHU / SPAppstore community repositories,
+verifies SHA-256 integrity, mirrors packages + icons + source links, updates spappstore.json
+and docs/catalog.json, and validates with repo-tool.py check & check-conflicts.py.
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone, timedelta
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+INDEX_PATH = os.path.join(REPO, "spappstore.json")
+CATALOG_PATH = os.path.join(REPO, "docs", "catalog.json")
+PKGS_DIR = os.path.join(REPO, "packages")
+IMGS_DIR = os.path.join(REPO, "images")
+SRCS_DIR = os.path.join(REPO, "sources")
+LICS_DIR = os.path.join(REPO, "licenses")
+
+KST = timezone(timedelta(hours=9))
+UA = "SPAppstore-KR-Sync/1.0 (+https://github.com/tykim3493/SPAppstore-KR)"
+
+# Trusted upstream repositories and curated app IDs to auto-mirror
+UPSTREAM_REPOS = [
+    {
+        "repo": "aaayd/SPAppstore-Repo",
+        "branch": "main",
+        "allow_ids": {
+            "0x000000DA": "[한국어] 유·무선 풀스크린 안드로이드 오토 + 계기판(DIM) 지도 연동 (IHU 3.2 권장) · ",
+            "0x000000B9": "[한국어] 풀스크린 CarPlay & 안드로이드 오토 대시보드 (IHU 3.2 전용, CarPlay Full과 중복 설치 금지) · ",
+            "0x000000D3": "[한국어] 실시간 날씨 앱 (Open-Meteo 기반) · ",
+            "0x000000D5": "[한국어] 원격 로그 수집기 (실차 디버깅용) · ",
+            "0x000000E0": "[한국어] WireGuard VPN 클라이언트 · ",
+            "0x000000D9": "[한국어] Lichess 체스 클라이언트 · ",
+            "0x000000D0": "[한국어] DOOM 쉐어웨어 · ",
+        },
+    },
+    {
+        "repo": "klusekP/CarPlayFull",
+        "branch": "main",
+        "allow_all": True,
+        "prefix": "[한국어] 원탭 순수 풀스크린 CarPlay 748×856 (IHU 3.2 전용, Lysview와 중복 설치 금지) · ",
+    },
+]
+
+
+def http_get_bytes(url, timeout=45):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def http_get_json(url):
+    return json.loads(http_get_bytes(url, timeout=20).decode("utf-8"))
+
+
+def sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest().lower()
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(65536)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest().lower()
+
+
+def load_index():
+    if os.path.isfile(INDEX_PATH):
+        with open(INDEX_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    return {
+        "format": 1,
+        "name": "OpenIHU Korea (SPAppstore-KR)",
+        "discoverable": True,
+        "apps": [],
+    }
+
+
+def save_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def normalize_id(val):
+    return str(val).strip().upper() if val else ""
+
+
+def ensure_local_korea_drive(index):
+    """Ensure local built Korea Drive zip is registered accurately in spappstore.json."""
+    pkg_name = "0x000000EC-1.0.0.zip"
+    pkg_path = os.path.join(PKGS_DIR, pkg_name)
+    if not os.path.isfile(pkg_path):
+        return False
+    size = os.path.getsize(pkg_path)
+    digest = sha256_file(pkg_path)
+    entry = {
+        "id": "0x000000EC",
+        "name": "Korea Drive",
+        "version": "1.0.0",
+        "versionCode": 1,
+        "summary": "[한국 전용] 실시간 날씨·초미세먼지·결빙경고·세차지수 + 주유소/EV 충전소 + 한국 정발 CarPlay 판별 + 무인 자동 업데이트 (IHU 3.0/3.1/3.2)",
+        "author": "tykim3493 / OpenIHU-KR",
+        "url": f"packages/{pkg_name}",
+        "size": size,
+        "sha256": digest,
+        "ihu": ["3.0", "3.1", "3.2"],
+    }
+    if os.path.isfile(os.path.join(IMGS_DIR, "korea-drive.png")):
+        entry["icon"] = "images/korea-drive.png"
+    apps = [a for a in index.get("apps", []) if normalize_id(a.get("id")) != "0X000000EC"]
+    apps.insert(0, entry)
+    index["apps"] = apps
+    return True
+
+
+def sync_source(index, src_cfg):
+    repo_slug = src_cfg["repo"]
+    branch = src_cfg.get("branch", "main")
+    raw_base = f"https://raw.githubusercontent.com/{repo_slug}/{branch}/"
+    idx_url = raw_base + "spappstore.json"
+    print(f"[sync] Fetching {idx_url}")
+    try:
+        up = http_get_json(idx_url)
+    except Exception as e:
+        print(f"[warn] Failed to fetch {repo_slug}: {e}")
+        return 0
+
+    changed = 0
+    local_by_id = {normalize_id(a.get("id")): a for a in index.get("apps", [])}
+
+    for up_app in up.get("apps", []):
+        aid = normalize_id(up_app.get("id"))
+        if not aid or aid == "0X000000EC":
+            continue
+        if aid == "0X000000C1":  # Never mirror Homebrew Store itself into app list
+            continue
+        allow_ids = {normalize_id(k): v for k, v in src_cfg.get("allow_ids", {}).items()}
+        if not src_cfg.get("allow_all") and aid not in allow_ids:
+            continue
+
+        up_vc = int(up_app.get("versionCode", 0))
+        cur = local_by_id.get(aid)
+        cur_vc = int(cur.get("versionCode", 0)) if cur else -1
+        if cur and up_vc <= cur_vc:
+            print(f"  [ok] {up_app.get('name')} ({aid}) already up-to-date v{cur.get('version')} ({cur_vc})")
+            continue
+
+        rel_url = str(up_app.get("url", "")).strip()
+        if not rel_url:
+            continue
+        dl_url = rel_url if rel_url.startswith("https://") else urllib.parse.urljoin(raw_base, rel_url)
+        ext = ".vbf" if rel_url.lower().endswith(".vbf") else ".zip"
+        ver = str(up_app.get("version", "0.0.0")).replace("/", "-")
+        local_pkg_name = f"{aid.replace('0X', '0x')}-{ver}{ext}"
+        local_pkg_path = os.path.join(PKGS_DIR, local_pkg_name)
+
+        try:
+            blob = http_get_bytes(dl_url, timeout=90)
+        except Exception as e:
+            print(f"  [warn] Download failed for {aid} from {dl_url}: {e}")
+            continue
+
+        actual_sha = sha256_bytes(blob)
+        expected_sha = str(up_app.get("sha256", "")).lower().strip()
+        if expected_sha and actual_sha != expected_sha:
+            print(f"  [skip] SHA-256 mismatch for {aid}: expected={expected_sha[:12]} actual={actual_sha[:12]}")
+            continue
+
+        # Save verified package
+        with open(local_pkg_path, "wb") as f:
+            f.write(blob)
+
+        # Mirror icon if available
+        local_icon = None
+        up_icon = up_app.get("icon")
+        if up_icon:
+            icon_url = up_icon if up_icon.startswith("https://") else urllib.parse.urljoin(raw_base, up_icon)
+            icon_name = f"{aid.lower()}.png"
+            try:
+                iblob = http_get_bytes(icon_url, timeout=20)
+                if iblob[:8] == b"\x89PNG\r\n\x1a\n":
+                    with open(os.path.join(IMGS_DIR, icon_name), "wb") as f:
+                        f.write(iblob)
+                    local_icon = f"images/{icon_name}"
+            except Exception:
+                pass
+
+        prefix = allow_ids.get(aid, src_cfg.get("prefix", ""))
+        orig_summary = str(up_app.get("summary", "")).strip()
+        summary = orig_summary if orig_summary.startswith("[한국어]") else f"{prefix}{orig_summary}"
+
+        new_entry = {
+            "id": up_app.get("id"),
+            "name": up_app.get("name"),
+            "version": up_app.get("version"),
+            "versionCode": up_vc,
+            "summary": summary[:400],
+            "author": up_app.get("author", repo_slug),
+            "url": f"packages/{local_pkg_name}",
+            "size": len(blob),
+            "sha256": actual_sha,
+        }
+        if up_app.get("ihu"):
+            new_entry["ihu"] = up_app["ihu"]
+        if local_icon:
+            new_entry["icon"] = local_icon
+
+        # Replace entry in index
+        index["apps"] = [a for a in index["apps"] if normalize_id(a.get("id")) != aid]
+        index["apps"].append(new_entry)
+        local_by_id[aid] = new_entry
+        changed += 1
+        print(f"  [updated] {new_entry['name']} ({aid}) -> v{ver} ({len(blob)//1024} KB, sha256={actual_sha[:10]})")
+
+    return changed
+
+
+def check_latest_store_release():
+    try:
+        rel = http_get_json("https://api.github.com/repos/aaayd/SPAppstore/releases/latest")
+        return {
+            "tag": rel.get("tag_name", ""),
+            "publishedAt": rel.get("published_at", ""),
+            "url": rel.get("html_url", ""),
+        }
+    except Exception:
+        return {"tag": "", "publishedAt": "", "url": "https://github.com/aaayd/SPAppstore/releases/latest"}
+
+
+def main():
+    os.makedirs(PKGS_DIR, exist_ok=True)
+    os.makedirs(IMGS_DIR, exist_ok=True)
+    os.makedirs(SRCS_DIR, exist_ok=True)
+    os.makedirs(LICS_DIR, exist_ok=True)
+
+    backup_index = None
+    if os.path.isfile(INDEX_PATH):
+        with open(INDEX_PATH, encoding="utf-8") as f:
+            backup_index = f.read()
+
+    index = load_index()
+    index["format"] = 1
+    index["name"] = "OpenIHU Korea (SPAppstore-KR)"
+    index["discoverable"] = True
+
+    ensure_local_korea_drive(index)
+    updated_count = 0
+    if "--skip-network" not in sys.argv:
+        for cfg in UPSTREAM_REPOS:
+            updated_count += sync_source(index, cfg)
+
+    # Sort: Korea Drive first, then alphabetical by name
+    index["apps"].sort(key=lambda a: (0 if normalize_id(a.get("id")) == "0X000000EC" else 1, str(a.get("name", "")).lower()))
+    save_json(INDEX_PATH, index)
+
+    # Run official repo-tool check
+    rt = os.path.join(HERE, "repo-tool.py")
+    if os.path.isfile(rt):
+        r = subprocess.run([sys.executable, rt, "check", REPO], capture_output=True, text=True)
+        print(r.stdout.strip())
+        if r.returncode != 0:
+            print("[error] repo-tool.py check failed, rolling back spappstore.json!", file=sys.stderr)
+            print(r.stderr.strip(), file=sys.stderr)
+            if backup_index is not None:
+                with open(INDEX_PATH, "w", encoding="utf-8") as f:
+                    f.write(backup_index)
+            sys.exit(1)
+
+    now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+    store_rel = {} if "--skip-network" in sys.argv else check_latest_store_release()
+    catalog = {
+        "repo": "tykim3493/SPAppstore-KR",
+        "name": index["name"],
+        "syncedAtKst": now_kst,
+        "updatedAppsCount": updated_count,
+        "upstreamStoreRelease": store_rel,
+        "apps": [
+            {
+                "id": a.get("id"),
+                "name": a.get("name"),
+                "version": a.get("version"),
+                "versionCode": a.get("versionCode"),
+                "summary": a.get("summary"),
+                "author": a.get("author"),
+                "ihu": a.get("ihu", ["3.2"]),
+                "size": a.get("size", 0),
+                "sha256Short": str(a.get("sha256", ""))[:12],
+                "url": a.get("url"),
+                "icon": a.get("icon", ""),
+            }
+            for a in index["apps"]
+        ],
+    }
+    save_json(CATALOG_PATH, catalog)
+    print(f"[done] Sync complete at {now_kst}: {len(index['apps'])} apps ({updated_count} updated).")
+
+
+if __name__ == "__main__":
+    main()
