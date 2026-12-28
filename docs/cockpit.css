@@ -83,12 +83,12 @@
   background: #060a14;
 }
 .dim-map-svg { width: 100%; height: 100%; display: block; transition: opacity 0.2s ease, transform 0.2s ease; }
-.dim-map-area.fit-safe .dim-map-svg { transform: scale(0.86); transform-origin: center 56%; }
-.dim-map-area.fit-narrow .dim-map-svg { transform: scale(0.76); transform-origin: center 58%; }
-.dim-map-area.fit-safe .dim-turn-pill:not(.turn-only) { top: 11px; left: 11px; }
-.dim-map-area.fit-narrow .dim-turn-pill:not(.turn-only) { top: 15px; left: 15px; }
-.dim-map-area.fit-safe .dim-eta { bottom: 10px; right: 11px; }
-.dim-map-area.fit-narrow .dim-eta { bottom: 14px; right: 15px; }
+.dim-map-area.fit-safe .dim-map-svg { transform: none; }
+.dim-map-area.fit-shrink .dim-map-svg { transform: scale(0.80); transform-origin: center 56%; }
+.dim-map-area.fit-safe .dim-turn-pill:not(.turn-only) { top: 12px; left: 16px; max-width: calc(100% - 32px); }
+.dim-map-area.fit-safe .dim-eta { bottom: 10px; right: 16px; }
+.dim-map-area.fit-shrink .dim-turn-pill:not(.turn-only) { top: 14px; left: 26px; max-width: calc(100% - 52px); }
+.dim-map-area.fit-shrink .dim-eta { bottom: 13px; right: 26px; }
 .dim-turn-pill {
   position: absolute;
   top: 7px;

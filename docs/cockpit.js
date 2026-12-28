@@ -180,7 +180,7 @@
         carplaySize: r.carplaySize === 'oem' ? 'oem' : 'full',
         dimMapOn: r.dimMapOn !== false,
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
-        dimFit: [0, 1, 2].includes(r.dimFit) ? r.dimFit : 0, // 0: safe (recommended), 1: narrow, 2: full
+        dimFit: r.dimFit === 1 ? 1 : 0, // 0: inward text/safeArea on 100% full map (default), 1: shrink whole frame
         dimChip: r.dimChip === 1 ? 1 : 0, // 0: Processor, 1: Video chip
         dimGauge: r.dimGauge !== false,
         navProvider: NAV_PROVIDERS[r.navProvider] ? r.navProvider : 'tmap',
@@ -348,8 +348,7 @@
     const dimMap = document.getElementById('dimMapArea');
     if (dimMap) {
       dimMap.classList.toggle('fit-safe', prefs.dimFit === 0);
-      dimMap.classList.toggle('fit-narrow', prefs.dimFit === 1);
-      dimMap.classList.toggle('fit-full', prefs.dimFit === 2);
+      dimMap.classList.toggle('fit-shrink', prefs.dimFit === 1);
       const svg = dimMap.querySelector('svg');
       const turnPill = document.getElementById('dimTurnPill');
       const eta = document.getElementById('dimEta');
@@ -756,11 +755,10 @@
           </div>
         </div>
         <div class="lv-row">
-          <div class="lv-row-title">화면 여백 <small>즉시 적용</small></div>
+          <div class="lv-row-title">그라데이션 보정 <small>즉시 적용</small></div>
           <div class="lv-seg">
-            <button class="${prefs.dimFit === 0 ? 'active' : ''}" data-dim-fit="0">표준 (권장)</button>
-            <button class="${prefs.dimFit === 1 ? 'active' : ''}" data-dim-fit="1">좁게</button>
-            <button class="${prefs.dimFit === 2 ? 'active' : ''}" data-dim-fit="2">전체</button>
+            <button class="${prefs.dimFit === 0 ? 'active' : ''}" data-dim-fit="0">글자만 안쪽 (권장)</button>
+            <button class="${prefs.dimFit === 1 ? 'active' : ''}" data-dim-fit="1">화면 전체 축소</button>
           </div>
         </div>
         <div class="lv-row">
