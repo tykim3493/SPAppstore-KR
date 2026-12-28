@@ -40,12 +40,14 @@ jobs:
 
       - name: Commit & push updates if changed
         run: |
-          if [ -n "$(git status --porcelain)" ]; then
+          if [ -n "$(git status --porcelain spappstore.json packages/ images/)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add spappstore.json docs/catalog.json packages/ images/
             git commit -m "chore(sync): auto-sync upstream OpenIHU packages ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+            git pull --rebase origin main
             git push
           else
+            git checkout -- docs/catalog.json 2>/dev/null || true
             echo "No upstream package changes."
           fi
