@@ -73,3 +73,9 @@ The **licensor** is the individual or entity offering these terms, and the **sof
 **Your licenses** are all the licenses granted to you for the software under these terms.
 
 **Use** means anything you do with the software requiring one of your licenses.
+
+---
+
+## Trademark & Brand Reservation Notice (상표 및 브랜드 사용 제한)
+
+While source code is provided under the respective open-source licenses above (PolyForm Noncommercial 1.0.0 / GPL-2.0 / GPL-3.0), **the brand names "SENSUS PLAY", "센서스 플레이", the Thor's Hammer wordmark/logo graphics, and the official "OpenIHU Korea / SPAppstore-KR" verified channel identity are NOT licensed** and remain reserved by `tykim3493 / Pinkpaper`. Any modified redistribution or fork must remove these brand identifiers and clearly state that it is an unofficial modified fork.

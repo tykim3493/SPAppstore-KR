@@ -502,6 +502,33 @@
   aspect-ratio: 640 / 450;
   display: block;
 }
+.lv-car3d-host {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  position: relative;
+  display: block;
+  z-index: 2;
+}
+.lv-car3d-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  pointer-events: none;
+}
+.lv-beacon-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.lv-car-stage .lv-car-frame.lv-car3d-host {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 132px;
+}
 .lv-car360-sprite {
   position: absolute;
   inset: 0;
@@ -580,12 +607,90 @@
 }
 
 /* Car Status 360° Interactive Page */
-.lv-car-page { gap: 7px; }
+.lv-car-page { gap: 5px; }
+.lv-car-model-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+  flex-shrink: 0;
+  min-height: 24px;
+}
+@media (max-width: 520px) {
+  .lv-car-model-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .lv-model-pills {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lv-model-pill {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 0 4px;
+  }
+  .lv-paint-dots {
+    width: 100%;
+    justify-content: center;
+    gap: 9px;
+  }
+}
+.lv-model-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.lv-model-pill {
+  height: 22px;
+  padding: 0 6.5px;
+  border-radius: 999px;
+  border: 1px solid var(--sp-line);
+  background: var(--sp-card);
+  color: var(--sp-text2);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.lv-model-pill.on {
+  background: var(--sp-main);
+  border-color: transparent;
+  color: var(--sp-main-text);
+}
+.lv-paint-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.lv-paint-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  background: var(--pcol, #141923);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.14s, box-shadow 0.14s;
+}
+.theme-day .lv-paint-dot { border-color: rgba(15, 23, 42, 0.24); }
+.lv-paint-dot.on {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 2px var(--sp-main);
+  border-color: #fff;
+}
 .lv-car360-stage {
   position: relative;
   flex: 1;
-  min-height: 185px;
-  border-radius: 18px;
+  min-height: 148px;
+  border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--sp-line);
   display: flex;
@@ -596,26 +701,46 @@
   touch-action: pan-y;
   user-select: none;
 }
-.lv-car360-stage .lv-car-frame { max-width: 340px; width: 96%; }
+.lv-car360-stage .lv-car-frame.lv-car3d-host { width: 100%; max-width: none; height: 100%; }
 .lv-car360-deg {
   position: absolute;
-  top: 8px;
-  left: 9px;
-  font-size: 10px;
+  top: 7px;
+  left: 8px;
+  font-size: 9.5px;
   font-weight: 700;
   color: #f1f5f9;
   background: rgba(10, 14, 24, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
-  padding: 3px 8px;
+  padding: 2.5px 7.5px;
   z-index: 4;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+  white-space: nowrap;
+}
+.lv-hazard-pill {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #fff7ed;
+  background: rgba(234, 88, 12, 0.86);
+  border: 1px solid #fb923c;
+  border-radius: 999px;
+  padding: 2.5px 8px;
+  z-index: 5;
+  white-space: nowrap;
+  animation: lvHazardBlink 0.66s steps(1, end) infinite;
+}
+@keyframes lvHazardBlink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0.25; }
 }
 .theme-day .lv-car360-deg { background: rgba(255,255,255,0.82); color: #0f172a; border-color: rgba(15,23,42,0.12); }
 .lv-angle-pills {
   position: absolute;
-  bottom: 8px;
+  bottom: 7px;
   left: 50%;
   transform: translateX(-50%);
   display: inline-flex;
@@ -623,13 +748,13 @@
   z-index: 5;
 }
 .lv-angle-pills button {
-  height: 23px;
-  padding: 0 9px;
+  height: 21px;
+  padding: 0 8px;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.2);
   background: rgba(10, 14, 24, 0.72);
   color: #e2e8f0;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -641,17 +766,17 @@
 .lv-zone-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
+  gap: 4px;
   flex-shrink: 0;
 }
 .lv-zone-chip {
-  height: 30px;
-  padding: 0 4px;
-  border-radius: 10px;
+  height: 26px;
+  padding: 0 3px;
+  border-radius: 9px;
   border: 1px solid var(--sp-line);
   background: var(--sp-card);
   color: var(--sp-text);
-  font-size: 11px;
+  font-size: 10.2px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -662,23 +787,73 @@
   border-color: #f59e0b;
   color: #fbbf24;
 }
+.lv-zone-chip.sys.on {
+  background: rgba(49, 130, 246, 0.24);
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
 .theme-day .lv-zone-chip.on { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+.theme-day .lv-zone-chip.sys.on { background: rgba(49, 130, 246, 0.16); color: #1d4ed8; }
 .lv-car-summary-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 11px;
-  border-radius: 12px;
+  padding: 6px 10px;
+  border-radius: 11px;
   border: 1px solid var(--sp-line);
   background: var(--sp-card);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--sp-text2);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
+  gap: 8px;
 }
+.lv-car-summary-bar span, .lv-car-summary-bar em { white-space: nowrap; }
 .lv-car-summary-bar strong { color: var(--sp-text); font-weight: 800; }
 .lv-car-summary-bar em { font-style: normal; font-weight: 800; color: var(--sp-good); }
 .lv-car-summary-bar em.warn { color: var(--sp-warn); }
+.lv-car-summary-bar em.info { color: #60a5fa; }
+.theme-day .lv-car-summary-bar em.info { color: #2563eb; }
+/* Settings Tab 4: compact model & paint controls */
+.lv-seg-models { gap: 3px; }
+.lv-seg-models button { padding: 0 5px; font-size: 10px; white-space: nowrap; }
+.lv-paint-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.lv-paint-sw {
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 0;
+  cursor: pointer;
+  color: var(--sp-text2);
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.lv-paint-sw.active { color: var(--sp-text); }
+.lv-paint-sw .lv-sw-ring {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  display: grid;
+  place-items: center;
+}
+.lv-paint-sw.active .lv-sw-ring { border-color: var(--sp-main); }
+.lv-paint-sw .lv-sw-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.28);
+}
+.theme-day .lv-paint-sw .lv-sw-dot { border-color: rgba(15,23,42,0.20); }
 .lv-car-img,
 .lv-lamps-img {
   position: absolute;
