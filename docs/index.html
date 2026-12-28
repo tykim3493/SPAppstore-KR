@@ -68,15 +68,14 @@
     .brand:hover { text-decoration: none; opacity: 0.92; }
     .brand-hammer { width: 24px; height: 16px; flex-shrink: 0; display: block; }
     .brand-lockup { display: inline-flex; align-items: center; gap: 6px; line-height: 1; }
-    .brand-main {
-      font-size: 15.5px; font-weight: 800; letter-spacing: 0.14em;
-      color: #0b1324;
+    .brand-main, .brand-sub {
+      font-family: inherit;
+      font-size: 15.5px;
+      letter-spacing: 0.14em;
+      line-height: 1;
     }
-    .brand-slash { width: 8px; height: 14px; flex-shrink: 0; display: block; }
-    .brand-sub {
-      font-size: 13.5px; font-weight: 700; letter-spacing: 0.11em;
-      color: var(--accent);
-    }
+    .brand-main { font-weight: 800; color: #0b1324; }
+    .brand-sub { font-weight: 400; color: var(--accent); }
     .gnb-gh-mobile { display: none; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
     nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
     nav a {
@@ -264,9 +263,7 @@
     .foot-brand { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
     .foot-brand .brand-hammer { width: 20px; height: 13px; }
     .foot-brand .brand-lockup { gap: 5px; }
-    .foot-brand .brand-main { font-size: 13px; letter-spacing: 0.13em; }
-    .foot-brand .brand-slash { width: 7px; height: 12px; }
-    .foot-brand .brand-sub { font-size: 11.5px; letter-spacing: 0.1em; }
+    .foot-brand .brand-main, .foot-brand .brand-sub { font-size: 13px; letter-spacing: 0.13em; }
     .foot-links { display: flex; gap: 18px; }
     .foot-links a { color: var(--muted); font-weight: 500; }
     .foot-links a:hover { color: var(--ink); text-decoration: none; }
@@ -328,8 +325,7 @@
       .container { padding: 0 16px; }
       .brand { gap: 7px; }
       .brand-hammer { width: 21px; height: 14px; }
-      .brand-main { font-size: 14px; letter-spacing: 0.12em; }
-      .brand-sub { font-size: 12.5px; letter-spacing: 0.09em; }
+      .brand-main, .brand-sub { font-size: 14px; letter-spacing: 0.12em; }
       nav a { padding: 0 4px; font-size: 12px; }
     }
     @media (max-width: 560px) {
@@ -350,9 +346,6 @@
         </svg>
         <span class="brand-lockup">
           <span class="brand-main">SENSUS</span>
-          <svg class="brand-slash" viewBox="0 0 8 14" fill="none" aria-hidden="true">
-            <path d="M6.6 1L1.4 13" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
           <span class="brand-sub">PLAY</span>
         </span>
       </a>
@@ -616,9 +609,6 @@
         </svg>
         <span class="brand-lockup">
           <span class="brand-main">SENSUS</span>
-          <svg class="brand-slash" viewBox="0 0 8 14" fill="none" aria-hidden="true">
-            <path d="M6.6 1L1.4 13" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
           <span class="brand-sub">PLAY</span>
         </span>
       </span>
