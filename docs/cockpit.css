@@ -1,4 +1,7 @@
-/* ========== SENSUS PLAY v2.0 — 3-SCREEN DIGITAL COCKPIT (LYSVIEW 2.0.2 KR 1:1) ========== */
+/* ========== SENSUS PLAY v2.0 — 3-SCREEN DIGITAL COCKPIT (LYSVIEW 2.0.2 KR 1:1) ==========
+ * Vehicle/studio visuals (assets/car*.png, lamps.png, wall*.png):
+ *   Copyright (C) 2026 Zephyre195 (https://github.com/Zephyre195/lysviewv2.0), GPL-2.0.
+ */
 .cockpit-stage {
   position: relative;
   display: flex;
@@ -381,6 +384,28 @@
   gap: 8px;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+}
+.lv-wall-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  z-index: -2;
+  pointer-events: none;
+  user-select: none;
+}
+.lv-wall-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(9, 10, 12, 0.54) 0%, rgba(9, 10, 12, 0.14) 30%, rgba(9, 10, 12, 0.1) 66%, rgba(9, 10, 12, 0.62) 100%);
+}
+.theme-day .lv-wall-scrim {
+  background: linear-gradient(180deg, rgba(227, 230, 234, 0.68) 0%, rgba(227, 230, 234, 0.16) 28%, rgba(227, 230, 234, 0.08) 65%, rgba(227, 230, 234, 0.64) 100%);
 }
 
 .lv-alarm {
@@ -491,10 +516,10 @@
 .lv-pill:hover { background: var(--sp-card-hover); }
 .lv-pill svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.9; }
 
-/* Center Volvo XC90 Visual */
+/* Center Real Open-Source Volvo Visual (Lysview car.png + lamps.png) */
 .lv-car-stage {
   flex: 1;
-  min-height: 96px;
+  min-height: 120px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -503,32 +528,48 @@
   border: 0;
   background: transparent;
   cursor: pointer;
-  padding: 2px 0;
+  padding: 0;
   width: 100%;
 }
-.lv-car-svg {
+.lv-car-frame {
+  position: relative;
   width: 100%;
-  max-width: 312px;
-  height: auto;
+  max-width: 318px;
+  aspect-ratio: 640 / 450;
   display: block;
 }
-.lv-car-glow {
+.lv-car-img,
+.lv-lamps-img {
   position: absolute;
-  width: 240px;
-  height: 22px;
-  bottom: 18px;
-  border-radius: 999px;
-  background: radial-gradient(ellipse at center, rgba(143, 188, 255, 0.2), transparent 72%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   pointer-events: none;
+  user-select: none;
 }
-.theme-day .lv-car-glow {
-  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.16), transparent 72%);
+.lv-lamps-img {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.lv-lamps-img.lit {
+  opacity: 0.72;
+  animation: lvWelcomeLamps 2.6s ease-out 1;
+}
+@keyframes lvWelcomeLamps {
+  0% { opacity: 0; }
+  32% { opacity: 1; }
+  100% { opacity: 0.72; }
 }
 .lv-car-note {
   font-size: 11px;
   font-weight: 600;
-  color: var(--sp-text2);
+  color: var(--sp-text);
   margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--sp-card);
+  border: 1px solid var(--sp-line);
   text-align: center;
   white-space: nowrap;
 }
@@ -949,16 +990,19 @@
 
 /* ---------- CAR STATUS PAGE ---------- */
 .lv-car-hero-sm {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 10px 4px;
+  padding: 8px 10px 6px;
   border-radius: 18px;
   border: 1px solid var(--sp-line);
   background: var(--sp-card);
+  overflow: hidden;
   flex-shrink: 0;
+  isolation: isolate;
 }
-.lv-car-hero-sm svg { width: 100%; max-width: 260px; height: auto; }
+.lv-car-hero-sm .lv-car-frame { width: 100%; max-width: 256px; }
 .lv-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; flex-shrink: 0; }
 .lv-kpi-card {
   padding: 11px 12px;
@@ -1475,7 +1519,7 @@
   min-height: 0;
   border-radius: 10px;
   padding: 16px 16px 14px;
-  background: var(--sp-bg-grad);
+  background: var(--sp-bg);
   border: 1px solid var(--sp-line);
   display: flex;
   flex-direction: column;
@@ -1483,13 +1527,15 @@
   position: relative;
   overflow: hidden;
   cursor: pointer;
+  isolation: isolate;
 }
 .oem-sp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; position: relative; z-index: 2; }
 .oem-sp-clock { font-size: 36px; font-weight: 300; line-height: 1; color: var(--sp-text); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
 .oem-sp-meta { margin-top: 8px; }
 .oem-sp-meta strong { display: block; font-size: 13px; color: var(--sp-text); font-weight: 700; }
 .oem-sp-meta span { display: block; font-size: 11.5px; color: var(--sp-text2); margin-top: 2px; }
-.oem-sp-car { width: 195px; margin-top: 10px; margin-right: -12px; flex-shrink: 0; }
+.oem-sp-car { width: 170px; margin-top: 4px; margin-right: -6px; flex-shrink: 0; }
+.oem-sp-car .lv-car-frame { width: 100%; max-width: 170px; }
 .oem-sp-btn {
   width: 100%;
   height: 44px;
@@ -1531,7 +1577,8 @@
   .lv-tab { font-size: 10.5px; }
   .lv-bar-item span { font-size: 9.5px; }
   .cp-squircle { width: 44px; height: 44px; border-radius: 11px; }
-  .oem-sp-car { width: 145px; }
+  .oem-sp-car { width: 132px; }
+  .oem-sp-car .lv-car-frame { max-width: 132px; }
   .oem-sp-clock { font-size: 30px; }
 }
 @media (max-width: 390px) {

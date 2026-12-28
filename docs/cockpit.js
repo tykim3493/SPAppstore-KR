@@ -1,7 +1,11 @@
+/* Sensus Play v2.0 — 3-Screen Digital Cockpit (Lysview 2.0.2 KR 1:1)
+ * Vehicle/studio visuals (assets/car*.png, lamps.png, wall*.png):
+ *   Copyright (C) 2026 Zephyre195 (https://github.com/Zephyre195/lysviewv2.0), GPL-2.0.
+ */
 'use strict';
 
 (() => {
-  const PREFS_KEY = 'sp_v2_prefs';
+  const PREFS_KEY = 'sp_v2_prefs_kr2';
 
   // Theme.qml 5 accent palettes (Day / Night)
   const ACCENTS = [
@@ -12,16 +16,16 @@
     { name: '그린',   day: '#1d6b4c', dayText: '#ffffff', dayText2: '#d1fae5', night: '#8fd9b6', nightText: '#0c0d10', nightText2: '#16382b' },
   ];
 
-  // 6 real shortcuts (Lysview bar_ Koreanized)
+  // 6 Koreanized shortcuts (Android Auto switches automatically via phoneMode — no default Android button)
   const SHORTCUT_META = {
-    wheel:   { label: '계기판',   icon: 'cluster' },
-    android: { label: 'Android',  icon: 'android' },
-    web:     { label: '브라우저', icon: 'web' },
-    naver:   { label: '네이버',   icon: 'naver' },
-    news:    { label: '뉴스',     icon: 'news' },
-    game:    { label: '퍼즐',     icon: 'game' },
+    wheel: { label: '계기판',   icon: 'cluster' },
+    fuel:  { label: '주유소',   icon: 'fuel' },
+    naver: { label: '네이버',   icon: 'naver' },
+    news:  { label: '뉴스',     icon: 'news' },
+    web:   { label: '브라우저', icon: 'web' },
+    game:  { label: '퍼즐',     icon: 'game' },
   };
-  const ALL_SHORTCUTS = ['wheel', 'android', 'web', 'naver', 'news', 'game'];
+  const ALL_SHORTCUTS = ['wheel', 'fuel', 'naver', 'news', 'web', 'game'];
 
   const NAV_PROVIDERS = {
     tmap:  { label: '티맵',       color: '#2563eb', text: '#ffffff', route: ['#1d4ed8', '#3b82f6', '#7dd3fc'] },
@@ -164,7 +168,7 @@
   function loadPrefs() {
     try {
       const r = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-      const shortcuts = Array.isArray(r.shortcuts) ? r.shortcuts.filter(k => ALL_SHORTCUTS.includes(k)) : ['wheel', 'android', 'web', 'naver', 'news'];
+      const shortcuts = Array.isArray(r.shortcuts) ? r.shortcuts.filter(k => ALL_SHORTCUTS.includes(k)) : ['wheel', 'fuel', 'naver', 'news', 'web'];
       return {
         theme: r.theme === 'day' ? 'day' : 'night',
         lookMode: [0, 1, 2].includes(r.lookMode) ? r.lookMode : 0,
@@ -172,7 +176,7 @@
         welcomeLights: r.welcomeLights !== false,
         wantWeather: r.wantWeather !== false,
         wantFuel: r.wantFuel !== false,
-        shortcuts: shortcuts.length ? shortcuts : ['wheel', 'android', 'web', 'naver', 'news'],
+        shortcuts: shortcuts.length ? shortcuts : ['wheel', 'fuel', 'naver', 'news', 'web'],
         carplaySize: r.carplaySize === 'oem' ? 'oem' : 'full',
         dimMapOn: r.dimMapOn !== false,
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
@@ -188,7 +192,7 @@
       return {
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
-        shortcuts: ['wheel', 'android', 'web', 'naver', 'news'],
+        shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
         carplaySize: 'full', dimMapOn: true, dimKind: 0, dimChip: 0, dimGauge: true, hudEnabled: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
@@ -202,7 +206,7 @@
   let page = 'home';            // 'home' | 'weather' | 'fuel' | 'car' | 'web' | 'android' | 'aa' | 'setup' | 'game' | 'waiting'
   let setupTab = 0;             // 0: 테마, 1: 홈, 2: 연결, 3: 계기판, 4: 차량
   let cpView = 'cp-dash';       // 'cp-dash' | 'cp-nav' | 'cp-music' | 'cp-apps'
-  let phoneConnected = true;
+  let phoneMode = 'iphone';     // 'iphone' | 'android' | 'none'
   let offlineMode = false;
   let doorWarning = false;
   let calibrated = true;
@@ -261,45 +265,17 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  // Refined 2nd-gen Volvo XC90 3/4 SVG with optional Thor's Hammer DRL glow
-  function renderXc90Svg(isDay, lightsOn) {
-    const body = isDay ? '#3f4957' : '#2a3342';
-    const bodyHi = isDay ? '#657388' : '#4a5a72';
-    const glass = isDay ? '#1b2430' : '#0f1622';
-    const rim = isDay ? '#cbd5e1' : '#94a3b8';
-    const drl = lightsOn ? '#e0f2fe' : '#64748b';
-    const drlGlow = lightsOn ? 'filter="url(#drlGlow)"' : '';
-    return `<svg class="lv-car-svg" viewBox="0 0 360 148" fill="none" aria-label="Volvo XC90">
-      <defs>
-        <linearGradient id="xcBody" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${bodyHi}"/>
-          <stop offset="52%" stop-color="${body}"/>
-          <stop offset="100%" stop-color="#141a24"/>
-        </linearGradient>
-        <filter id="drlGlow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="2.8" result="b"/>
-          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-      <ellipse cx="182" cy="132" rx="146" ry="9" fill="${isDay ? 'rgba(15,23,42,0.16)' : 'rgba(0,0,0,0.52)'}"/>
-      <path d="M40 100 L44 62 Q47 45 64 41 L188 37 Q216 37 242 54 L260 66 L312 72 Q325 74 326 88 L326 112 Q324 118 314 118 L292 118 L70 118 L46 116 Q39 114 40 100 Z" fill="url(#xcBody)" stroke="${isDay ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.22)'}" stroke-width="1.2"/>
-      <path d="M58 67 L64 49 Q66 44 76 44 L182 42 Q208 42 232 58 L242 66 L58 68 Z" fill="${glass}" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-      <line x1="118" y1="43" x2="116" y2="67" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
-      <line x1="176" y1="42" x2="178" y2="66" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
-      <path d="M52 80 L306 78" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
-      <path d="M62 104 L288 104" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-      <path d="M300 81 L322 81" stroke="${drl}" stroke-width="3" stroke-linecap="round" ${drlGlow}/>
-      <path d="M311 76 L311 86" stroke="${drl}" stroke-width="2.2" stroke-linecap="round" ${drlGlow}/>
-      <path d="M40 50 L44 50 L44 96 L38 96 Q38 80 40 50 Z" fill="#ef4444" opacity="${lightsOn ? '0.92' : '0.45'}"/>
-      <g>
-        <circle cx="96" cy="116" r="23" fill="#0d1117" stroke="#334155" stroke-width="2"/>
-        <circle cx="96" cy="116" r="14.5" fill="#1e293b" stroke="${rim}" stroke-width="2.2"/>
-        <circle cx="96" cy="116" r="3.8" fill="${rim}"/>
-        <circle cx="270" cy="116" r="23" fill="#0d1117" stroke="#334155" stroke-width="2"/>
-        <circle cx="270" cy="116" r="14.5" fill="#1e293b" stroke="${rim}" stroke-width="2.2"/>
-        <circle cx="270" cy="116" r="3.8" fill="${rim}"/>
-      </g>
-    </svg>`;
+  // Real GPL-2.0 Lysview 2.0.2 vehicle + Thor's Hammer lamps overlay (640x450 aspect locked)
+  function renderVehicleHtml(isDay, lightsOn) {
+    const carSrc = `./assets/${isDay ? 'car-day.png' : 'car.png'}`;
+    return `<span class="lv-car-frame">
+      <img class="lv-car-img" src="${carSrc}" alt="Volvo" draggable="false" />
+      <img class="lv-lamps-img ${lightsOn ? 'lit' : ''}" src="./assets/lamps.png" alt="" aria-hidden="true" draggable="false" />
+    </span>`;
+  }
+  function renderWallHtml(isDay) {
+    const wallSrc = `./assets/${isDay ? 'wall-day.png' : 'wall.png'}`;
+    return `<img class="lv-wall-bg" src="${wallSrc}" alt="" aria-hidden="true" draggable="false" /><span class="lv-wall-scrim" aria-hidden="true"></span>`;
   }
 
   function renderMapSvg() {
@@ -335,7 +311,12 @@
     }
 
     // Outside mode bar
-    document.querySelectorAll('.seg-btn[data-vstate]').forEach(b => b.classList.toggle('active', b.dataset.vstate === vState));
+    document.querySelectorAll('.seg-btn[data-vstate]').forEach(b => {
+      b.classList.toggle('active', b.dataset.vstate === vState);
+      if (b.dataset.vstate === 'carplay') {
+        b.textContent = phoneMode === 'android' ? 'Android Auto' : 'CarPlay';
+      }
+    });
     const btnTheme = document.getElementById('btnSimTheme');
     if (btnTheme) {
       btnTheme.textContent = isDay ? '주간' : '야간';
@@ -343,12 +324,12 @@
     }
     const btnPhone = document.getElementById('btnSimPhone');
     if (btnPhone) {
-      btnPhone.textContent = phoneConnected ? 'iPhone 연결' : '미연결';
-      btnPhone.classList.toggle('offline', !phoneConnected);
+      btnPhone.textContent = phoneMode === 'iphone' ? 'iPhone 연결' : phoneMode === 'android' ? 'Android 연결' : '미연결';
+      btnPhone.classList.toggle('offline', phoneMode === 'none');
     }
     const connBadge = document.getElementById('simConnBadge');
     if (connBadge) {
-      connBadge.textContent = offlineMode ? '오프라인' : (phoneConnected ? '카링킷 · LTE' : 'iPhone 대기 · LTE');
+      connBadge.textContent = offlineMode ? '오프라인' : (phoneMode === 'iphone' ? '카링킷 · LTE' : phoneMode === 'android' ? 'Android · USB' : '연결 대기 · LTE');
     }
 
     // HUD (speed limit + speed + turn-by-turn ONLY)
@@ -449,13 +430,20 @@
     const cheapest = stations[0];
     const fuelLabel = (FUEL_TYPES[prefs.fuelType] || FUEL_TYPES.gasoline).label;
     const isDay = prefs.theme === 'day';
-    const noteText = !phoneConnected
-      ? 'iPhone 연결 후 전체화면 CarPlay가 실행됩니다'
-      : prefs.carplaySize === 'oem'
+    const noteText = phoneMode === 'none'
+      ? 'iPhone 또는 Android 연결 시 전체화면으로 자동 실행됩니다'
+      : (phoneMode === 'iphone' && prefs.carplaySize === 'oem')
         ? '전체화면 적용을 위해 케이블 재연결이 필요합니다'
         : '';
+    const primaryTitle = phoneMode === 'android' ? 'Android Auto' : 'CarPlay';
+    const primarySub = phoneMode === 'iphone'
+      ? 'iPhone 연결됨 · 전체화면'
+      : phoneMode === 'android'
+        ? 'Android 연결됨 · 전체화면'
+        : '스마트폰 연결 대기';
 
     return `<div class="lv-home">
+      ${renderWallHtml(isDay)}
       ${doorWarning ? `<button class="lv-alarm" data-go-page="car"><span class="lv-alarm-dot"></span><span>운전석 도어 열림 · 탭하여 확인</span>${ICONS.fwd}</button>` : ''}
 
       <div class="lv-top-row">
@@ -473,16 +461,15 @@
       </div>` : ''}
 
       <button class="lv-car-stage" data-go-page="car" aria-label="내 차 상태 보기">
-        <span class="lv-car-glow" aria-hidden="true"></span>
-        ${renderXc90Svg(isDay, prefs.welcomeLights)}
+        ${renderVehicleHtml(isDay, prefs.welcomeLights)}
         ${noteText ? `<span class="lv-car-note">${esc(noteText)}</span>` : ''}
       </button>
 
       <div class="lv-dual-row">
         <button class="lv-cta-card primary" data-act="open-carplay">
           <div class="lv-cta-text">
-            <strong>CarPlay</strong>
-            <span>${phoneConnected ? 'iPhone 연결됨 · 전체화면' : 'iPhone 연결 대기'}</span>
+            <strong>${primaryTitle}</strong>
+            <span>${primarySub}</span>
           </div>
           <span class="lv-cta-circle">${ICONS.fwd}</span>
         </button>
@@ -498,7 +485,7 @@
       ${prefs.shortcuts.length ? `<div class="lv-bar" style="grid-template-columns:repeat(${prefs.shortcuts.length},minmax(0,1fr));">
         ${prefs.shortcuts.map(id => {
           const m = SHORTCUT_META[id];
-          const dot = (id === 'wheel' && prefs.dimMapOn) || (id === 'android' && androidOn);
+          const dot = id === 'wheel' && prefs.dimMapOn;
           return `<button class="lv-bar-item" data-shortcut="${id}">
             ${dot ? '<span class="lv-bar-dot"></span>' : ''}
             ${ICONS[m.icon]}
@@ -511,14 +498,14 @@
 
   function renderWaiting() {
     return `<div class="lv-subpage">
-      ${subHead('CarPlay 연결')}
+      ${subHead('스마트폰 연결')}
       <div class="lv-waiting">
         <div class="lv-waiting-ico">${ICONS.phone}</div>
-        <strong>iPhone 연결 대기 중</strong>
-        <p>하얀색 USB 포트(또는 무선 동글)에 iPhone이 연결되면 9인치 전체화면 CarPlay가 자동으로 실행됩니다.</p>
+        <strong>스마트폰 연결 대기 중</strong>
+        <p>하얀색 USB 포트(또는 무선 동글)에 연결된 기기에 따라 CarPlay 또는 Android Auto가 9인치 전체화면으로 자동 전환됩니다.</p>
         <div class="lv-waiting-acts">
-          <button class="lv-btn-sm primary" data-act="sim-connect-phone">지금 연결 시뮬레이션</button>
-          <button class="lv-btn-sm" data-go-page="home">대시보드</button>
+          <button class="lv-btn-sm primary" data-act="sim-connect-iphone">iPhone 연결</button>
+          <button class="lv-btn-sm" data-act="sim-connect-android">Android 연결</button>
         </div>
       </div>
     </div>`;
@@ -584,7 +571,7 @@
     return `<div class="lv-subpage">
       ${subHead('내 차 상태')}
       <div class="lv-sub-scroll">
-        <div class="lv-car-hero-sm">${renderXc90Svg(prefs.theme === 'day', prefs.welcomeLights)}</div>
+        <div class="lv-car-hero-sm">${renderWallHtml(prefs.theme === 'day')}${renderVehicleHtml(prefs.theme === 'day', prefs.welcomeLights)}</div>
         <div class="lv-kpi-grid">
           <div class="lv-kpi-card"><span>주행 가능 거리</span><strong>${externalRangeKm} km</strong></div>
           <div class="lv-kpi-card"><span>평균 연비</span><strong>${externalAvgKmL.toFixed(1)} km/L</strong></div>
@@ -753,11 +740,11 @@
           <span class="lv-status-badge ${prefs.carplaySize === 'full' ? '' : 'warn'}">${prefs.carplaySize === 'full' ? '전체화면' : '재연결 필요'}</span>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>iPhone (CarPlay)</strong><span>${phoneConnected ? '카링킷프로2 무선 연결됨' : '연결 대기 중'}</span></div>
-          <span class="lv-status-badge ${phoneConnected ? '' : 'warn'}">${phoneConnected ? '연결됨' : '미연결'}</span>
+          <div class="lv-row-info"><strong>iPhone (CarPlay)</strong><span>${phoneMode === 'iphone' ? '카링킷프로2 무선 연결됨' : '연결 대기 중'}</span></div>
+          <span class="lv-status-badge ${phoneMode === 'iphone' ? '' : 'warn'}">${phoneMode === 'iphone' ? '연결됨' : '미연결'}</span>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>Android Auto</strong><span>${androidOn ? '활성화됨' : '꺼짐'}</span></div>
+          <div class="lv-row-info"><strong>Android Auto</strong><span>${phoneMode === 'android' ? 'USB 연결됨' : (androidOn ? '활성화됨' : '자동 감지 대기')}</span></div>
           <button class="lv-btn-sm" data-go-page="android">열기</button>
         </div>
       </div>`;
@@ -922,20 +909,26 @@
   function renderTile() {
     const tr = TRACKS[trackIdx];
     const isDay = prefs.theme === 'day';
+    const tileSub = phoneMode === 'iphone'
+      ? 'iPhone이 연결되었습니다.'
+      : phoneMode === 'android'
+        ? 'Android Auto가 연결되었습니다.'
+        : '스마트폰을 연결해 주십시오.';
     return `<div class="sensus-oem-home">
       <div class="oem-tile"><span>내비게이션</span><strong>${esc(routeState.name)} · ${esc(routeState.eta)}</strong></div>
       <div class="oem-tile"><span>미디어</span><strong>${esc(tr.title)} — ${esc(tr.artist)}</strong></div>
-      <div class="oem-tile"><span>전화</span><strong>${phoneConnected ? 'iPhone 연결됨 (무선)' : '연결된 기기 없음'}</strong></div>
+      <div class="oem-tile"><span>전화</span><strong>${phoneMode === 'iphone' ? 'iPhone 연결됨 (무선)' : phoneMode === 'android' ? 'Android 연결됨 (USB)' : '연결된 기기 없음'}</strong></div>
       <div class="oem-sp-tile" data-act="open-home">
+        ${renderWallHtml(isDay)}
         <div class="oem-sp-top">
           <div>
             <div class="oem-sp-clock js-lv-clock">${kstTime()}</div>
             <div class="oem-sp-meta">
               <strong>Sensus Play</strong>
-              <span>${phoneConnected ? 'iPhone이 연결되었습니다.' : 'CarPlay를 위해 iPhone을 연결해 주십시오.'}</span>
+              <span>${tileSub}</span>
             </div>
           </div>
-          <div class="oem-sp-car">${renderXc90Svg(isDay, prefs.welcomeLights)}</div>
+          <div class="oem-sp-car">${renderVehicleHtml(isDay, prefs.welcomeLights)}</div>
         </div>
         <button class="oem-sp-btn" data-act="open-home">전체화면 열기</button>
       </div>
@@ -946,7 +939,7 @@
     const vp = document.getElementById('spViewport');
     if (!vp) return;
     if (vState === 'tile') vp.innerHTML = renderTile();
-    else if (vState === 'carplay') vp.innerHTML = renderCarPlay();
+    else if (vState === 'carplay') vp.innerHTML = (phoneMode === 'android' ? renderAaPreview() : renderCarPlay());
     else if (page === 'weather') vp.innerHTML = renderWeather();
     else if (page === 'fuel') vp.innerHTML = renderFuel();
     else if (page === 'car') vp.innerHTML = renderCar();
@@ -975,13 +968,19 @@
         e.stopPropagation();
         const act = el.dataset.act;
         if (act === 'open-carplay') {
-          if (phoneConnected) { vState = 'carplay'; cpView = 'cp-dash'; }
+          if (phoneMode === 'iphone') { vState = 'carplay'; cpView = 'cp-dash'; }
+          else if (phoneMode === 'android') { vState = 'carplay'; androidOn = true; }
           else { vState = 'home'; page = 'waiting'; }
-        } else if (act === 'sim-connect-phone') {
-          phoneConnected = true;
+        } else if (act === 'sim-connect-iphone') {
+          phoneMode = 'iphone';
           vState = 'carplay';
           cpView = 'cp-dash';
-          showToast('카링킷프로2 무선 CarPlay가 연결되었습니다.');
+          showToast('iPhone이 감지되어 CarPlay로 전환되었습니다.');
+        } else if (act === 'sim-connect-android') {
+          phoneMode = 'android';
+          androidOn = true;
+          vState = 'carplay';
+          showToast('Android가 감지되어 Android Auto로 전환되었습니다.');
         } else if (act === 'back-to-sp' || act === 'open-home') {
           vState = 'home';
           page = 'home';
@@ -1188,12 +1187,12 @@
     setState(patch = {}) {
       if (patch.vState) vState = patch.vState;
       if (patch.page) page = patch.page;
-      if (typeof patch.phoneConnected === 'boolean') phoneConnected = patch.phoneConnected;
+      if (patch.phoneMode && ['iphone', 'android', 'none'].includes(patch.phoneMode)) phoneMode = patch.phoneMode;
       if (typeof patch.offlineMode === 'boolean') offlineMode = patch.offlineMode;
       syncScreens();
       renderViewport();
     },
-    getState() { return { vState, page, setupTab, cpView, phoneConnected, offlineMode, prefs: { ...prefs } }; },
+    getState() { return { vState, page, setupTab, cpView, phoneMode, offlineMode, prefs: { ...prefs } }; },
     updateExternalData(data = {}) {
       if (data.weather && typeof data.weather.temp === 'number') {
         const seoul = CITIES[0];
@@ -1221,13 +1220,13 @@
   function init() {
     document.querySelectorAll('.seg-btn[data-vstate]').forEach(b => b.addEventListener('click', () => {
       const next = b.dataset.vstate;
-      if (next === 'carplay' && !phoneConnected) {
+      if (next === 'carplay' && phoneMode === 'none') {
         vState = 'home';
         page = 'waiting';
       } else {
         vState = next;
         if (next === 'home') page = 'home';
-        if (next === 'carplay') cpView = 'cp-dash';
+        if (next === 'carplay' && phoneMode === 'iphone') cpView = 'cp-dash';
       }
       syncScreens();
       renderViewport();
@@ -1242,8 +1241,19 @@
 
     const btnPhone = document.getElementById('btnSimPhone');
     if (btnPhone) btnPhone.addEventListener('click', () => {
-      phoneConnected = !phoneConnected;
-      if (!phoneConnected && vState === 'carplay') { vState = 'home'; page = 'waiting'; }
+      if (phoneMode === 'iphone') {
+        phoneMode = 'android';
+        androidOn = true;
+        showToast('Android 연결됨 — 메인 카드가 Android Auto로 전환됩니다.');
+      } else if (phoneMode === 'android') {
+        phoneMode = 'none';
+        androidOn = false;
+        if (vState === 'carplay') { vState = 'home'; page = 'waiting'; }
+        showToast('스마트폰 연결 해제됨');
+      } else {
+        phoneMode = 'iphone';
+        showToast('iPhone 연결됨 — 메인 카드가 CarPlay로 전환됩니다.');
+      }
       syncScreens(); renderViewport();
     });
 
