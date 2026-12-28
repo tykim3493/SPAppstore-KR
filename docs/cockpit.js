@@ -363,6 +363,268 @@
   let externalStations = null;
   let externalRangeKm = 482;
   let externalAvgKmL = 11.4;
+  let cloudFuelData = null;
+  let cloudState = {
+    connected: false,
+    base: '',
+    deviceId: '',
+    deviceToken: '',
+    pairCode: '',
+    backupAt: '',
+    snapshotAt: '',
+    restoreCode: '',
+  };
+  const CLOUD_APP_ID = '0x000000EC';
+  const CLOUD_CHANNEL = 'tykim3493/SPAppstore-KR';
+  const CLOUD_SALT = 'SENSUS-PLAY-KR-OFFICIAL-v2';
+  const cloudBc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sensus-play-cloud') : null;
+
+  function computeCloudProof(deviceId) {
+    const s = `${deviceId}|${CLOUD_APP_ID}|${CLOUD_CHANNEL}|${CLOUD_SALT}`;
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+      h2 ^= c + i; h2 = Math.imul(h2, 0x85ebca6b);
+    }
+    return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0'));
+  }
+
+  function getOrCreateDeviceId() {
+    try {
+      let id = localStorage.getItem('sp_device_id');
+      if (!id) {
+        id = 'xc90-web-' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem('sp_device_id', id);
+      }
+      return id;
+    } catch {
+      return 'xc90-web-demo';
+    }
+  }
+
+  function fallbackPairCode(id) {
+    const alph = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let h = 2166136261;
+    for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let out = '';
+    for (let i = 0; i < 6; i++) { h = Math.imul(h ^ (i + 17), 2246822519); out += alph[(h >>> 0) % alph.length]; }
+    return `${out.slice(0, 3)}-${out.slice(3)}`;
+  }
+
+  function cloudBases() {
+    const list = ['/cloud-api'];
+    if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+      list.push('http://127.0.0.1:4845/v1');
+    }
+    return list;
+  }
+
+  function buildEmbeddedSnapshotParam() {
+    const c = getCity();
+    const alerts = getActiveCarAlerts();
+    const payload = {
+      carModel: prefs.carModel,
+      carPaint: prefs.carPaint,
+      rangeKm: externalRangeKm,
+      avgKmL: externalAvgKmL,
+      placeName: c.name,
+      lat: c.lat,
+      lon: c.lon,
+      allShut: alerts.length === 0,
+      openList: alerts.map(a => a.label),
+      zones: carZones,
+    };
+    try {
+      const json = JSON.stringify(payload);
+      return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch {
+      return '';
+    }
+  }
+
+  function getCompanionUrl() {
+    const pair = cloudState.pairCode || fallbackPairCode(getOrCreateDeviceId());
+    const s = buildEmbeddedSnapshotParam();
+    const base = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? new URL('./companion.html', location.href).href
+      : 'https://tykim3493.github.io/SPAppstore-KR/companion.html';
+    return `${base}?pair=${encodeURIComponent(pair)}&s=${encodeURIComponent(s)}`;
+  }
+
+  async function cloudRegister() {
+    const deviceId = getOrCreateDeviceId();
+    cloudState.deviceId = deviceId;
+    if (!cloudState.pairCode) cloudState.pairCode = fallbackPairCode(deviceId);
+    const body = JSON.stringify({
+      deviceId,
+      appId: CLOUD_APP_ID,
+      channel: CLOUD_CHANNEL,
+      proof: computeCloudProof(deviceId),
+      version: '2.1.0',
+      label: `${(getModelList()[prefs.carModel] || { name: 'XC90' }).name} Web`,
+    });
+    for (const base of cloudBases()) {
+      try {
+        const r = await fetch(`${base}/device/register`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.ok && d.deviceToken) {
+            cloudState.connected = true;
+            cloudState.base = base;
+            cloudState.deviceToken = d.deviceToken;
+            cloudState.pairCode = d.pairCode;
+            cloudFetchFuel();
+            cloudPushSnapshot();
+            if (page === 'cloud' || page === 'fuel') renderViewport();
+            return;
+          }
+        }
+      } catch {}
+    }
+  }
+
+  async function cloudFetchFuel() {
+    if (!cloudState.connected || !cloudState.deviceToken) return;
+    const c = getCity();
+    try {
+      const r = await fetch(`${cloudState.base}/kr/fuel?lat=${c.lat}&lon=${c.lon}&fuelType=${prefs.fuelType}&cityId=${c.id}`, {
+        headers: { 'X-SP-Token': cloudState.deviceToken },
+        cache: 'no-store',
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.ok && Array.isArray(d.stations)) {
+          cloudFuelData = d;
+          externalStations = d.stations.map((s, i) => ({
+            idx: i,
+            name: s.name,
+            brand: s.brand,
+            distKm: s.distKm,
+            base: s.price,
+            exactPrice: s.price,
+            hasHighOctane: !!s.hasHighOctane,
+            hasCarWash: !!s.hasCarWash,
+            isSelf: !!s.isSelf,
+            savings50L: s.savings50L || 0,
+          }));
+          syncScreens();
+          if (page === 'fuel' || page === 'home') renderViewport();
+        }
+      }
+    } catch {}
+  }
+
+  let pushTimer = null;
+  function cloudPushSnapshot() {
+    const c = getCity();
+    const alerts = getActiveCarAlerts();
+    const snap = {
+      carModel: prefs.carModel,
+      carPaint: prefs.carPaint,
+      rangeKm: externalRangeKm,
+      avgKmL: externalAvgKmL,
+      placeName: c.name,
+      lat: c.lat,
+      lon: c.lon,
+      zones: JSON.parse(JSON.stringify(carZones)),
+      openList: alerts.map(a => a.label),
+      allShut: alerts.length === 0,
+      version: '2.1.0',
+    };
+    if (cloudBc) {
+      try {
+        cloudBc.postMessage({
+          type: 'snapshot',
+          pairCode: cloudState.pairCode || fallbackPairCode(getOrCreateDeviceId()),
+          snapshot: snap,
+          fuelSummary: cloudFuelData ? { source: cloudFuelData.source, averages: cloudFuelData.averages, cheapest: cloudFuelData.stations[0], washBriefing: cloudFuelData.washBriefing } : null,
+          hasBackup: !!cloudState.backupAt,
+          backupAt: cloudState.backupAt,
+        });
+      } catch {}
+    }
+    if (!cloudState.connected || !cloudState.deviceToken) return;
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(async () => {
+      try {
+        const r = await fetch(`${cloudState.base}/snapshot/push`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-SP-Token': cloudState.deviceToken },
+          body: JSON.stringify(snap),
+        });
+        if (r.ok) {
+          const d = await r.json();
+          cloudState.snapshotAt = d.updatedAtKst || '';
+        }
+      } catch {}
+    }, 120);
+  }
+
+  async function cloudBackupProfile() {
+    const profile = { ...prefs };
+    try { localStorage.setItem(`sp_backup_${cloudState.pairCode}`, JSON.stringify(profile)); } catch {}
+    if (!cloudState.connected || !cloudState.deviceToken) {
+      cloudState.backupAt = kstTime() + ' (로컬)';
+      showToast('클라우드 오프라인: 로컬 브라우저에 백업되었습니다.');
+      renderViewport();
+      return;
+    }
+    try {
+      const r = await fetch(`${cloudState.base}/profile/backup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-SP-Token': cloudState.deviceToken },
+        body: JSON.stringify({ profile, version: '2.1.0' }),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        cloudState.backupAt = d.backedUpAtKst || kstTime();
+        showToast(`설정 백업 완료 (${cloudState.pairCode})`);
+        renderViewport();
+        return;
+      }
+    } catch {}
+    showToast('설정 백업에 실패했습니다. 잠시 후 다시 시도해 주십시오.');
+  }
+
+  async function cloudRestoreProfile(rawCode) {
+    const code = String(rawCode || cloudState.pairCode || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').trim();
+    const norm = code.length === 6 && !code.includes('-') ? `${code.slice(0,3)}-${code.slice(3)}` : code;
+    if (!norm) return showToast('6자리 페어링 코드를 입력해 주십시오.');
+    if (cloudState.base) {
+      try {
+        const r = await fetch(`${cloudState.base}/profile/restore?pair=${encodeURIComponent(norm)}`, { cache: 'no-store' });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.ok && d.profile) {
+            Object.assign(prefs, d.profile);
+            savePrefs();
+            if (window.VolvoCar3D) {
+              window.VolvoCar3D.setModelAndPaint(prefs.carModel, prefs.carPaint);
+              window.VolvoCar3D.setDayMode(prefs.theme === 'day');
+            }
+            showToast(`1초 복원 완료 (${norm})`);
+            syncScreens(); renderViewport();
+            return;
+          }
+        }
+      } catch {}
+    }
+    try {
+      const local = JSON.parse(localStorage.getItem(`sp_backup_${norm}`) || 'null');
+      if (local) {
+        Object.assign(prefs, local);
+        savePrefs();
+        showToast(`로컬 백업 복원 완료 (${norm})`);
+        syncScreens(); renderViewport();
+        return;
+      }
+    } catch {}
+    showToast(`백업 없음 (${norm}) — 먼저 [현재 설정 백업]을 눌러 주십시오.`);
+  }
 
   // Lights Off 5x5 grid
   let lights = [];
@@ -390,7 +652,11 @@
       name: s.name,
       brand: s.brand,
       distKm: s.distKm,
-      price: (s.base || 1650) + add,
+      price: typeof s.exactPrice === 'number' ? s.exactPrice : (s.base || 1650) + add,
+      hasHighOctane: !!s.hasHighOctane,
+      hasCarWash: !!s.hasCarWash,
+      isSelf: !!s.isSelf,
+      savings50L: s.savings50L || 0,
     })).sort((a, b) => a.price - b.price);
   }
   function getNav() { return NAV_PROVIDERS[prefs.navProvider] || NAV_PROVIDERS.tmap; }
@@ -1522,21 +1788,61 @@
 
   function renderFuel() {
     const stations = getStations();
+    const wb = cloudFuelData && cloudFuelData.washBriefing;
+    const srcLabel = cloudFuelData ? (cloudFuelData.source === 'opinet-live' ? '오피넷 공식' : '실시간 한국 유가') : '공식 클라우드';
     return `<div class="lv-subpage">
       ${subHead('주변 주유소')}
       <div class="lv-seg">${Object.entries(FUEL_TYPES).map(([k, v]) => `<button class="${prefs.fuelType === k ? 'active' : ''}" data-fuel-type="${k}">${esc(v.label)}</button>`).join('')}</div>
+      <div class="lv-fuel-brief">
+        <span><strong>${wb ? `세차 ${wb.score}점` : '세차 적합'}</strong> · ${esc(wb ? wb.summary : '강수 확률 낮음')}</span>
+        <em>${esc(srcLabel)}</em>
+      </div>
       <div class="lv-sub-scroll">
         <div class="lv-panel">${stations.map(s => `
           <div class="lv-fuel-row">
             <div class="lv-fuel-info">
               <strong>${esc(s.name)}</strong>
-              <span>${esc(s.brand)} · ${Number(s.distKm).toFixed(1)}km</span>
+              <span class="lv-fuel-meta">${esc(s.brand)} · ${Number(s.distKm).toFixed(1)}km${s.savings50L >= 500 ? ` · 50L ${fmtWon(s.savings50L)} 절약` : ''}</span>
+              ${(s.hasHighOctane || s.hasCarWash || s.isSelf) ? `<span class="lv-fuel-tags">${s.hasHighOctane ? '<i class="hi">고급유</i>' : ''}${s.hasCarWash ? '<i class="wash">세차</i>' : ''}${s.isSelf ? '<i>셀프</i>' : ''}</span>` : ''}
             </div>
             <div class="lv-fuel-right">
               <span class="lv-fuel-price">${fmtWon(s.price)}</span>
               <button class="lv-btn-sm primary" data-route-station="${s.idx}">경로 안내</button>
             </div>
           </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderCloud() {
+    const pair = cloudState.pairCode || fallbackPairCode(getOrCreateDeviceId());
+    const url = getCompanionUrl();
+    const qrSvg = window.SensusQR
+      ? window.SensusQR.toSvg(url, { margin: 2, fg: '#0f172a', bg: '#ffffff' })
+      : '';
+    return `<div class="lv-subpage lv-cloud-page">
+      ${subHead('스마트폰 QR · 백업', 'car')}
+      <div class="lv-cloud-hero">
+        <div class="lv-qr-box" id="cloudQrSvg">${qrSvg}</div>
+        <div class="lv-cloud-meta">
+          <span class="lv-cloud-pill ${cloudState.connected ? 'ok' : ''}">${cloudState.connected ? '● 공식 클라우드 연동' : '● QR 스냅샷 모드'}</span>
+          <strong class="lv-pair-code" id="cloudPairCode">${esc(pair)}</strong>
+          <p>스마트폰 카메라로 QR을 스캔하면 도어 닫힘·주행거리·주차 위치·최저가 주유를 바로 확인할 수 있습니다.</p>
+          <a class="lv-btn-sm primary lv-link-btn" id="btnOpenCompanion" href="${esc(url)}" target="_blank" rel="noopener">리모트 웹앱 열기</a>
+        </div>
+      </div>
+      <div class="lv-panel lv-cloud-panel">
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>클라우드 설정 백업</strong><span>${cloudState.backupAt ? `저장됨 · ${esc(cloudState.backupAt)}` : '차종·색상·테마·바로가기 1초 백업'}</span></div>
+          <button class="lv-btn-sm primary" data-act="cloud-backup">현재 설정 백업</button>
+        </div>
+        <div class="lv-row">
+          <div class="lv-row-title">코드로 1초 설정 복원</div>
+          <div class="lv-cloud-input-row">
+            <input type="text" id="inpRestoreCode" maxlength="7" value="${esc(cloudState.restoreCode || pair)}" placeholder="XXX-XXX" />
+            <button class="lv-btn-sm" data-act="cloud-restore">1초 복원</button>
+          </div>
         </div>
       </div>
     </div>`;
@@ -1594,7 +1900,10 @@
       </div>
       <div class="lv-car-summary-bar">
         <span>주행 가능 <strong>${externalRangeKm} km</strong> · 평균 <strong>${externalAvgKmL.toFixed(1)} km/L</strong></span>
-        <em class="${statusCls}">${esc(statusText)}</em>
+        <div class="lv-car-sum-right">
+          <em class="${statusCls}">${esc(statusText)}</em>
+          <button class="lv-qr-mini-btn" data-go-page="cloud">QR 리모트</button>
+        </div>
       </div>
     </div>`;
   }
@@ -1838,7 +2147,11 @@
           <button class="lv-btn-sm" data-go-page="weather">변경</button>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.0.8</span></div>
+          <div class="lv-row-info"><strong>스마트폰 QR · 클라우드 백업</strong><span>${esc(cloudState.pairCode || '페어링 준비됨')} · 원격 스냅샷</span></div>
+          <button class="lv-btn-sm primary" data-go-page="cloud">열기</button>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.1.0</span></div>
           <span class="lv-status-badge">공식</span>
         </div>
       </div>`;
@@ -2236,6 +2549,7 @@
     else if (page === 'weather') vp.innerHTML = renderWeather();
     else if (page === 'fuel') vp.innerHTML = renderFuel();
     else if (page === 'car') vp.innerHTML = renderCar();
+    else if (page === 'cloud') vp.innerHTML = renderCloud();
     else if (page === 'web') vp.innerHTML = renderWeb();
     else if (page === 'android') vp.innerHTML = renderAndroid();
     else if (page === 'aa') vp.innerHTML = renderAaPreview();
@@ -2310,6 +2624,13 @@
           androidDimMap = !androidDimMap;
         } else if (act === 'reset-game') {
           resetLights();
+        } else if (act === 'cloud-backup') {
+          cloudBackupProfile();
+          return;
+        } else if (act === 'cloud-restore') {
+          const inp = document.getElementById('inpRestoreCode');
+          cloudRestoreProfile(inp ? inp.value : '');
+          return;
         }
         syncScreens();
         renderViewport();
@@ -2338,6 +2659,7 @@
         prefs.carModel = Number(el.dataset.carModel);
         savePrefs();
         if (window.VolvoCar3D) window.VolvoCar3D.setModelAndPaint(prefs.carModel, prefs.carPaint);
+        cloudPushSnapshot();
         syncScreens(); renderViewport();
       };
     });
@@ -2346,6 +2668,7 @@
         prefs.carPaint = Number(el.dataset.carPaint);
         savePrefs();
         if (window.VolvoCar3D) window.VolvoCar3D.setModelAndPaint(prefs.carModel, prefs.carPaint);
+        cloudPushSnapshot();
         syncScreens(); renderViewport();
       };
     });
@@ -2376,6 +2699,7 @@
           if (window.VolvoCar3D) window.VolvoCar3D.setTargetAngleDeg(dest, false);
         }
         if (window.VolvoCar3D) window.VolvoCar3D.setVehicleState({ ...carZones, welcomeLights: prefs.welcomeLights });
+        cloudPushSnapshot();
         syncScreens(); renderViewport();
       };
     });
@@ -2464,7 +2788,7 @@
       };
     });
     vp.querySelectorAll('[data-fuel-type]').forEach(el => {
-      el.onclick = () => { prefs.fuelType = el.dataset.fuelType; savePrefs(); renderViewport(); };
+      el.onclick = () => { prefs.fuelType = el.dataset.fuelType; savePrefs(); renderViewport(); cloudFetchFuel(); };
     });
     vp.querySelectorAll('[data-route-station]').forEach(el => {
       el.onclick = () => {
@@ -2734,15 +3058,7 @@
       }
       if (typeof data.rangeKm === 'number') externalRangeKm = data.rangeKm;
       if (typeof data.avgKmL === 'number') externalAvgKmL = data.avgKmL;
-      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
-    document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
-      if (!btn) return;
-      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
-      playTactileClick();
-    }, true);
-
-    syncScreens();
+      syncScreens();
       if (vState === 'home' && (page === 'home' || page === 'weather' || page === 'fuel' || page === 'car')) renderViewport();
     },
   };
@@ -2758,15 +3074,7 @@
         if (next === 'home') page = 'home';
         if (next === 'carplay' && phoneMode === 'iphone') cpView = 'cp-dash';
       }
-      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
-    document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
-      if (!btn) return;
-      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
-      playTactileClick();
-    }, true);
-
-    syncScreens();
+      syncScreens();
       renderViewport();
     }));
 
@@ -2841,19 +3149,12 @@
         document.querySelectorAll('.js-cp-rem').forEach(el => { el.textContent = `-${fmtTime(Math.max(0, tr.dur - mediaSec))}`; });
       }
     };
-    // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
-    document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
-      if (!btn) return;
-      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
-      playTactileClick();
-    }, true);
-
     syncScreens();
     renderViewport();
     tick();
     setInterval(tick, 1000);
     fetchLiveWeather();
+    cloudRegister();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

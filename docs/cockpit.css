@@ -2451,3 +2451,103 @@
   .oem-tile { height: 74px; }
   .oem-sp-car { width: 120px; }
 }
+
+/* ── Cloud Gateway, Live Fuel Tags & QR Remote Pairing (v2.1.0) ── */
+.lv-fuel-brief {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  font-size: 10.5px;
+  color: var(--sp-text);
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lv-fuel-brief span { overflow: hidden; text-overflow: ellipsis; }
+.lv-fuel-brief strong { color: #34d399; font-weight: 800; }
+.theme-day .lv-fuel-brief strong { color: #047857; }
+.lv-fuel-brief em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--sp-text2); flex-shrink: 0; }
+.lv-fuel-meta { display: block; font-size: 10px; color: var(--sp-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-fuel-tags { display: inline-flex; gap: 3px; margin-top: 3px; }
+.lv-fuel-tags i {
+  font-style: normal; font-size: 9px; font-weight: 700;
+  padding: 1px 5px; border-radius: 5px;
+  background: rgba(49, 130, 246, 0.20); color: #93c5fd; white-space: nowrap;
+}
+.lv-fuel-tags i.hi { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+.lv-fuel-tags i.wash { background: rgba(16, 185, 129, 0.20); color: #6ee7b7; }
+.theme-day .lv-fuel-tags i { color: #1d4ed8; background: rgba(49, 130, 246, 0.14); }
+.theme-day .lv-fuel-tags i.hi { color: #b45309; background: rgba(245, 158, 11, 0.16); }
+.theme-day .lv-fuel-tags i.wash { color: #047857; background: rgba(16, 185, 129, 0.14); }
+
+.lv-car-sum-right { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.lv-qr-mini-btn {
+  height: 21px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid rgba(49, 130, 246, 0.48);
+  background: rgba(49, 130, 246, 0.22);
+  color: #dbeafe; font-size: 9.5px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; font-family: inherit;
+}
+.theme-day .lv-qr-mini-btn { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+.lv-cloud-page { gap: 10px; }
+.lv-cloud-hero {
+  display: grid;
+  grid-template-columns: 146px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--sp-line);
+  background: var(--sp-card);
+  flex-shrink: 0;
+}
+.lv-qr-box {
+  width: 146px; height: 146px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  display: grid; place-items: center;
+}
+.lv-qr-box svg { width: 100%; height: 100%; display: block; }
+.lv-cloud-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lv-cloud-pill {
+  align-self: flex-start;
+  font-size: 9.5px; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18); color: #fbbf24;
+  white-space: nowrap;
+}
+.lv-cloud-pill.ok { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+.theme-day .lv-cloud-pill.ok { color: #047857; }
+.lv-pair-code {
+  font-size: 24px; font-weight: 800; letter-spacing: 0.08em;
+  color: var(--sp-text); font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.lv-cloud-meta p { margin: 0; font-size: 11px; line-height: 1.45; color: var(--sp-text2); }
+.lv-link-btn {
+  align-self: flex-start; display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; white-space: nowrap; padding: 0 12px;
+}
+.lv-cloud-panel { flex-shrink: 0; }
+.lv-cloud-input-row { display: flex; gap: 6px; align-items: center; }
+.lv-cloud-input-row input {
+  flex: 1; min-width: 0; height: 32px; padding: 0 10px;
+  border-radius: 9px; border: 1px solid var(--sp-line);
+  background: rgba(255, 255, 255, 0.07); color: var(--sp-text);
+  font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.theme-day .lv-cloud-input-row input { background: #fff; color: #0f172a; }
+@media (max-width: 420px) {
+  .lv-cloud-hero { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .lv-qr-box { width: 112px; height: 112px; }
+  .lv-pair-code { font-size: 18px; }
+}

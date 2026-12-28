@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sensus Play Remote · 내 차 원격 상태</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1324'/%3E%3Cpath d='M6 8.5h5.2l3.6 5.2H26.5l-1.1 1.5H13.2L9.8 10.4H5.2z' fill='%23f8fafc'/%3E%3Cpath d='M6 23.5h5.2l3.6-5.2H26.5l-1.1-1.5H13.2l-3.4 4.8H5.2z' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: rgba(20, 27, 42, 0.82);
+      --surface-2: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3182f6;
+      --good: #34d399;
+      --good-bg: rgba(16, 185, 129, 0.16);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(760px 420px at 50% -80px, rgba(49, 130, 246, 0.18), transparent 72%), var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none; color: var(--text); white-space: nowrap; flex-shrink: 0;
+    }
+    .brand svg { width: 22px; height: 15px; display: block; }
+    .brand-main { font-size: 16px; font-weight: 800; letter-spacing: 0.12em; }
+    .brand-sub { font-size: 16px; font-weight: 500; letter-spacing: 0.12em; color: #60a5fa; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); white-space: nowrap; flex-shrink: 0;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--good); }
+    .sync-dot.off { background: var(--warn); }
+
+    .pair-bar {
+      display: flex; gap: 8px; align-items: center;
+      padding: 10px 12px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .pair-label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+    .pair-input {
+      flex: 1; min-width: 0;
+      height: 36px; padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 14px; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .btn {
+      height: 36px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--accent); color: #fff;
+      font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;
+    }
+    .btn.ghost {
+      background: var(--surface-2); border-color: var(--border); color: var(--text);
+    }
+
+    .stage-card {
+      position: relative;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 42%, rgba(49, 130, 246, 0.14), rgba(10, 14, 24, 0.94) 72%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      padding: 14px 14px 12px;
+      margin-bottom: 12px;
+    }
+    .stage-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 4px;
+    }
+    .car-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .car-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .badge.ok { background: var(--good-bg); color: var(--good); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .car-host {
+      position: relative;
+      width: 100%; height: 220px;
+      cursor: grab; touch-action: pan-y; user-select: none;
+    }
+    .car-host:active { cursor: grabbing; }
+    .lv-car3d-canvas { width: 100% !important; height: 100% !important; display: block; pointer-events: none; }
+    .stage-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--muted); padding-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+      margin-bottom: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-width: 0;
+    }
+    .card-k { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .card-v { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .card-v.ok { color: var(--good); }
+    .card-v.warn { color: var(--warn); }
+    .card-d { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+
+    .nav-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .nav-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .nav-head strong { font-size: 14.5px; font-weight: 800; }
+    .nav-head span { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .map-links {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .map-btn {
+      height: 38px; border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; white-space: nowrap;
+    }
+    .map-btn:hover { background: rgba(49, 130, 246, 0.22); border-color: rgba(49, 130, 246, 0.45); }
+
+    .tags { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .tag {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+      background: rgba(49, 130, 246, 0.18); color: #93c5fd; white-space: nowrap;
+    }
+    .tag.wash { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .tag.hi { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+
+    .foot-actions { display: flex; gap: 8px; }
+    .foot-actions .btn { flex: 1; height: 42px; border-radius: 13px; }
+    .empty-note {
+      font-size: 12px; color: var(--muted); text-align: center;
+      margin-top: 12px; line-height: 1.5;
+    }
+    @media (max-width: 390px) {
+      .grid2 { gap: 8px; }
+      .card { padding: 12px; }
+      .card-v { font-size: 17.5px; }
+      .car-host { height: 196px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./index.html">
+        <svg viewBox="0 0 28 18" aria-hidden="true">
+          <path d="M1 3h5.5l4 4.8H27l-1.3 1.7H9.6L5.5 4.9H0.5z" fill="#f8fafc"/>
+          <path d="M1 15h5.5l4-4.8H27l-1.3-1.7H9.6L5.5 13.1H0.5z" fill="#3b82f6"/>
+        </svg>
+        <span class="brand-main">SENSUS</span><span class="brand-sub">REMOTE</span>
+      </a>
+      <span class="sync-pill"><i class="sync-dot" id="syncDot"></i><span id="syncText">동기화 중</span></span>
+    </header>
+
+    <form class="pair-bar" id="pairForm">
+      <span class="pair-label">페어링</span>
+      <input class="pair-input" id="pairInput" maxlength="7" placeholder="XXX-XXX" autocomplete="off" />
+      <button class="btn" type="submit">조회</button>
+    </form>
+
+    <section class="stage-card">
+      <div class="stage-head">
+        <div>
+          <div class="car-title" id="carTitle">Volvo XC90</div>
+          <div class="car-sub" id="carSub">오닉스 블랙 · 공식 채널 인증</div>
+        </div>
+        <span class="badge ok" id="doorBadge">전체 닫힘</span>
+      </div>
+      <div class="car-host" id="remoteCarStage" aria-label="3D 차량 드래그 회전"></div>
+      <div class="stage-foot">
+        <span id="dragDeg">↔ 34° · 드래그 회전</span>
+        <span id="updatedAt">최종 동기화 확인 중</span>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <div>
+          <div class="card-k">도어 · 보안 상태</div>
+          <div class="card-v ok" id="secValue">모두 닫힘</div>
+        </div>
+        <div class="card-d" id="secDetail">도어 4곳 · 트렁크 · 창문 · 선루프 정상</div>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-k">주행 가능 거리</div>
+          <div class="card-v" id="rangeValue">482 km</div>
+        </div>
+        <div class="card-d" id="avgValue">평균 연비 11.4 km/L</div>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-k">세차 지수 브리핑</div>
+          <div class="card-v ok" id="washValue">90점 · 적합</div>
+        </div>
+        <div class="card-d" id="washDetail">향후 48시간 강수 확률 낮음</div>
+      </div>
+      <div class="card">
+        <div>
+          <div class="card-k">주변 최저가 주유</div>
+          <div class="card-v" id="fuelValue">1,639원</div>
+        </div>
+        <div class="card-d" id="fuelDetail">자양동 알뜰주유소 · 3.4km</div>
+        <div class="tags" id="fuelTags"></div>
+      </div>
+    </section>
+
+    <section class="nav-card">
+      <div class="nav-head">
+        <strong id="parkPlace">마지막 주차 위치 · 서울 성수동</strong>
+        <span id="parkCoords">37.5446, 127.0560</span>
+      </div>
+      <div class="map-links">
+        <a class="map-btn" id="linkTmap" target="_blank" rel="noopener">티맵 길찾기</a>
+        <a class="map-btn" id="linkNaver" target="_blank" rel="noopener">네이버지도</a>
+        <a class="map-btn" id="linkKakao" target="_blank" rel="noopener">카카오맵</a>
+      </div>
+    </section>
+
+    <section class="nav-card">
+      <div class="nav-head">
+        <strong>클라우드 설정 백업</strong>
+        <span id="backupState">확인 중</span>
+      </div>
+      <div class="foot-actions">
+        <button class="btn ghost" id="btnRefresh" type="button">실시간 새로고침</button>
+        <button class="btn" id="btnExportBackup" type="button">설정 백업 저장</button>
+      </div>
+    </section>
+
+    <p class="empty-note">차량 시동 종료 시점의 스냅샷을 기준으로 표시합니다. 공식 Sensus Play 채널(tykim3493/SPAppstore-KR) 기기에서만 클라우드 동기화가 활성화됩니다.</p>
+  </div>
+
+  <script src="./vendor/three.min.js"></script>
+  <script src="./car3d.js"></script>
+  <script>
+    (function () {
+      const MODELS = ['XC90', 'XC60', 'S90', 'V90 CC', 'XC40'];
+      const PAINTS = ['오닉스 블랙', '크리스탈 화이트', '데님 블루', '썬더 그레이', '퓨전 레드', '실버 던'];
+      const qs = new URLSearchParams(location.search);
+      let pairCode = (qs.get('pair') || '').toUpperCase().trim();
+      let currentSnapshot = null;
+      let latestProfile = null;
+      let syncMode = 'init';
+
+      const pairInput = document.getElementById('pairInput');
+      if (pairCode) pairInput.value = pairCode;
+
+      function decodeEmbeddedSnapshot() {
+        const s = qs.get('s');
+        if (!s) return null;
+        try {
+          const b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+          const bin = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+          const txt = decodeURIComponent(escape(bin));
+          return JSON.parse(txt);
+        } catch {
+          try { return JSON.parse(decodeURIComponent(s)); } catch { return null; }
+        }
+      }
+
+      function cloudBases() {
+        const bases = ['/cloud-api'];
+        if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+          bases.push('http://127.0.0.1:4845/v1');
+        }
+        return bases;
+      }
+
+      function mount3D(snap) {
+        const host = document.getElementById('remoteCarStage');
+        if (!host || !window.VolvoCar3D) return;
+        const m = Number(snap?.carModel || 0);
+        const p = Number(snap?.carPaint || 0);
+        const zones = snap?.zones || {};
+        window.VolvoCar3D.mount(host, {
+          modelIdx: m,
+          paintIdx: p,
+          isDay: false,
+          vehicleState: { ...zones, welcomeLights: true },
+          onFrame: () => {
+            const deg = window.VolvoCar3D.getAngleDeg();
+            const el = document.getElementById('dragDeg');
+            if (el) el.textContent = `↔ ${deg}° · 드래그 회전`;
+          },
+        });
+        window.VolvoCar3D.setTargetAngleDeg(34, true);
+      }
+
+      let dragging = false, lastX = 0;
+      const stage = document.getElementById('remoteCarStage');
+      stage.addEventListener('pointerdown', (e) => {
+        dragging = true; lastX = e.clientX;
+        if (window.VolvoCar3D) window.VolvoCar3D.setDragging(true);
+        try { stage.setPointerCapture(e.pointerId); } catch {}
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging || !window.VolvoCar3D) return;
+        const dx = e.clientX - lastX; lastX = e.clientX;
+        window.VolvoCar3D.nudgeDrag(dx);
+      });
+      const endDrag = () => { dragging = false; if (window.VolvoCar3D) window.VolvoCar3D.setDragging(false); };
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+
+      function renderSnapshot(snap, fuelSummary, hasBackup, backupAt) {
+        currentSnapshot = snap;
+        const mIdx = Math.max(0, Math.min(4, Number(snap.carModel || 0)));
+        const pIdx = Math.max(0, Math.min(5, Number(snap.carPaint || 0)));
+        document.getElementById('carTitle').textContent = `Volvo ${MODELS[mIdx]}`;
+        document.getElementById('carSub').textContent = `${PAINTS[pIdx]} · 공식 채널 인증`;
+
+        const openList = Array.isArray(snap.openList) ? snap.openList : [];
+        const allShut = openList.length === 0 && snap.allShut !== false;
+        const badge = document.getElementById('doorBadge');
+        badge.className = 'badge ' + (allShut ? 'ok' : 'warn');
+        badge.textContent = allShut ? '전체 닫힘' : `${openList.length}곳 확인`;
+
+        const secVal = document.getElementById('secValue');
+        secVal.className = 'card-v ' + (allShut ? 'ok' : 'warn');
+        secVal.textContent = allShut ? '모두 닫힘' : openList[0];
+        document.getElementById('secDetail').textContent = allShut
+          ? '도어 4곳 · 트렁크 · 창문 · 선루프 정상'
+          : `감지: ${openList.join(', ')}`;
+
+        document.getElementById('rangeValue').textContent = `${Number(snap.rangeKm || 482)} km`;
+        document.getElementById('avgValue').textContent = `평균 연비 ${Number(snap.avgKmL || 11.4).toFixed(1)} km/L`;
+
+        const lat = Number(snap.lat || 37.5446);
+        const lon = Number(snap.lon || 127.0560);
+        const place = snap.placeName || '서울 성수동';
+        document.getElementById('parkPlace').textContent = `마지막 주차 위치 · ${place}`;
+        document.getElementById('parkCoords').textContent = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+        document.getElementById('linkTmap').href = `https://map.naver.com/p/search/${encodeURIComponent(place)}`;
+        document.getElementById('linkNaver').href = `https://map.naver.com/p/search/${encodeURIComponent(place)}`;
+        document.getElementById('linkKakao').href = `https://map.kakao.com/link/map/${encodeURIComponent(place)},${lat},${lon}`;
+        document.getElementById('updatedAt').textContent = snap.updatedAtKst ? `${snap.updatedAtKst}` : 'QR 스냅샷 기준';
+
+        if (fuelSummary) {
+          if (fuelSummary.washBriefing) {
+            const w = fuelSummary.washBriefing;
+            const wv = document.getElementById('washValue');
+            wv.className = 'card-v ' + (w.score >= 70 ? 'ok' : 'warn');
+            wv.textContent = `${w.score}점 · ${w.grade.replace('세차 ', '')}`;
+            document.getElementById('washDetail').textContent = w.summary;
+          }
+          if (fuelSummary.cheapest) {
+            const ch = fuelSummary.cheapest;
+            document.getElementById('fuelValue').textContent = `${Number(ch.price).toLocaleString('ko-KR')}원`;
+            document.getElementById('fuelDetail').textContent = `${ch.name} · ${ch.distKm}km`;
+            const tags = [];
+            if (ch.hasHighOctane) tags.push('<span class="tag hi">고급유</span>');
+            if (ch.hasCarWash) tags.push('<span class="tag wash">세차장</span>');
+            if (ch.isSelf) tags.push('<span class="tag">셀프</span>');
+            document.getElementById('fuelTags').innerHTML = tags.join('');
+          }
+        }
+        document.getElementById('backupState').textContent = hasBackup ? `백업됨 · ${backupAt || ''}` : '미저장 (차량에서 백업 가능)';
+        mount3D(snap);
+      }
+
+      async function pullCloud() {
+        const dot = document.getElementById('syncDot');
+        const txt = document.getElementById('syncText');
+        if (!pairCode) {
+          const emb = decodeEmbeddedSnapshot();
+          if (emb) {
+            dot.className = 'sync-dot';
+            txt.textContent = 'QR 스냅샷';
+            renderSnapshot(emb, null, false, null);
+          } else {
+            dot.className = 'sync-dot off';
+            txt.textContent = '코드 입력 필요';
+            renderSnapshot({ carModel: 0, carPaint: 0, rangeKm: 482, avgKmL: 11.4, placeName: '서울 성수동', allShut: true, openList: [] }, null, false, null);
+          }
+          return;
+        }
+        for (const base of cloudBases()) {
+          try {
+            const r = await fetch(`${base}/snapshot/pull?pair=${encodeURIComponent(pairCode)}`, { cache: 'no-store' });
+            if (r.ok) {
+              const data = await r.json();
+              if (data.ok && data.snapshot) {
+                syncMode = base;
+                dot.className = 'sync-dot';
+                txt.textContent = '실시간 연동됨';
+                renderSnapshot(data.snapshot, data.fuelSummary, data.hasProfileBackup, data.profileUpdatedAtKst);
+                return;
+              }
+            }
+          } catch {}
+        }
+        const emb = decodeEmbeddedSnapshot();
+        if (emb) {
+          dot.className = 'sync-dot';
+          txt.textContent = 'QR 스냅샷';
+          renderSnapshot(emb, null, false, null);
+        } else {
+          dot.className = 'sync-dot off';
+          txt.textContent = '오프라인 대기';
+        }
+      }
+
+      // Real-time BroadcastChannel sync when open beside Sensus Play simulator
+      if (typeof BroadcastChannel !== 'undefined') {
+        const ch = new BroadcastChannel('sensus-play-cloud');
+        ch.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg || msg.type !== 'snapshot') return;
+          if (!pairCode || msg.pairCode === pairCode) {
+            pairCode = msg.pairCode;
+            pairInput.value = pairCode;
+            document.getElementById('syncDot').className = 'sync-dot';
+            document.getElementById('syncText').textContent = '실시간 연동됨';
+            renderSnapshot(msg.snapshot, msg.fuelSummary || null, !!msg.hasBackup, msg.backupAt || '');
+          }
+        };
+      }
+
+      document.getElementById('pairForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        pairCode = pairInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').trim();
+        if (pairCode.length === 6 && !pairCode.includes('-')) pairCode = `${pairCode.slice(0,3)}-${pairCode.slice(3)}`;
+        pairInput.value = pairCode;
+        pullCloud();
+      });
+      document.getElementById('btnRefresh').onclick = () => pullCloud();
+      document.getElementById('btnExportBackup').onclick = async () => {
+        if (!pairCode) return alert('페어링 코드를 먼저 입력해 주십시오.');
+        for (const base of cloudBases()) {
+          try {
+            const r = await fetch(`${base}/profile/restore?pair=${encodeURIComponent(pairCode)}`, { cache: 'no-store' });
+            if (r.ok) {
+              const d = await r.json();
+              latestProfile = d.profile;
+              const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = `SensusPlay_${pairCode}_backup.json`;
+              a.click();
+              return;
+            }
+          } catch {}
+        }
+        alert('현재 저장된 클라우드 설정 백업이 없습니다. 차량 화면에서 [현재 설정 백업]을 먼저 눌러 주십시오.');
+      };
+
+      // Boot
+      const embInit = decodeEmbeddedSnapshot();
+      if (embInit) renderSnapshot(embInit, null, false, null);
+      pullCloud();
+      setInterval(pullCloud, 15000);
+    })();
+  </script>
+</body>
+</html>
