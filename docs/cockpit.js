@@ -7,13 +7,13 @@
 (() => {
   const PREFS_KEY = 'sp_v2_prefs_kr2';
 
-  // Theme.qml 5 accent palettes (Day / Night)
+  // Toss/Apple-grade high-contrast accent palettes (Day / Night)
   const ACCENTS = [
-    { name: '스노우', day: '#14161a', dayText: '#ffffff', dayText2: '#cbd5e1', night: '#e2e8f0', nightText: '#0c0d10', nightText2: '#334155' },
-    { name: '블루',   day: '#1f5aa8', dayText: '#ffffff', dayText2: '#dbeafe', night: '#8fbcff', nightText: '#0c0d10', nightText2: '#243248' },
-    { name: '코퍼',   day: '#8a4522', dayText: '#ffffff', dayText2: '#ffedd5', night: '#eab08c', nightText: '#0c0d10', nightText2: '#432818' },
-    { name: '샌드',   day: '#6b5632', dayText: '#ffffff', dayText2: '#fef3c7', night: '#dfcba6', nightText: '#0c0d10', nightText2: '#3f3422' },
-    { name: '그린',   day: '#1d6b4c', dayText: '#ffffff', dayText2: '#d1fae5', night: '#8fd9b6', nightText: '#0c0d10', nightText2: '#16382b' },
+    { name: '스노우', day: '#191f28', dayGrad: 'linear-gradient(145deg,#2b3340 0%,#191f28 100%)', dayText: '#ffffff', dayText2: 'rgba(255,255,255,0.78)', night: '#f2f4f6', nightGrad: 'linear-gradient(145deg,#ffffff 0%,#dbe1e8 100%)', nightText: '#191f28', nightText2: 'rgba(25,31,40,0.72)' },
+    { name: '블루',   day: '#3182f6', dayGrad: 'linear-gradient(145deg,#3b82f6 0%,#1b64da 100%)', dayText: '#ffffff', dayText2: 'rgba(255,255,255,0.86)', night: '#3182f6', nightGrad: 'linear-gradient(145deg,#4f95ff 0%,#1b64da 100%)', nightText: '#ffffff', nightText2: 'rgba(255,255,255,0.86)' },
+    { name: '코퍼',   day: '#c2410c', dayGrad: 'linear-gradient(145deg,#ea580c 0%,#9a3412 100%)', dayText: '#ffffff', dayText2: 'rgba(255,255,255,0.86)', night: '#d97706', nightGrad: 'linear-gradient(145deg,#f59e0b 0%,#b45309 100%)', nightText: '#191f28', nightText2: 'rgba(25,31,40,0.76)' },
+    { name: '샌드',   day: '#785a32', dayGrad: 'linear-gradient(145deg,#927042 0%,#5f4523 100%)', dayText: '#ffffff', dayText2: 'rgba(255,255,255,0.86)', night: '#d4b88c', nightGrad: 'linear-gradient(145deg,#e6cfa8 0%,#b89668 100%)', nightText: '#191f28', nightText2: 'rgba(25,31,40,0.76)' },
+    { name: '그린',   day: '#059669', dayGrad: 'linear-gradient(145deg,#10b981 0%,#047857 100%)', dayText: '#ffffff', dayText2: 'rgba(255,255,255,0.86)', night: '#10b981', nightGrad: 'linear-gradient(145deg,#34d399 0%,#059669 100%)', nightText: '#052016', nightText2: 'rgba(5,32,22,0.78)' },
   ];
 
   // 6 Koreanized shortcuts (Android Auto switches automatically via phoneMode — no default Android button)
@@ -306,6 +306,7 @@
       screen.classList.toggle('theme-day', isDay);
       const a = ACCENTS[prefs.accent] || ACCENTS[1];
       screen.style.setProperty('--sp-main', isDay ? a.day : a.night);
+      screen.style.setProperty('--sp-main-grad', isDay ? a.dayGrad : a.nightGrad);
       screen.style.setProperty('--sp-main-text', isDay ? a.dayText : a.nightText);
       screen.style.setProperty('--sp-main-text2', isDay ? a.dayText2 : a.nightText2);
     }
@@ -468,17 +469,17 @@
       <div class="lv-dual-row">
         <button class="lv-cta-card primary" data-act="open-carplay">
           <div class="lv-cta-text">
-            <strong>${primaryTitle}</strong>
-            <span>${primarySub}</span>
+            <strong class="lv-cta-title">${primaryTitle}</strong>
+            <span class="lv-cta-sub">${primarySub}</span>
           </div>
           <span class="lv-cta-circle">${ICONS.fwd}</span>
         </button>
         <button class="lv-cta-card" data-go-page="car">
           <div class="lv-cta-text">
-            <div class="lv-range-wrap"><span class="lv-range-num">${externalRangeKm}</span><span class="lv-range-unit">km</span></div>
-            <span>주행 가능 · ${externalAvgKmL.toFixed(1)} km/L</span>
+            <div class="lv-range-wrap"><strong class="lv-range-num">${externalRangeKm}</strong><span class="lv-range-unit">km</span></div>
+            <span class="lv-cta-sub">주행 가능 · ${externalAvgKmL.toFixed(1)} km/L</span>
           </div>
-          <span class="lv-chevron">${ICONS.fwd}</span>
+          <span class="lv-cta-circle ghost">${ICONS.fwd}</span>
         </button>
       </div>
 
