@@ -10,12 +10,11 @@
 - **최신 릴리즈**: https://github.com/tykim3493/SPAppstore-KR/releases/latest
 
 ## 구성 요소
-1. **`Sensus Play` (`0x000000EC`, `v1.0.1`)**
-   - 실시간 날씨·미세먼지·결빙 정보·세차 지수 제공 (Open-Meteo HTTPS 연동)
-   - 주변 주유소(고급유/보통유/경유) 및 EV 충전소 조회 (오피넷 API 연동 / OpenStreetMap 대체 지원)
-   - 차량 IHU 사양 및 CarPlay 호환성 읽기 전용 점검
-   - 네트워크 연결 시 SHA-256 검증 기반 자동 업데이트 및 실패 시 롤백
-   - 경량 서브셋 한글 폰트(`KoreaDriveKR.ttf`, NanumGothic SIL OFL) 내장
+1. **`Sensus Play` (`0x000000EC`, `v2.0.0`)**
+   - `Lysview 2.0.2` (GPL-2.0) 기반 한국화 통합 대시보드: 9인치 전체화면 CarPlay(`748×856 · 60fps`), Android Auto(`Auto.exe`, GPL-3.0), 12.3인치 계기판 실시간 지도 및 주행정보 연동
+   - 연결 기기에 따른 `CarPlay` ↔ `Android Auto` 메인 카드 자동 전환, 토스·애플 글라스모피즘 UI, 주야간 테마 및 5색 포인트 지원
+   - 실시간 날씨·초미세먼지(Open-Meteo HTTPS), 주변 주유소(OpenStreetMap Overpass), 한국형 내장 브라우저(네이버·다음·뉴스·볼보 커뮤니티) 및 8대 주요 도시 원탭 선택
+   - 서브셋 한글 폰트(`SensusPlayKR.ttf`, NanumGothic SIL OFL 1.1) 내장, 전체 소스 공개(`sources/KoreaDrive-2.0.0.zip`)
 2. **`Homebrew KR` (`v1.2.0` Release)**
    - `tykim3493/SPAppstore-KR` 및 `aaayd/SPAppstore-Repo` 기본 저장소 등록
    - 차량 네트워크 연결 시 설치된 애플리케이션 자동 업데이트 (`Settings`에서 해제 가능)
@@ -25,11 +24,13 @@
    - `discoverable: true` 설정으로 순정 `Homebrew`의 Discover 탭에서 검색·등록할 수 있습니다.
 
 ## 유의 사항
-- **`CarPlay Full` (`0x000000DB`)** 과 **`Lysview` (`0x000000B9`)** 는 동일한 CarPlay 메모리 영역을 사용하므로 중복 설치하지 마십시오.
+- **`Sensus Play` (`0x000000EC`, v2.0.0+)**, **`CarPlay Full` (`0x000000DB`)**, **`Lysview` (`0x000000B9`)** 는 동일한 CarPlay 메모리 영역을 사용하므로 **반드시 1개만** 설치해 사용하십시오.
 
 ## 라이선스 및 출처
-- `Homebrew KR` / `Sensus Play`: **PolyForm Noncommercial License 1.0.0** (`LICENSE.md`, `licenses/koreadrive.txt`)
+- `Sensus Play v2.0.0`: **GPL-2.0** (`sources/KoreaDrive-2.0.0.zip`, `Lysview 2.0.2` 기반 / `Auto.exe` GPL-3.0)
+- `Homebrew KR`: **PolyForm Noncommercial License 1.0.0** (`LICENSE.md`)
   - Required Notice: Copyright (c) 2026 aaayd (https://github.com/aaayd)
+  - Required Notice: Copyright (c) 2026 Zephyre195 (https://github.com/Zephyre195)
   - Required Notice: Copyright (c) 2026 nis057489
   - Required Notice: Copyright (c) 2026 tykim3493
 - `Android Auto+`: GPL-3.0 (`licenses/androidautoplus.txt`, `sources/AndroidAutoPlus-3.3.0.zip`)

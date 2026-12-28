@@ -30,7 +30,7 @@ KST = timezone(timedelta(hours=9))
 UA = "SPAppstore-KR-Sync/1.0 (+https://github.com/tykim3493/SPAppstore-KR)"
 
 KR_SUMMARIES = {
-    "0X000000EC": "날씨 · 미세먼지 · 주변 최저가 주유소 및 차량 상태 대시보드",
+    "0X000000EC": "9인치 전체화면 CarPlay(60fps) · Android Auto · 계기판 실시간 지도 및 한국형 대시보드",
     "0X000000B9": "9인치 전체화면 CarPlay(60fps) 및 계기판 실시간 지도 연동",
     "0X000000DA": "유·무선 전체화면 Android Auto 및 계기판 실시간 지도 연동",
     "0X000000DB": "9인치 단독 전체화면 CarPlay (748×856)",
