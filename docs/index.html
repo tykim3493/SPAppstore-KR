@@ -121,17 +121,26 @@
     .sec-meta { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     /* Hero */
-    .hero { padding: 28px 0 38px; }
+    .hero { padding: 28px 0 40px; }
     .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 468px; gap: 48px; align-items: center; }
+    .hero-left { display: flex; flex-direction: column; min-width: 0; }
     .hero h1 {
-      font-size: clamp(34px, 4vw, 48px);
-      font-weight: 700; line-height: 1.14; letter-spacing: -0.035em;
+      font-size: clamp(34px, 4vw, 46px);
+      font-weight: 700; line-height: 1.15; letter-spacing: -0.035em;
     }
     .hero-desc {
-      font-size: 16px; color: var(--ink-2); margin-top: 20px;
-      max-width: 460px; line-height: 1.62; font-weight: 400;
+      font-size: 15.5px; color: var(--ink-2); margin-top: 18px;
+      max-width: 510px; line-height: 1.62; font-weight: 400;
     }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .hero-dim-wrap { margin-top: 34px; width: 100%; max-width: 548px; }
+    .hero-dim-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 8px; padding: 0 4px;
+      font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    .hero-dim-title { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+    .hero-dim-meta { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     /* Single-layer hairlined sections */
     .pane-row {
@@ -245,8 +254,10 @@
     .foot-links a:hover { color: var(--ink); text-decoration: none; }
 
     @media (max-width: 1020px) {
-      .hero { padding: 36px 0 32px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .hero { padding: 32px 0; }
+      .hero-grid { grid-template-columns: 1fr; gap: 18px; }
+      .hero-left { max-width: 468px; width: 100%; margin: 0 auto; }
+      .hero-dim-wrap { max-width: 100%; margin-top: 28px; }
       .steps-row { grid-template-columns: 1fr; gap: 18px; }
     }
     @media (max-width: 680px) {
@@ -304,7 +315,7 @@
     <!-- Hero -->
     <section class="hero" id="preview">
       <div class="container hero-grid">
-        <div>
+        <div class="hero-left">
           <h1>볼보 Sensus 9인치<br />전체화면 디스플레이</h1>
           <p class="hero-desc">
             9인치 중앙 디스플레이 전체화면 CarPlay·Android&nbsp;Auto와 12.3인치 계기판 지도 연동을 지원합니다. 최초 USB 설치 이후 차량 네트워크를 통해 최신 버전으로 간편하게 업데이트할 수&nbsp;있습니다.
@@ -313,16 +324,22 @@
             <a class="btn btn-primary" href="#install">설치 파일 준비</a>
             <a class="btn btn-glass" href="#compat">지원 차량 조회</a>
           </div>
-        </div>
 
-        <div class="cockpit-stage" aria-label="Sensus Play 디지털 콕핏 시뮬레이터">
-          <div class="cockpit-toast" id="cockpitToast" role="status"></div>
-
-          <div class="dim-bezel" aria-label="12.3인치 볼보 계기판">
-            <div class="dim-screen">
-              <canvas id="dimCanvas" class="dim-canvas" width="1440" height="540" aria-label="12.3인치 볼보 계기판 1440×540 실측 시뮬레이터"></canvas>
+          <div class="hero-dim-wrap">
+            <div class="hero-dim-head">
+              <span class="hero-dim-title">12.3인치 계기판 실시간 연동</span>
+              <span class="hero-dim-meta">1440 × 540</span>
+            </div>
+            <div class="dim-bezel" aria-label="12.3인치 볼보 계기판">
+              <div class="dim-screen">
+                <canvas id="dimCanvas" class="dim-canvas" width="1440" height="540" aria-label="12.3인치 볼보 계기판 1440×540 실측 시뮬레이터"></canvas>
+              </div>
             </div>
           </div>
+        </div>
+
+        <div class="cockpit-stage" aria-label="Sensus Play 9인치 센터 디스플레이 시뮬레이터">
+          <div class="cockpit-toast" id="cockpitToast" role="status"></div>
 
           <div class="sensus-wrap">
             <div class="sensus-mode-bar">
