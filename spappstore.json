@@ -23,13 +23,13 @@
     {
       "id": "0x000000DA",
       "name": "Android Auto+",
-      "version": "3.4.4",
-      "versionCode": 65,
+      "version": "3.6.0",
+      "versionCode": 73,
       "summary": "유·무선 전체화면 Android Auto 및 계기판 실시간 지도 연동",
       "author": "aaayd",
-      "url": "packages/0x000000DA-3.4.4.zip",
-      "size": 867385,
-      "sha256": "24ae0471f3089c63d856aa423133c7d51a0d70405757bd1ff4e2d4b129b167fb",
+      "url": "packages/0x000000DA-3.6.0.zip",
+      "size": 1865246,
+      "sha256": "d5e8d6571ba5ee2b46dd29c1eaf4c97c3f3b6b975040fb624fc190314b409500",
       "ihu": [
         "3.0",
         "3.1",
@@ -85,13 +85,13 @@
     {
       "id": "0x000000B9",
       "name": "Lysview",
-      "version": "2.0.2",
-      "versionCode": 13,
+      "version": "2.1.0",
+      "versionCode": 14,
       "summary": "9인치 전체화면 CarPlay(60fps) 및 계기판 실시간 지도 연동",
       "author": "Zephyre195",
-      "url": "packages/0x000000B9-2.0.2.zip",
-      "size": 2415359,
-      "sha256": "338ec07c08c99d28befa5b035ce9f23c5a60661b13efbe0482d6614af27ef286",
+      "url": "packages/0x000000B9-2.1.0.zip",
+      "size": 2044961,
+      "sha256": "eea9990a7907a5d21045cd482be184750c2b26734020f239f980b897743d6052",
       "ihu": [
         "3.2"
       ],
