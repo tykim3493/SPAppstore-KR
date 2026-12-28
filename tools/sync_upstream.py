@@ -103,19 +103,70 @@ def normalize_id(val):
     return str(val).strip().upper() if val else ""
 
 
+POLICY_PATH = os.path.join(REPO, "sync-policy.json")
+
+
+def load_disabled_ids():
+    if not os.path.isfile(POLICY_PATH):
+        return set()
+    try:
+        with open(POLICY_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+        return {normalize_id(x) for x in data.get("disabledIds", []) if x}
+    except Exception:
+        return set()
+
+
+def read_kd_version_from_conf():
+    conf_path = os.path.join(os.path.dirname(REPO), "apps", "korea-drive", "app.conf")
+    ver, code = None, None
+    if os.path.isfile(conf_path):
+        with open(conf_path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                s = line.split(";", 1)[0].strip()
+                if "=" not in s:
+                    continue
+                k, v = [p.strip() for p in s.split("=", 1)]
+                if k == "VersionName":
+                    ver = v
+                elif k == "Version" and v.isdigit():
+                    code = int(v)
+    return ver, code
+
+
 def ensure_local_korea_drive(index):
-    """Ensure local built Korea Drive zip is registered accurately in spappstore.json."""
-    pkg_name = "0x000000EC-1.0.0.zip"
+    """Ensure local built Korea Drive zip is registered dynamically in spappstore.json."""
+    existing = next((a for a in index.get("apps", []) if normalize_id(a.get("id")) == "0X000000EC"), None)
+    conf_ver, conf_code = read_kd_version_from_conf()
+
+    pkg_name = None
+    ver = None
+    code = None
+
+    if conf_ver and os.path.isfile(os.path.join(PKGS_DIR, f"0x000000EC-{conf_ver}.zip")):
+        pkg_name = f"0x000000EC-{conf_ver}.zip"
+        ver = conf_ver
+        code = conf_code or (int(existing.get("versionCode", 1)) if existing else 1)
+    elif existing and existing.get("url") and os.path.isfile(os.path.join(REPO, existing["url"])):
+        pkg_name = os.path.basename(existing["url"])
+        ver = str(existing.get("version", "1.0.0"))
+        code = int(existing.get("versionCode", 1))
+    else:
+        cands = sorted(f for f in os.listdir(PKGS_DIR) if f.startswith("0x000000EC-") and f.endswith(".zip"))
+        if not cands:
+            return False
+        pkg_name = cands[-1]
+        ver = pkg_name[len("0x000000EC-"):-len(".zip")]
+        code = int(existing.get("versionCode", 1)) if existing else 1
+
     pkg_path = os.path.join(PKGS_DIR, pkg_name)
-    if not os.path.isfile(pkg_path):
-        return False
     size = os.path.getsize(pkg_path)
     digest = sha256_file(pkg_path)
     entry = {
         "id": "0x000000EC",
         "name": "Korea Drive",
-        "version": "1.0.0",
-        "versionCode": 1,
+        "version": ver,
+        "versionCode": code,
         "summary": "[한국 전용] 실시간 날씨·초미세먼지·결빙경고·세차지수 + 주유소/EV 충전소 + 한국 정발 CarPlay 판별 + 무인 자동 업데이트 (IHU 3.0/3.1/3.2)",
         "author": "tykim3493 / OpenIHU-KR",
         "url": f"packages/{pkg_name}",
@@ -131,7 +182,8 @@ def ensure_local_korea_drive(index):
     return True
 
 
-def sync_source(index, src_cfg):
+def sync_source(index, src_cfg, disabled_ids=None):
+    disabled_ids = disabled_ids or set()
     repo_slug = src_cfg["repo"]
     branch = src_cfg.get("branch", "main")
     raw_base = f"https://raw.githubusercontent.com/{repo_slug}/{branch}/"
@@ -151,6 +203,9 @@ def sync_source(index, src_cfg):
         if not aid or aid == "0X000000EC":
             continue
         if aid == "0X000000C1":  # Never mirror Homebrew Store itself into app list
+            continue
+        if aid in disabled_ids:
+            print(f"  [paused] {up_app.get('name')} ({aid}) skipped by sync-policy.json")
             continue
         allow_ids = {normalize_id(k): v for k, v in src_cfg.get("allow_ids", {}).items()}
         if not src_cfg.get("allow_all") and aid not in allow_ids:
@@ -262,10 +317,11 @@ def main():
     index["discoverable"] = True
 
     ensure_local_korea_drive(index)
+    disabled_ids = load_disabled_ids()
     updated_count = 0
     if "--skip-network" not in sys.argv:
         for cfg in UPSTREAM_REPOS:
-            updated_count += sync_source(index, cfg)
+            updated_count += sync_source(index, cfg, disabled_ids)
 
     # Sort: Korea Drive first, then alphabetical by name
     index["apps"].sort(key=lambda a: (0 if normalize_id(a.get("id")) == "0X000000EC" else 1, str(a.get("name", "")).lower()))

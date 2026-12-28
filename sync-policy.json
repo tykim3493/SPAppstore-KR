@@ -1,0 +1,4 @@
+{
+  "note": "Apps listed in disabledIds are paused from automatic upstream mirroring. Korea Drive (0x000000EC) is always manual-approval published from the local console.",
+  "disabledIds": []
+}
