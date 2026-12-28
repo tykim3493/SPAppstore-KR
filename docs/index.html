@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sensus Play</title>
   <meta name="description" content="볼보 Sensus 9인치 전체화면 CarPlay·Android Auto 및 계기판 실시간 지도 연동." />
+  <link rel="stylesheet" href="./cockpit.css" />
   <style>
     :root {
       --ink: #0f172a;
@@ -23,7 +24,7 @@
       --bad-dot: #ef4444;
       --shadow-glass: 0 20px 48px -28px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
       --shadow-sm: 0 4px 14px -6px rgba(15, 23, 42, 0.12);
-      --max: 1120px;
+      --max: 1140px;
     }
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; background: #eef2f7; }
@@ -119,111 +120,17 @@
     .sec-meta { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     /* Hero */
-    .hero { padding: 64px 0 48px; }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) 392px; gap: 56px; align-items: center; }
+    .hero { padding: 48px 0 44px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 468px; gap: 48px; align-items: center; }
     .hero h1 {
-      font-size: clamp(34px, 4.2vw, 50px);
+      font-size: clamp(34px, 4vw, 48px);
       font-weight: 700; line-height: 1.14; letter-spacing: -0.035em;
     }
     .hero-desc {
-      font-size: 16.5px; color: var(--ink-2); margin-top: 20px;
+      font-size: 16px; color: var(--ink-2); margin-top: 20px;
       max-width: 460px; line-height: 1.62; font-weight: 400;
     }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
-
-    /* Interactive 9-inch Preview */
-    .sim-col { display: flex; flex-direction: column; gap: 10px; }
-    .sim-controls { display: flex; flex-direction: column; gap: 6px; }
-    .sim-seg {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 3px;
-      border-radius: 999px; background: rgba(15, 23, 42, 0.055);
-    }
-    .sim-seg button {
-      border: 0; background: transparent; height: 30px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
-      white-space: nowrap; font-family: inherit; transition: background 0.15s ease, color 0.15s ease;
-    }
-    .sim-seg button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
-    .combo-seg {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 2px;
-      border-radius: 999px; background: rgba(255, 255, 255, 0.52);
-      border: 1px solid var(--hairline);
-    }
-    .combo-seg button {
-      border: 0; background: transparent; height: 26px; border-radius: 999px;
-      font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer;
-      white-space: nowrap; font-family: inherit;
-    }
-    .combo-seg button.active { background: var(--accent-soft); color: #fff; }
-    .dim-mini {
-      border-radius: 18px; padding: 7px;
-      background: linear-gradient(180deg, #1b2230, #0b1019);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 14px 28px -16px rgba(10, 15, 28, 0.5);
-    }
-    .dim-mini-in {
-      border-radius: 12px; background: #050911; padding: 8px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #f8fafc;
-    }
-    .dim-mini-spd { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .dim-mini-spd small { font-size: 10px; color: #94a3b8; font-weight: 600; margin-left: 2px; }
-    .dim-mini-route { font-size: 11px; color: #7dd3fc; font-weight: 700; white-space: nowrap; }
-    .dim-mini-song { font-size: 11px; color: #86efac; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
-
-    .bezel {
-      border-radius: 26px; padding: 10px;
-      background: linear-gradient(180deg, #1b2230, #0b1019);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 28px 60px -24px rgba(10, 15, 28, 0.58);
-    }
-    .screen {
-      height: 416px; border-radius: 18px; overflow: hidden;
-      display: flex; flex-direction: column; color: #f8fafc;
-      background:
-        radial-gradient(120% 70% at 15% 10%, rgba(49, 130, 246, 0.25), transparent 55%),
-        radial-gradient(90% 60% at 88% 18%, rgba(139, 92, 246, 0.16), transparent 55%),
-        #070b14;
-    }
-    .st-bar { height: 24px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
-    .vp { flex: 1; min-height: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-    .pv-map {
-      position: relative; flex: 1.2; min-height: 112px; border-radius: 15px; overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.15); background: #091122;
-    }
-    .pv-map svg { width: 100%; height: 100%; display: block; }
-    .pv-turn {
-      position: absolute; top: 8px; left: 8px; padding: 4px 10px; border-radius: 999px;
-      background: rgba(10, 18, 34, 0.72); backdrop-filter: blur(14px);
-      font-size: 10.5px; font-weight: 700; color: #fff;
-    }
-    .pv-eta {
-      position: absolute; left: 8px; right: 8px; bottom: 8px;
-      display: flex; justify-content: space-between; padding: 5px 10px; border-radius: 10px;
-      background: rgba(8, 14, 28, 0.78); font-size: 10.5px;
-    }
-    .pv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .pv-card {
-      padding: 10px; border-radius: 15px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .pv-card strong { display: block; font-size: 13px; color: #fff; }
-    .pv-card span { display: block; font-size: 10px; color: #cbd5e1; margin-top: 2px; }
-    .pv-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: auto; }
-    .pv-ico { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: #e2e8f0; }
-    .pv-sq {
-      width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
-      color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    }
-    .pv-sq svg { width: 19px; height: 19px; }
-    .pv-melon {
-      flex: 1; border-radius: 16px; padding: 14px; display: flex; flex-direction: column;
-      justify-content: space-between;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .pv-album { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; }
-    .pv-lyric { padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); text-align: center; font-size: 12px; color: #86efac; font-weight: 700; }
-    .pv-clim { height: 24px; padding: 0 16px; background: rgba(5, 9, 17, 0.8); display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 
     /* Single-layer hairlined sections */
     .pane-row {
@@ -324,10 +231,9 @@
     .foot-links a { color: var(--muted); font-weight: 500; }
     .foot-links a:hover { color: var(--ink); text-decoration: none; }
 
-    @media (max-width: 980px) {
-      .hero { padding: 40px 0 32px; }
+    @media (max-width: 1020px) {
+      .hero { padding: 36px 0 32px; }
       .hero-grid { grid-template-columns: 1fr; gap: 36px; }
-      .sim-col { max-width: 400px; width: 100%; margin: 0 auto; }
       .steps-row { grid-template-columns: 1fr; gap: 18px; }
     }
     @media (max-width: 680px) {
@@ -375,32 +281,120 @@
           </div>
         </div>
 
-        <div class="sim-col">
-          <div class="sim-controls">
-            <div class="sim-seg" role="tablist" aria-label="화면 미리보기">
-              <button class="active" data-pv="home">홈</button>
-              <button data-pv="tmap" id="pvBtnNav">티맵</button>
-              <button data-pv="melon" id="pvBtnMus">멜론</button>
-              <button data-pv="split">분할</button>
+        <div class="cockpit-stage" aria-label="Sensus Play 3스크린 시뮬레이터">
+          <div class="cockpit-toast" id="cockpitToast" role="status"></div>
+
+          <div class="hud-frame" id="hudFrame" aria-label="HUD">
+            <div class="hud-chip">HUD</div>
+            <div class="hud-speed-group">
+              <span class="hud-limit" id="hudLimit">60</span>
+              <span class="hud-speed" id="hudSpeed">58</span>
+              <span class="hud-unit">km/h</span>
             </div>
-            <div class="combo-seg" role="group" aria-label="앱 조합 선택">
-              <button class="active" data-combo="tm">티맵 · 멜론</button>
-              <button data-combo="ky">카카오내비 · YT뮤직</button>
-              <button data-combo="ns">네이버지도 · 스포티파이</button>
+            <div class="hud-nav" id="hudNav">
+              <span class="hud-arrow" id="hudArrow">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19V9a2 2 0 0 1 2-2h7"/><path d="M14 3l4 4-4 4"/></svg>
+              </span>
+              <span class="hud-nav-text">
+                <strong id="hudDist">350m</strong>
+                <span id="hudRoad">성수 연무장길</span>
+              </span>
+            </div>
+            <div class="hud-media" id="hudMedia">
+              <span class="melon-dot"></span>
+              <span id="hudTrack">밤양갱</span>
             </div>
           </div>
-          <div class="dim-mini">
-            <div class="dim-mini-in">
-              <div class="dim-mini-spd">58<small>km/h</small></div>
-              <div class="dim-mini-route">↱ 350m 성수 연무장길</div>
-              <div class="dim-mini-song">● APT.</div>
+
+          <div class="dim-bezel" aria-label="12.3인치 계기판">
+            <div class="dim-screen">
+              <div class="dim-gauge">
+                <svg viewBox="0 0 100 100" class="gauge-svg">
+                  <circle cx="50" cy="50" r="42" class="gauge-track"/>
+                  <circle cx="50" cy="50" r="42" class="gauge-fill blue"/>
+                </svg>
+                <div class="gauge-center">
+                  <strong id="dimSpeed">58</strong>
+                  <span>km/h</span>
+                </div>
+              </div>
+
+              <div class="dim-map-area" id="dimMapArea">
+                <svg class="dim-map-svg" viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="dimRouteGrad" x1="0" y1="1" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#3182F6"/>
+                      <stop offset="100%" stop-color="#60A5FA"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="260" height="110" fill="#060A14"/>
+                  <g stroke="#16233A" stroke-width="2">
+                    <path d="M0 24 L260 20"/>
+                    <path d="M0 62 L260 66"/>
+                    <path d="M0 94 L260 88"/>
+                    <path d="M52 0 L42 110"/>
+                    <path d="M130 0 L138 110"/>
+                    <path d="M210 0 L198 110"/>
+                  </g>
+                  <path d="M126 112 L130 62 Q132 46 154 44 L244 38" fill="none" stroke="url(#dimRouteGrad)" stroke-width="5" stroke-linecap="round"/>
+                  <polygon points="128,84 121,98 128,94 135,98" fill="#FFFFFF"/>
+                </svg>
+                <div class="dim-turn-pill" id="dimTurnPill">
+                  <span id="dimTurnArrow">↱</span>
+                  <strong id="dimTurnDist">350m</strong>
+                  <span id="dimTurnRoad">성수 연무장길</span>
+                </div>
+                <div class="dim-eta" id="dimEta">13:18 · 8.6km</div>
+                <div class="dim-off-msg" id="dimOffMsg" style="display:none;">지도 꺼짐</div>
+              </div>
+
+              <div class="dim-gauge right-gauge">
+                <svg viewBox="0 0 100 100" class="gauge-svg">
+                  <circle cx="50" cy="50" r="42" class="gauge-track"/>
+                  <circle cx="50" cy="50" r="42" class="gauge-fill green"/>
+                </svg>
+                <div class="gauge-center" id="dimMediaBox">
+                  <div class="dim-album-dot" id="dimAlbumDot"></div>
+                  <strong class="dim-song" id="dimTrackTitle">밤양갱</strong>
+                  <span id="dimTrackArtist">비비 (BIBI)</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="bezel">
-            <div class="screen">
-              <div class="st-bar"><span>13:45</span><span>5G</span></div>
-              <div class="vp" id="pvViewport"></div>
-              <div class="pv-clim"><span>21.0°</span><span>AUTO</span><span>21.0°</span></div>
+
+          <div class="sensus-wrap">
+            <div class="sensus-mode-bar">
+              <div class="mini-seg" role="tablist" aria-label="화면 모드">
+                <button class="seg-btn active" data-wmode="home">홈</button>
+                <button class="seg-btn" data-wmode="full">전체</button>
+                <button class="seg-btn" data-wmode="split">분할</button>
+              </div>
+              <button class="net-btn" id="btnToggleOffline">Wi-Fi</button>
+            </div>
+
+            <div class="sensus-bezel">
+              <div class="sensus-screen">
+                <div class="sensus-status">
+                  <span id="simClock">13:45</span>
+                  <div class="st-right">
+                    <button class="st-edit-btn" id="btnDockEdit" title="맞춤 설정">편집</button>
+                    <span id="simStatusNet">5G</span>
+                  </div>
+                </div>
+
+                <div class="sp-viewport" id="spViewport"></div>
+
+                <nav class="sensus-quick-dock" id="sensusQuickDock" aria-label="하단 앱 도크"></nav>
+
+                <div class="sensus-climate">
+                  <span>21.0°</span>
+                  <span class="clim-mid">AUTO</span>
+                  <span>21.0°</span>
+                </div>
+              </div>
+              <button class="sensus-home-btn" id="btnSensusHome" aria-label="홈 전환">
+                <span class="home-pill"></span>
+              </button>
             </div>
           </div>
         </div>
@@ -576,77 +570,8 @@
     </div>
   </footer>
 
+  <script src="./cockpit.js"></script>
   <script>
-    // --- Interactive Preview Simulator ---
-    const PV_COMBOS = {
-      tm: { nav: '티맵',       navGrad: 'linear-gradient(145deg,#3B82F6,#1D4ED8)', navIco: '#fff',    route: '#3B82F6', mus: '멜론',       musGrad: 'linear-gradient(145deg,#00D845,#059669)', musAccent: '#00cd3c', musTxt: '#052010', musGlow: 'rgba(0,205,60,.26)' },
-      ky: { nav: '카카오내비', navGrad: 'linear-gradient(145deg,#FACC15,#EAB308)', navIco: '#1E293B', route: '#FACC15', mus: 'YT뮤직',     musGrad: 'linear-gradient(145deg,#FF0033,#BE123C)', musAccent: '#FF2E55', musTxt: '#fff',    musGlow: 'rgba(255,46,85,.28)' },
-      ns: { nav: '네이버지도', navGrad: 'linear-gradient(145deg,#03C75A,#059669)', navIco: '#fff',    route: '#03C75A', mus: '스포티파이', musGrad: 'linear-gradient(145deg,#1ED760,#15803D)', musAccent: '#1ED760', musTxt: '#052010', musGlow: 'rgba(30,215,96,.26)' },
-    };
-    let pvMode = 'home', pvComboKey = 'tm';
-    const PV_ICONS = {
-      tmap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
-      melon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
-      web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
-      media: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.2-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>',
-    };
-    function pvMapSvg(c) {
-      return `<svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice">
-        <rect width="360" height="180" fill="#091122"/>
-        <path d="M-10 66 Q100 42 210 72 T370 58 L370 90 Q240 100 180 92 T-10 94 Z" fill="#12274A"/>
-        <g stroke="#1C2E4C" stroke-width="3"><path d="M0 120 L360 114"/><path d="M90 0 L78 180"/><path d="M210 0 L220 180"/></g>
-        <path d="M168 182 L168 112 Q168 88 202 86 L300 82 L310 26" fill="none" stroke="${c.route}" stroke-width="7" stroke-linecap="round"/>
-        <path d="M168 182 L168 112 Q168 88 202 86 L300 82 L310 26" fill="none" stroke="#E0F2FE" stroke-width="1.8" stroke-dasharray="5 8" stroke-linecap="round"/>
-        <circle cx="310" cy="26" r="7" fill="#F43F5E" stroke="#fff" stroke-width="2"/>
-        <circle cx="168" cy="116" r="7" fill="${c.route}" stroke="#fff" stroke-width="2"/>
-      </svg>`;
-    }
-
-    function renderPv(mode) {
-      pvMode = mode;
-      const c = PV_COMBOS[pvComboKey];
-      document.getElementById('pvBtnNav').textContent = c.nav;
-      document.getElementById('pvBtnMus').textContent = c.mus;
-      document.querySelectorAll('.sim-seg button').forEach(b => b.classList.toggle('active', b.dataset.pv === mode));
-      document.querySelectorAll('.combo-seg button').forEach(b => b.classList.toggle('active', b.dataset.combo === pvComboKey));
-      const dimSong = document.querySelector('.dim-mini-song');
-      if (dimSong) dimSong.style.color = c.musAccent;
-      const vp = document.getElementById('pvViewport');
-      if (mode === 'home') {
-        vp.innerHTML = `
-          <div class="pv-map">${pvMapSvg(c)}<div class="pv-turn">↱ 350m 테헤란로</div><div class="pv-eta"><strong>성수 연무장길</strong><span style="color:#93c5fd">13:18 · 8.6km</span></div></div>
-          <div class="pv-row">
-            <div class="pv-card" style="background:radial-gradient(circle at 10% 10%,${c.musGlow},transparent 65%),rgba(255,255,255,.08)"><strong>APT.</strong><span>${c.mus} · 로제</span></div>
-            <div class="pv-card" style="background:radial-gradient(circle at 90% 10%,rgba(251,191,36,.24),transparent 60%),rgba(255,255,255,.08)"><strong>2.2°</strong><span>서울 · 맑음</span></div>
-          </div>
-          <div class="pv-icons">
-            <div class="pv-ico"><span class="pv-sq" style="background:${c.navGrad};color:${c.navIco}">${PV_ICONS.tmap}</span>${c.nav}</div>
-            <div class="pv-ico"><span class="pv-sq" style="background:${c.musGrad}">${PV_ICONS.melon}</span>${c.mus}</div>
-            <div class="pv-ico"><span class="pv-sq" style="background:linear-gradient(145deg,#22D3EE,#0284C7)">${PV_ICONS.web}</span>인터넷</div>
-            <div class="pv-ico"><span class="pv-sq" style="background:linear-gradient(145deg,#FB7185,#BE123C)">${PV_ICONS.media}</span>미디어</div>
-          </div>`;
-      } else if (mode === 'tmap') {
-        vp.innerHTML = `<div class="pv-map" style="flex:1">${pvMapSvg(c)}<div class="pv-turn">${c.nav} · ↱ 350m 테헤란로</div><div class="pv-eta"><strong>성수 연무장길</strong><span style="color:#93c5fd">13:18 도착 · 8.6km</span></div></div>`;
-      } else if (mode === 'melon') {
-        vp.innerHTML = `<div class="pv-melon" style="background:radial-gradient(circle at 50% 0%,${c.musGlow},transparent 60%),rgba(255,255,255,.06)">
-          <div style="display:flex;align-items:center;gap:12px;"><div class="pv-album" style="background:${c.musGrad}">AP</div><div><strong style="font-size:18px;display:block">APT.</strong><span style="font-size:12px;color:#cbd5e1">${c.mus} · 로제 &amp; Bruno Mars</span></div></div>
-          <div class="pv-lyric">채영이가 좋아하는 랜덤 게임<br /><span style="color:#94a3b8;font-weight:400;font-size:11px">아파트 아파트, 아파트 아파트</span></div>
-          <div style="height:4px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden"><div style="width:48%;height:100%;background:${c.musAccent}"></div></div>
-          <div style="display:flex;justify-content:center;gap:14px;"><span style="width:42px;height:42px;border-radius:999px;background:${c.musAccent};color:${c.musTxt};display:inline-flex;align-items:center;justify-content:center;font-weight:800">❚❚</span></div>
-        </div>`;
-      } else {
-        vp.innerHTML = `
-          <div class="pv-map" style="flex:1.15">${pvMapSvg(c)}<div class="pv-turn">${c.nav} · ↱ 350m</div><div class="pv-eta"><strong>성수 연무장길</strong><span style="color:#93c5fd">8.6km</span></div></div>
-          <div class="pv-card" style="display:flex;align-items:center;justify-content:space-between;background:radial-gradient(circle at 10% 50%,${c.musGlow},transparent 55%),rgba(255,255,255,.08)">
-            <div style="display:flex;align-items:center;gap:10px;"><div class="pv-album" style="width:38px;height:38px;font-size:13px;background:${c.musGrad}">BG</div><div><strong>밤양갱</strong><span>${c.mus} · 비비</span></div></div>
-            <span style="width:32px;height:32px;border-radius:999px;background:${c.musAccent};color:${c.musTxt};display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px">❚❚</span>
-          </div>`;
-      }
-    }
-    document.querySelectorAll('.sim-seg button').forEach(b => b.addEventListener('click', () => renderPv(b.dataset.pv)));
-    document.querySelectorAll('.combo-seg button').forEach(b => b.addEventListener('click', () => { pvComboKey = b.dataset.combo; renderPv(pvMode); }));
-    renderPv('home');
-
     // --- Compatibility Checker ---
     const selModel = document.getElementById('selModel'), selYear = document.getElementById('selYear'), compatResult = document.getElementById('compatResult');
     function updateCompat() {
@@ -798,6 +723,8 @@
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">카탈로그를 불러오지 못했습니다.</td></tr>';
         return;
       }
+      window.__SP_CATALOG_APPS__ = data.apps;
+      if (typeof window.__SP_REFRESH_STORE__ === 'function') window.__SP_REFRESH_STORE__();
       meta.textContent = `총 ${data.apps.length}종`;
       tbody.innerHTML = data.apps.map(a => `
         <tr>
