@@ -503,58 +503,6 @@
 .lv-front-studio {
   z-index: 2;
 }
-.lv-front-fx {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 4;
-}
-.lv-fx-cabin {
-  position: absolute;
-  left: 33%;
-  top: 13.5%;
-  width: 34%;
-  height: 11%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 25%, rgba(255, 224, 158, 0.56), rgba(255, 198, 108, 0.18) 58%, transparent 80%);
-  filter: blur(3px);
-}
-.lv-fx-hazard {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 196, 61, 0.96) 0%, rgba(255, 138, 0, 0.78) 46%, rgba(255, 138, 0, 0) 76%);
-  animation: lvHazardSync 0.68s steps(1, end) infinite;
-}
-.lv-fx-hazard.hl { left: 25.0%; top: 38.8%; width: 13.5%; height: 9.0%; }
-.lv-fx-hazard.hr { left: 75.0%; top: 38.8%; width: 13.5%; height: 9.0%; }
-.lv-fx-hazard.ml { left: 21.1%; top: 26.0%; width: 5.5%;  height: 3.4%; }
-.lv-fx-hazard.mr { left: 78.8%; top: 26.0%; width: 5.5%;  height: 3.4%; }
-@keyframes lvHazardSync {
-  0%, 52% { opacity: 1; }
-  53%, 100% { opacity: 0.04; }
-}
-.lv-fx-wipers {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.lv-wiper-arm.l {
-  transform-box: view-box;
-  transform-origin: 215px 118px;
-  animation: lvWiperSweep 1.35s ease-in-out infinite;
-}
-.lv-wiper-arm.r {
-  transform-box: view-box;
-  transform-origin: 330px 118px;
-  animation: lvWiperSweep 1.35s ease-in-out infinite;
-}
-@keyframes lvWiperSweep {
-  0%, 100% { transform: rotate(2deg); }
-  50% { transform: rotate(-42deg); }
-}
 .lv-beacon-layer {
   position: absolute;
   inset: 0;
@@ -610,6 +558,18 @@
   padding: 2px 7px;
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+}
+.lv-zone-beacon.tag-below .lv-zb-tag {
+  bottom: auto;
+  top: 24px;
+}
+.lv-zb-tag.lv-zb-tag-abs {
+  bottom: auto;
+  transform: translate(-50%, calc(-100% - 14px));
+  z-index: 9;
+}
+.lv-zb-tag.lv-zb-tag-abs.tag-below {
+  transform: translate(-50%, 14px);
 }
 @keyframes lvZonePulse {
   0% { transform: scale(0.75); opacity: 0.65; }
@@ -673,25 +633,6 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   white-space: nowrap;
-}
-.lv-hazard-pill {
-  position: absolute;
-  top: 7px;
-  right: 8px;
-  font-size: 9.5px;
-  font-weight: 800;
-  color: #fff7ed;
-  background: rgba(234, 88, 12, 0.86);
-  border: 1px solid #fb923c;
-  border-radius: 999px;
-  padding: 2.5px 8px;
-  z-index: 5;
-  white-space: nowrap;
-  animation: lvHazardBlink 0.66s steps(1, end) infinite;
-}
-@keyframes lvHazardBlink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0.25; }
 }
 .theme-day .lv-car360-deg { background: rgba(255,255,255,0.82); color: #0f172a; border-color: rgba(15,23,42,0.12); }
 .lv-angle-pills {
@@ -827,10 +768,6 @@
 .lv-lamps-img.lit {
   opacity: 0.72;
   animation: lvWelcomeLamps 2.6s ease-out 1;
-}
-.lv-lamps-img.lit.full-beam {
-  opacity: 1;
-  filter: brightness(1.18) drop-shadow(0 0 12px rgba(219, 234, 254, 0.85));
 }
 @keyframes lvWelcomeLamps {
   0% { opacity: 0; }

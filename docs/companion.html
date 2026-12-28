@@ -168,6 +168,7 @@
       background: rgba(10, 14, 24, 0.92); border: 1px solid var(--zcol, #f59e0b);
       border-radius: 999px; padding: 2px 7px; white-space: nowrap;
     }
+    .zone-beacon.tag-below .zb-tag { bottom: auto; top: 22px; }
     @keyframes zbPulse {
       0% { transform: scale(0.75); opacity: 0.65; }
       100% { transform: scale(1.75); opacity: 0; }
@@ -402,16 +403,21 @@
       const pairInput = document.getElementById('pairInput');
       if (pairCode) pairInput.value = pairCode;
 
+      // Calibrated to Korean LHD front studio view: driver/left side = right side of image (x > 50%)
       const FRONT_SPOTS = {
-        'doors:fl': [23.5, 49.0], 'doors:fr': [76.5, 49.0],
-        'doors:rl': [20.2, 42.5], 'doors:rr': [79.8, 42.5],
-        'doors:trunk': [50.0, 11.8],
-        'windows:fl': [30.5, 20.8], 'windows:fr': [69.5, 20.8],
-        'windows:rl': [29.5, 17.5], 'windows:rr': [70.5, 17.5],
-        'windows:sunroof': [50.0, 11.0],
-        'tyres:fl': [23.5, 67.2], 'tyres:fr': [76.5, 67.2],
-        'tyres:rl': [23.5, 64.5], 'tyres:rr': [76.5, 64.5],
-        'belts:fl': [40.0, 19.5], 'belts:fr': [60.0, 19.5],
+        'doors:fl': [84.0, 48.0], 'doors:fr': [16.0, 48.0],
+        'doors:rl': [84.0, 36.0], 'doors:rr': [16.0, 36.0],
+        'doors:trunk': [50.0, 9.5],
+        'windows:fl': [76.0, 22.0], 'windows:fr': [24.0, 22.0],
+        'windows:rl': [76.0, 16.5], 'windows:rr': [24.0, 16.5],
+        'windows:sunroof': [50.0, 12.0],
+        'tyres:fl': [78.0, 70.0], 'tyres:fr': [22.0, 70.0],
+        'tyres:rl': [78.0, 66.0], 'tyres:rr': [22.0, 66.0],
+        'belts:fl': [58.5, 18.0], 'belts:fr': [41.5, 18.0],
+        'systems:headlights': [79.5, 41.0],
+        'systems:hazards': [20.5, 41.0],
+        'systems:wipers': [50.0, 28.0],
+        'systems:interior': [50.0, 14.5],
       };
 
       function decodeEmbeddedSnapshot() {
@@ -443,18 +449,22 @@
           ['windows', { fl: '운전석 창', fr: '조수석 창', rl: '2열 좌 창', rr: '2열 우 창', sunroof: '선루프' }, '#38bdf8'],
           ['tyres', { fl: '전방 좌 타이어', fr: '전방 우 타이어', rl: '후방 좌 타이어', rr: '후방 우 타이어' }, '#ef4444'],
           ['belts', { fl: '운전석 벨트', fr: '조수석 벨트' }, '#fb7185'],
+          ['systems', { headlights: '라이트 켜짐', hazards: '비상깜빡이 작동', wipers: '와이퍼 작동', interior: '실내등 켜짐' }, '#38bdf8'],
         ];
-        const html = [];
+        const items = [];
         for (const [grp, labels, col] of defs) {
           const obj = zones && zones[grp];
           if (!obj) continue;
           for (const [k, label] of Object.entries(labels)) {
             if (!obj[k]) continue;
             const pt = FRONT_SPOTS[`${grp}:${k}`] || [50, 50];
-            html.push(`<span class="zone-beacon" style="left:${pt[0]}%;top:${pt[1]}%;--zcol:${col};"><i class="zb-ring"></i><i class="zb-dot"></i><em class="zb-tag">${label}</em></span>`);
+            items.push({ x: pt[0], y: pt[1], col: (grp === 'systems' && (k === 'hazards' || k === 'interior')) ? '#f59e0b' : col, label });
           }
         }
-        layer.innerHTML = html.join('');
+        layer.innerHTML = items.map((a, idx) => {
+          const below = items.some((o, j) => j !== idx && Math.abs(o.x - a.x) < 22 && a.y - o.y >= 0 && a.y - o.y < 13);
+          return `<span class="zone-beacon${below ? ' tag-below' : ''}" style="left:${a.x}%;top:${a.y}%;--zcol:${a.col};"><i class="zb-ring"></i><i class="zb-dot"></i><em class="zb-tag">${a.label}</em></span>`;
+        }).join('');
       }
 
       function renderSnapshot(snap, fuelSummary, hasBackup, backupAt, pendingCount) {

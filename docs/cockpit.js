@@ -315,29 +315,41 @@
     for (const [k, v] of Object.entries(carZones.windows)) if (v) list.push({ group: 'windows', key: k, label: `${winNames[k]} 열림`, col: '#38bdf8' });
     for (const [k, v] of Object.entries(carZones.tyres))   if (v) list.push({ group: 'tyres', key: k, label: `${tyreNames[k]} 점검`, col: '#ef4444' });
     for (const [k, v] of Object.entries(carZones.belts))   if (v) list.push({ group: 'belts', key: k, label: `${beltNames[k]} 미착용`, col: '#fb7185' });
+    const sysMeta = {
+      headlights: { label: '라이트 켜짐',     col: '#38bdf8' },
+      hazards:    { label: '비상깜빡이 작동', col: '#f59e0b' },
+      wipers:     { label: '와이퍼 작동',     col: '#60a5fa' },
+      interior:   { label: '실내등 켜짐',     col: '#fbbf24' },
+    };
+    for (const [k, v] of Object.entries(carZones.systems)) if (v && sysMeta[k]) list.push({ group: 'systems', key: k, label: sysMeta[k].label, col: sysMeta[k].col });
     return list;
   }
 
-  // Exact (x%, y%) anchor table calibrated to original front studio render (car.png 640x450)
+  // Exact (x%, y%) anchor table calibrated to Korean LHD front studio render (car.png 640x450)
+  // Facing the car head-on: driver / left side of vehicle (fl, rl) = RIGHT side of image (x > 50%)
   const FRONT_ZONE_SPOTS = {
-    'doors:fl':        [21.5, 45.5],
-    'doors:fr':        [78.5, 45.5],
-    'doors:rl':        [19.5, 39.5],
-    'doors:rr':        [80.5, 39.5],
-    'doors:trunk':     [50.0, 11.2],
-    'windows:fl':      [30.5, 20.8],
-    'windows:fr':      [69.5, 20.8],
-    'windows:rl':      [29.5, 17.5],
-    'windows:rr':      [70.5, 17.5],
-    'windows:sunroof': [50.0, 10.6],
-    'tyres:fl':        [24.0, 68.5],
-    'tyres:fr':        [76.0, 68.5],
-    'tyres:rl':        [24.0, 66.0],
-    'tyres:rr':        [76.0, 66.0],
-    'belts:fl':        [40.0, 19.5],
-    'belts:fr':        [60.0, 19.5],
-    'belts:rl':        [42.0, 17.2],
-    'belts:rr':        [58.0, 17.2],
+    'doors:fl':           [84.0, 48.0],
+    'doors:fr':           [16.0, 48.0],
+    'doors:rl':           [84.0, 36.0],
+    'doors:rr':           [16.0, 36.0],
+    'doors:trunk':        [50.0, 9.5],
+    'windows:fl':         [76.0, 22.0],
+    'windows:fr':         [24.0, 22.0],
+    'windows:rl':         [76.0, 16.5],
+    'windows:rr':         [24.0, 16.5],
+    'windows:sunroof':    [50.0, 12.0],
+    'tyres:fl':           [78.0, 70.0],
+    'tyres:fr':           [22.0, 70.0],
+    'tyres:rl':           [78.0, 66.0],
+    'tyres:rr':           [22.0, 66.0],
+    'belts:fl':           [58.5, 18.0],
+    'belts:fr':           [41.5, 18.0],
+    'belts:rl':           [58.5, 14.5],
+    'belts:rr':           [41.5, 14.5],
+    'systems:headlights': [79.5, 41.0],
+    'systems:hazards':    [20.5, 41.0],
+    'systems:wipers':     [50.0, 28.0],
+    'systems:interior':   [50.0, 14.5],
   };
 
   function getFrontZonePos(group, key) {
@@ -455,7 +467,7 @@
       appId: CLOUD_APP_ID,
       channel: CLOUD_CHANNEL,
       proof: computeCloudProof(deviceId),
-      version: '2.1.1',
+      version: '2.1.2',
       label: 'Volvo Sensus Web',
     });
     for (const base of cloudBases()) {
@@ -525,7 +537,7 @@
       zones: JSON.parse(JSON.stringify(carZones)),
       openList: alerts.map(a => a.label),
       allShut: alerts.length === 0,
-      version: '2.1.1',
+      version: '2.1.2',
     };
     if (cloudBc) {
       try {
@@ -569,7 +581,7 @@
       const r = await fetch(`${cloudState.base}/profile/backup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-SP-Token': cloudState.deviceToken },
-        body: JSON.stringify({ profile, version: '2.1.1' }),
+        body: JSON.stringify({ profile, version: '2.1.2' }),
       });
       if (r.ok) {
         const d = await r.json();
@@ -748,34 +760,23 @@
     return Object.entries(carZones.systems).filter(([, v]) => v).map(([k]) => names[k]);
   }
 
-  // Original Volvo front studio render (car.png / car-day.png + lamps.png + calibrated live FX & zone beacons)
+  // Original Volvo front studio render (car.png / car-day.png + lamps.png welcome + unified alert beacons)
   function renderVehicleHtml(isDay, lightsOn, showBeacons = true) {
     const carSrc = `./assets/${isDay ? 'car-day.png' : 'car.png'}`;
-    const forceLights = !!carZones.systems.headlights;
-    const hazardsOn = !!carZones.systems.hazards;
-    const wipersOn = !!carZones.systems.wipers;
-    const interiorOn = !!carZones.systems.interior;
-    const lampCls = forceLights ? 'lit full-beam' : (lightsOn ? 'lit' : '');
-    const alerts = showBeacons ? getActiveCarAlerts() : [];
-    const beaconsHtml = alerts.length ? `<span class="lv-beacon-layer" aria-hidden="true">${alerts.map(a => {
-      const pt = getFrontZonePos(a.group, a.key);
-      return `<span class="lv-zone-beacon" style="left:${pt.x.toFixed(1)}%;top:${pt.y.toFixed(1)}%;--zcol:${a.col};">
+    const lampCls = lightsOn ? 'lit' : '';
+    const alerts = showBeacons ? getActiveCarAlerts().map(a => ({ ...a, pt: getFrontZonePos(a.group, a.key) })) : [];
+    const beaconsHtml = alerts.length ? `<span class="lv-beacon-layer" aria-hidden="true">${alerts.map((a, idx) => {
+      const below = a.key === 'wipers' || a.group === 'tyres' || (a.group === 'doors' && (a.key === 'fl' || a.key === 'fr')) || alerts.some((o, j) => j !== idx && Math.abs(o.pt.x - a.pt.x) < 22 && a.pt.y - o.pt.y >= 0 && a.pt.y - o.pt.y < 16);
+      return `<span class="lv-zone-beacon${below ? ' tag-below' : ''}" style="left:${a.pt.x.toFixed(1)}%;top:${a.pt.y.toFixed(1)}%;--zcol:${a.col};">
         <i class="lv-zb-ring"></i><i class="lv-zb-dot"></i>
-        <em class="lv-zb-tag">${esc(a.label)}</em>
       </span>`;
+    }).join('')}${alerts.map((a, idx) => {
+      const below = a.key === 'wipers' || a.group === 'tyres' || (a.group === 'doors' && (a.key === 'fl' || a.key === 'fr')) || alerts.some((o, j) => j !== idx && Math.abs(o.pt.x - a.pt.x) < 22 && a.pt.y - o.pt.y >= 0 && a.pt.y - o.pt.y < 16);
+      return `<em class="lv-zb-tag lv-zb-tag-abs${below ? ' tag-below' : ''}" style="left:${a.pt.x.toFixed(1)}%;top:${a.pt.y.toFixed(1)}%;--zcol:${a.col};">${esc(a.label)}</em>`;
     }).join('')}</span>` : '';
-    const fxHtml = `<span class="lv-front-fx" aria-hidden="true">
-      ${interiorOn ? '<span class="lv-fx-cabin"></span>' : ''}
-      ${hazardsOn ? `<span class="lv-fx-hazard hl"></span><span class="lv-fx-hazard hr"></span><span class="lv-fx-hazard ml"></span><span class="lv-fx-hazard mr"></span>` : ''}
-      ${wipersOn ? `<svg class="lv-fx-wipers" viewBox="0 0 640 450" preserveAspectRatio="xMidYMid meet">
-        <g class="lv-wiper-arm l"><line x1="215" y1="118" x2="308" y2="115" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/></g>
-        <g class="lv-wiper-arm r"><line x1="330" y1="118" x2="418" y2="115" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/></g>
-      </svg>` : ''}
-    </span>`;
     return `<span class="lv-car-frame lv-front-studio">
       <img class="lv-car-img" src="${carSrc}" alt="Volvo Sensus 정면" draggable="false" />
       <img class="lv-lamps-img ${lampCls}" src="./assets/lamps.png" alt="" aria-hidden="true" draggable="false" />
-      ${fxHtml}
       ${beaconsHtml}
     </span>`;
   }
@@ -1887,8 +1888,7 @@
 
   function renderCar() {
     const alerts = getActiveCarAlerts();
-    const sysOn = getActiveSystemsSummary();
-    const hasAnyActive = alerts.length > 0 || sysOn.length > 0;
+    const hasAnyActive = alerts.length > 0;
     const chipDefs = [
       { id: 'doors:fl',           lbl: '운전석 문',  on: carZones.doors.fl },
       { id: 'doors:fr',           lbl: '조수석 문',  on: carZones.doors.fr },
@@ -1897,23 +1897,20 @@
       { id: 'windows:fl',         lbl: '창문',       on: carZones.windows.fl },
       { id: 'windows:sunroof',    lbl: '선루프',     on: carZones.windows.sunroof },
       { id: 'tyres:fl',           lbl: '타이어',     on: carZones.tyres.fl },
-      { id: 'belts:fr',           lbl: '안전벨트',   on: carZones.belts.fr },
+      { id: 'belts:fl',           lbl: '안전벨트',   on: carZones.belts.fl },
       { id: 'systems:headlights', lbl: '라이트',     on: carZones.systems.headlights, sys: true },
       { id: 'systems:hazards',    lbl: '비상깜빡이', on: carZones.systems.hazards, sys: true },
       { id: 'systems:wipers',     lbl: '와이퍼',     on: carZones.systems.wipers, sys: true },
       { id: 'systems:interior',   lbl: '실내등',     on: carZones.systems.interior, sys: true },
     ];
-    const statusText = alerts.length
-      ? `${alerts.length}곳 감지`
-      : sysOn.length ? `${sysOn.join('·')} 켜짐` : '전체 정상';
-    const statusCls = alerts.length ? 'warn' : sysOn.length ? 'info' : 'good';
+    const statusText = alerts.length ? `${alerts.length}곳 감지` : '전체 정상';
+    const statusCls = alerts.length ? 'warn' : 'good';
     return `<div class="lv-subpage lv-car-page">
       ${subHead('내 차 상태')}
       <div class="lv-car360-stage lv-front-stage" id="carPageStage">
         ${renderWallHtml(prefs.theme === 'day')}
         ${renderVehicleHtml(prefs.theme === 'day', prefs.welcomeLights, true)}
         <span class="lv-car360-deg">실시간 정면 진단</span>
-        ${carZones.systems.hazards ? `<span class="lv-hazard-pill" aria-live="polite">▲ 비상등</span>` : ''}
         ${hasAnyActive ? `<button class="lv-stage-reset-btn" data-act="clear-zones">초기화</button>` : ''}
       </div>
       <div class="lv-zone-grid">
@@ -2158,7 +2155,7 @@
           <button class="lv-btn-sm primary" data-go-page="cloud">열기</button>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.1.1</span></div>
+          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.1.2</span></div>
           <span class="lv-status-badge">공식</span>
         </div>
       </div>`;
