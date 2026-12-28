@@ -1,72 +1,144 @@
 'use strict';
 
 (() => {
-  // --- Window Manager State ---
-  let windowMode = 'home';
-  let fullApp = 'melon';
-  let splitTopApp = 'tmap';
-  let splitBottomApp = 'melon';
-  let splitRatio = '6:4';
-  let offlineMode = false;
+  const PREFS_KEY = 'sp_v2_prefs';
 
-  // --- App Sub-States ---
-  let webSite = 'naver';
-  let mediaSource = 'netflix';
-  let mediaPlaying = true;
-  let mediaSec = 42;
-  let toastTimer = null;
+  // Theme.qml 5 accent palettes (Day / Night)
+  const ACCENTS = [
+    { name: '스노우', day: '#14161a', dayText: '#ffffff', dayText2: '#cbd5e1', night: '#e2e8f0', nightText: '#0c0d10', nightText2: '#334155' },
+    { name: '블루',   day: '#1f5aa8', dayText: '#ffffff', dayText2: '#dbeafe', night: '#8fbcff', nightText: '#0c0d10', nightText2: '#243248' },
+    { name: '코퍼',   day: '#8a4522', dayText: '#ffffff', dayText2: '#ffedd5', night: '#eab08c', nightText: '#0c0d10', nightText2: '#432818' },
+    { name: '샌드',   day: '#6b5632', dayText: '#ffffff', dayText2: '#fef3c7', night: '#dfcba6', nightText: '#0c0d10', nightText2: '#3f3422' },
+    { name: '그린',   day: '#1d6b4c', dayText: '#ffffff', dayText2: '#d1fae5', night: '#8fd9b6', nightText: '#0c0d10', nightText2: '#16382b' },
+  ];
 
-  // --- Built-in Sample Weather & Stations (Updated live via Open-Meteo when online) ---
-  let simState = {
-    weather: { valid: true, city: '서울 시청', temp: 2.9, text: '맑음', pm25: 18, pm25Text: '보통', washScore: 84 },
-    fuel: {
-      stations: [
-        { idx: 0, name: '성수 에스오일 주유소', brand: 'S-OIL · 1,648원', distKm: 1.2 },
-        { idx: 1, name: '뚝섬 현대오일뱅크', brand: 'HD현대 · 1,655원', distKm: 1.8 },
-        { idx: 2, name: '건대입구 GS칼텍스', brand: 'GS칼텍스 · 1,669원', distKm: 2.4 },
-        { idx: 3, name: '서울숲 SK에너지', brand: 'SK · 1,678원', distKm: 2.9 },
-        { idx: 4, name: '자양동 알뜰주유소', brand: '알뜰 · 1,639원', distKm: 3.4 },
+  // 6 real shortcuts (Lysview bar_ Koreanized)
+  const SHORTCUT_META = {
+    wheel:   { label: '계기판',   icon: 'cluster' },
+    android: { label: 'Android',  icon: 'android' },
+    web:     { label: '브라우저', icon: 'web' },
+    naver:   { label: '네이버',   icon: 'naver' },
+    news:    { label: '뉴스',     icon: 'news' },
+    game:    { label: '퍼즐',     icon: 'game' },
+  };
+  const ALL_SHORTCUTS = ['wheel', 'android', 'web', 'naver', 'news', 'game'];
+
+  const NAV_PROVIDERS = {
+    tmap:  { label: '티맵',       color: '#2563eb', text: '#ffffff', route: ['#1d4ed8', '#3b82f6', '#7dd3fc'] },
+    kakao: { label: '카카오내비', color: '#facc15', text: '#1e293b', route: ['#ca8a04', '#facc15', '#fef08a'] },
+    naver: { label: '네이버지도', color: '#03c75a', text: '#ffffff', route: ['#047857', '#03c75a', '#6ee7b7'] },
+  };
+  const MUSIC_PROVIDERS = {
+    melon:   { label: '멜론',     short: '멜론',   accent: '#00cd3c', text: '#052010' },
+    ytmusic: { label: 'YT뮤직',   short: 'YT뮤직', accent: '#ff2e55', text: '#ffffff' },
+    spotify: { label: '스포티파이', short: '스포티', accent: '#1ed760', text: '#052010' },
+    apple:   { label: '애플뮤직', short: '애플',   accent: '#fa2d48', text: '#ffffff' },
+  };
+
+  const ROUTES = {
+    office: { name: '성수 연무장길', dist: '350m 우회전', road: '테헤란로', eta: '13:18 · 8.6km', limit: 60, speed: 58, arrow: '↱' },
+    home:   { name: '반포자이',      dist: '600m 좌회전', road: '신반포로', eta: '13:25 · 14.8km', limit: 70, speed: 64, arrow: '↰' },
+    pangyo: { name: '판교 테크노밸리', dist: '1.2km 직진', road: '경부고속도로', eta: '13:34 · 21.4km', limit: 100, speed: 94, arrow: '↑' },
+  };
+
+  const TRACKS = [
+    {
+      title: '밤양갱', artist: '비비 (BIBI)', grad: 'linear-gradient(135deg,#00cd3c,#0d9488)', short: 'BG', dur: 146,
+      lyrics: ['떠나는 길에 네가 내게 말했지', '너는 바라는 게 너무나 많아', '달디달고 달디달고 달디단 밤양갱', '내가 먹고 싶었던 건 달디단 밤양갱'],
+    },
+    {
+      title: 'APT.', artist: '로제 & Bruno Mars', grad: 'linear-gradient(135deg,#f43f5e,#fb7185)', short: 'AP', dur: 170,
+      lyrics: ['채영이가 좋아하는 랜덤 게임', '아파트 아파트, 아파트 아파트', "Kiss your face, I'll see you tonight", "Don't you want me like I want you, baby"],
+    },
+    {
+      title: 'Welcome to the Show', artist: 'DAY6', grad: 'linear-gradient(135deg,#3182f6,#6366f1)', short: 'D6', dur: 217,
+      lyrics: ['이젠 혼자가 아닐 무대', '너무나 감격스러워 끝없는 가능성 중에', 'Welcome to the show', '함께할 이 순간을 기억해 줘'],
+    },
+  ];
+
+  const CITIES = [
+    { id: 'seoul',  name: '서울 성수동', lat: 37.5446, lon: 127.0560, temp: 2.9, sky: '맑음', pm25: 18, pmText: '보통' },
+    { id: 'pangyo', name: '성남 판교',   lat: 37.3948, lon: 127.1112, temp: 2.4, sky: '구름 조금', pm25: 16, pmText: '보통' },
+    { id: 'busan',  name: '부산 해운대', lat: 35.1631, lon: 129.1636, temp: 8.1, sky: '맑음', pm25: 12, pmText: '좋음' },
+    { id: 'daejeon',name: '대전 둔산',   lat: 36.3504, lon: 127.3845, temp: 3.6, sky: '맑음', pm25: 20, pmText: '보통' },
+    { id: 'jeju',   name: '제주 노형',   lat: 33.4857, lon: 126.4791, temp: 10.2, sky: '구름 조금', pm25: 11, pmText: '좋음' },
+  ];
+
+  const FUEL_TYPES = {
+    gasoline: { label: '휘발유', add: 0 },
+    premium:  { label: '고급유', add: 230 },
+    diesel:   { label: '경유',   add: -115 },
+  };
+  const DEFAULT_STATIONS = [
+    { idx: 0, name: '자양동 알뜰주유소', brand: '알뜰주유소', base: 1639, distKm: 3.4 },
+    { idx: 1, name: '성수 에스오일 주유소', brand: 'S-OIL', base: 1648, distKm: 1.2 },
+    { idx: 2, name: '뚝섬 현대오일뱅크', brand: 'HD현대', base: 1655, distKm: 1.8 },
+    { idx: 3, name: '건대입구 GS칼텍스', brand: 'GS칼텍스', base: 1669, distKm: 2.4 },
+    { idx: 4, name: '서울숲 SK에너지', brand: 'SK에너지', base: 1678, distKm: 2.9 },
+  ];
+
+  const WEB_SITES = {
+    naver: {
+      name: '네이버', domain: 'm.naver.com', brandCls: 'naver', brand: 'NAVER',
+      items: (city) => [
+        { t: `${city.name} 현재 날씨`, d: `${city.temp.toFixed(1)}° · ${city.sky} · 초미세 ${city.pmText}` },
+        { t: '실시간 교통 정보', d: '올림픽대로 원활 · 성수대교 북단 서행' },
+        { t: '주요 헤드라인', d: '볼보 Sensus 9인치 CarPlay 연동 업데이트 안내' },
+      ],
+    },
+    daum: {
+      name: '다음', domain: 'm.daum.net', brandCls: 'daum', brand: 'Daum',
+      items: () => [
+        { t: '모빌리티 소식', d: '겨울철 타이어 적정 공기압 점검 가이드' },
+        { t: '주말 드라이브 코스', d: '양평 · 남양주 강변 도로 안내' },
+        { t: '생활 정보', d: '수도권 주요 주유소 휘발유 평균 가격 동향' },
+      ],
+    },
+    news: {
+      name: '실시간 뉴스', domain: 'news.naver.com', brandCls: 'news', brand: '실시간 뉴스',
+      items: () => [
+        { t: '국내 자동차 시장 동향', d: 'SUV 및 하이브리드 차량 수요 증가 지속' },
+        { t: 'IT · 플랫폼 뉴스', d: '차량용 내비게이션 실시간 경로 정확도 고도화' },
+        { t: '경제 브리핑', d: '국제 유가 및 국내 주유 가격 주간 변동 요약' },
+      ],
+    },
+    volvo: {
+      name: '볼보 커뮤니티', domain: 'cafe.naver.com/volvocrew', brandCls: 'volvo', brand: 'VOLVO COMMUNITY',
+      items: () => [
+        { t: 'XC90 Sensus Play 설치 후기', d: '카링킷프로2 무선 CarPlay 전체화면 작동 확인' },
+        { t: '계기판 지도 설정 안내', d: '지도·안내 / 지도만 / 다음 안내만 전환 방법' },
+        { t: '정비 · 관리 정보', d: 'SPA 플랫폼 엔진오일 · 와이퍼 교체 주기' },
       ],
     },
   };
 
-  const INSTALLED_DEFAULT = new Set(['0x000000EC', '0x000000B9', '0x000000DA']);
-  function loadInstalled() {
-    try {
-      const raw = JSON.parse(localStorage.getItem('sp_installed_v1') || 'null');
-      return Array.isArray(raw) ? new Set(raw) : new Set(INSTALLED_DEFAULT);
-    } catch {
-      return new Set(INSTALLED_DEFAULT);
-    }
-  }
-  const installedIds = loadInstalled();
-  function saveInstalled() {
-    try { localStorage.setItem('sp_installed_v1', JSON.stringify([...installedIds])); } catch {}
-  }
-
-  // --- Unified Minimal Vector SVG Icons ---
+  // --- Vector SVG Icons ---
   const ICONS = {
-    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/></svg>',
-    tmap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
-    melon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+    fuel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v15"/><path d="M3 20h13"/><path d="M15 8h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2V9l-3-3"/><path d="M7 7h5v4H7z"/></svg>',
+    cluster: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.3 17A9 9 0 1 1 20.7 17"/><circle cx="12" cy="14" r="1.5"/></svg>',
+    android: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="12" height="9" rx="2"/><path d="M7 10a5 5 0 0 1 10 0"/><path d="M8.5 5.5L7 3.5M15.5 5.5l1.5-2"/></svg>',
     web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>',
-    media: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.2-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>',
-    korea: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
-    cluster: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.3 17A9 9 0 1 1 20.7 17"/><circle cx="12" cy="14" r="1.6"/></svg>',
-    split: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12h18"/></svg>',
-    store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>',
-    expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
-    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3.5 7.5M7 4l3.5 3.5"/><path d="M17 8v12m0 0l3.5-3.5M17 20l-3.5-3.5"/></svg>',
+    naver: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h4.5l5 8.5V4H19v16h-4.5l-5-8.5V20H5V4z"/></svg>',
+    news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M8 9h5M8 13h5"/></svg>',
+    game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><line x1="10" y1="18.5" x2="14" y2="18.5"/></svg>',
+    nav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="1.5"/><rect x="13" y="15" width="8" height="6" rx="1.5"/></svg>',
     prev: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5.5v13a.8.8 0 0 1-1.26.65l-9.2-6.5a.8.8 0 0 1 0-1.3l9.2-6.5A.8.8 0 0 1 16 5.5z"/><rect x="5" y="5" width="2.2" height="14" rx="1"/></svg>',
     next: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a.8.8 0 0 0 1.26.65l9.2-6.5a.8.8 0 0 0 0-1.3l-9.2-6.5A.8.8 0 0 0 8 5.5z"/><rect x="16.8" y="5" width="2.2" height="14" rx="1"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 5v14a.9.9 0 0 0 1.38.76l11-7a.9.9 0 0 0 0-1.52l-11-7A.9.9 0 0 0 7.5 5z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.4" height="15" rx="1.4"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.4"/></svg>',
-    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
-    reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
+    msg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
     turnR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19V9a2 2 0 0 1 2-2h7"/><path d="M14 3l4 4-4 4"/></svg>',
     turnL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19V9a2 2 0 0 0-2-2H6"/><path d="M10 3L6 7l4 4"/></svg>',
     turnUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M7 10l5-5 5 5"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/></svg>',
   };
 
   function turnSvg(arrow) {
@@ -75,153 +147,111 @@
     return ICONS.turnR;
   }
 
-  const ROUTES = {
-    office: { name: '성수 연무장길', dist: '350m 우회전', road: '테헤란로', eta: '13:18 · 8.6km', limit: 60, speed: 58, arrow: '↱' },
-    home: { name: '반포자이', dist: '600m 좌회전', road: '신반포로', eta: '13:25 · 14.8km', limit: 70, speed: 64, arrow: '↰' },
-    pangyo: { name: '판교 테크노밸리', dist: '1.2km 직진', road: '경부고속도로', eta: '13:34 · 21.4km', limit: 100, speed: 94, arrow: '↑' },
-  };
-  let routeState = { ...ROUTES.office, key: 'office' };
-
-  const TRACKS = [
-    {
-      title: '밤양갱', artist: '비비 (BIBI)', grad: 'linear-gradient(135deg,#00CD3C,#0D9488)', glow: 'rgba(0,205,60,0.34)', short: 'BG', dur: 146,
-      lyrics: ['떠나는 길에 네가 내게 말했지', '너는 바라는 게 너무나 많아', '달디달고 달디달고 달디단 밤양갱', '내가 먹고 싶었던 건 달디단 밤양갱'],
-    },
-    {
-      title: 'APT.', artist: '로제 & Bruno Mars', grad: 'linear-gradient(135deg,#F43F5E,#FB7185)', glow: 'rgba(244,63,94,0.34)', short: 'AP', dur: 170,
-      lyrics: ['채영이가 좋아하는 랜덤 게임', '아파트 아파트, 아파트 아파트', "Kiss your face, I'll see you tonight", "Don't you want me like I want you, baby"],
-    },
-    {
-      title: 'Welcome to the Show', artist: 'DAY6', grad: 'linear-gradient(135deg,#3182F6,#6366F1)', glow: 'rgba(49,130,246,0.34)', short: 'D6', dur: 217,
-      lyrics: ['이젠 혼자가 아닐 무대', '너무나 감격스러워 끝없는 가능성 중에', 'Welcome to the show', '함께할 이 순간을 기억해 줘'],
-    },
-    {
-      title: '첫 만남은 계획대로 되지 않아', artist: 'TWS', grad: 'linear-gradient(135deg,#06B6D4,#3B82F6)', glow: 'rgba(6,182,212,0.34)', short: 'TW', dur: 152,
-      lyrics: ['거울 속에 표정 봐 봐 느낌 So good', '기다려온 D-day, 연습했던 말들', '첫 만남은 너무 어려워 계획대로 되는 게 없어서', '반가운 맘에 인사해 안녕'],
-    },
-  ];
-  let trackIdx = 0, melonPlaying = true, melonSec = 58, melonList = 'TOP 100';
-  let dimMode = 'map+turn', hudEnabled = true;
-
-  // --- Customizable Preferences (localStorage) ---
-  const NAV_PROVIDERS = {
-    tmap:  { label: '티맵',       short: '티맵',   color: 'linear-gradient(145deg,#3B82F6,#1D4ED8)', iconColor: '#FFFFFF', routeStroke: ['#2563EB','#3B82F6','#7DD3FC'], accent: '#3B82F6', textOnBtn: '#FFFFFF' },
-    kakao: { label: '카카오내비', short: '카카오', color: 'linear-gradient(145deg,#FACC15,#EAB308)', iconColor: '#1E293B', routeStroke: ['#D97706','#FACC15','#FEF08A'], accent: '#FACC15', textOnBtn: '#1E293B' },
-    naver: { label: '네이버지도', short: '네이버', color: 'linear-gradient(145deg,#03C75A,#059669)', iconColor: '#FFFFFF', routeStroke: ['#047857','#03C75A','#6EE7B7'], accent: '#03C75A', textOnBtn: '#FFFFFF' },
-  };
-  const MUSIC_PROVIDERS = {
-    melon:   { label: '멜론',       short: '멜론',     color: 'linear-gradient(145deg,#00D845,#059669)', accent: '#00CD3C', textOnBtn: '#052010' },
-    ytmusic: { label: '유튜브뮤직', short: 'YT뮤직',   color: 'linear-gradient(145deg,#FF0033,#BE123C)', accent: '#FF2E55', textOnBtn: '#FFFFFF' },
-    spotify: { label: '스포티파이', short: '스포티파이', color: 'linear-gradient(145deg,#1ED760,#15803D)', accent: '#1ED760', textOnBtn: '#052010' },
-    apple:   { label: '애플뮤직',   short: '애플뮤직', color: 'linear-gradient(145deg,#FB7185,#E11D48)', accent: '#FA2D48', textOnBtn: '#FFFFFF' },
-  };
-  const DOCK_CANDIDATES = ['tmap', 'melon', 'web', 'media', 'korea', 'cluster', 'store'];
-
-  function loadPrefs() {
-    try {
-      const raw = JSON.parse(localStorage.getItem('sp_prefs_v1') || '{}');
-      const nav = NAV_PROVIDERS[raw.navProvider] ? raw.navProvider : 'tmap';
-      const mus = MUSIC_PROVIDERS[raw.musicProvider] ? raw.musicProvider : 'melon';
-      let dock = Array.isArray(raw.dockApps) ? raw.dockApps.filter(x => x === 'home' || DOCK_CANDIDATES.includes(x)) : ['home','tmap','melon','web','media','korea'];
-      dock = ['home', ...dock.filter(x => x !== 'home')].slice(0, 6);
-      if (dock.length < 3) dock = ['home','tmap','melon'];
-      return { navProvider: nav, musicProvider: mus, dockApps: dock };
-    } catch {
-      return { navProvider: 'tmap', musicProvider: 'melon', dockApps: ['home','tmap','melon','web','media','korea'] };
-    }
-  }
-  const prefs = loadPrefs();
-  function savePrefs() { try { localStorage.setItem('sp_prefs_v1', JSON.stringify(prefs)); } catch {} }
-  function getNavMeta() { return NAV_PROVIDERS[prefs.navProvider] || NAV_PROVIDERS.tmap; }
-  function getMusicMeta() { return MUSIC_PROVIDERS[prefs.musicProvider] || MUSIC_PROVIDERS.melon; }
-
-  const APP_META = {
-    tmap: { label: '내비', color: 'linear-gradient(145deg,#3B82F6,#1D4ED8)', icon: 'tmap' },
-    melon: { label: '뮤직', color: 'linear-gradient(145deg,#00D845,#059669)', icon: 'melon' },
-    web: { label: '인터넷', color: 'linear-gradient(145deg,#22D3EE,#0284C7)', icon: 'web' },
-    media: { label: '미디어', color: 'linear-gradient(145deg,#FB7185,#BE123C)', icon: 'media' },
-    korea: { label: '날씨·주유', color: 'linear-gradient(145deg,#FBBF24,#D97706)', icon: 'korea' },
-    cluster: { label: '맞춤 설정', color: 'linear-gradient(145deg,#A78BFA,#6D28D9)', icon: 'cluster' },
-    split: { label: '분할 화면', color: 'linear-gradient(145deg,#64748B,#334155)', icon: 'split' },
-    store: { label: '스토어', color: 'linear-gradient(145deg,#34D399,#0F766E)', icon: 'store' },
-  };
-  const SPLIT_CHOICES = ['tmap', 'melon', 'web', 'media', 'korea', 'cluster'];
-
-  function getAppLabel(id) {
-    if (id === 'tmap') return getNavMeta().label;
-    if (id === 'melon') return getMusicMeta().label;
-    return (APP_META[id] && APP_META[id].label) || id;
-  }
-  function getAppShortLabel(id) {
-    if (id === 'home') return '홈';
-    if (id === 'tmap') return getNavMeta().short;
-    if (id === 'melon') return getMusicMeta().short;
-    if (id === 'korea') return '날씨';
-    if (id === 'cluster') return '설정';
-    return (APP_META[id] && APP_META[id].label) || id;
-  }
-  function getAppColor(id) {
-    if (id === 'tmap') return getNavMeta().color;
-    if (id === 'melon') return getMusicMeta().color;
-    return (APP_META[id] && APP_META[id].color) || '#3182F6';
-  }
-
-  const WEB_SITES = {
-    naver: {
-      name: '네이버', domain: 'm.naver.com',
-      html: (w) => `
-        <div class="wb-brand naver">NAVER</div>
-        <div class="wb-search">${ICONS.search}<span>검색</span></div>
-        <div class="wb-cards">
-          <div class="wb-card"><strong>날씨</strong><span>${w.valid ? `${esc(w.city)} ${Number(w.temp).toFixed(1)}° · ${esc(w.text)}` : '서울 맑음'}</span></div>
-          <div class="wb-card"><strong>교통</strong><span>테헤란로 원활 · 올림픽대로 서행</span></div>
-          <div class="wb-card"><strong>뉴스</strong><span>볼보 Sensus 9인치 디스플레이 업데이트 안내</span></div>
-        </div>`,
-    },
-    google: {
-      name: '구글', domain: 'google.com',
-      html: () => `
-        <div class="wb-brand google"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div>
-        <div class="wb-search">${ICONS.search}<span>Google 검색</span></div>
-        <div class="wb-cards">
-          <div class="wb-card"><strong>최근 검색</strong><span>성수동 카페 주차</span></div>
-          <div class="wb-card"><strong>즐겨찾기</strong><span>GitHub · SPAppstore-KR</span></div>
-        </div>`,
-    },
-    volvocrew: {
-      name: '커뮤니티', domain: 'cafe.naver.com/volvocrew',
-      html: () => `
-        <div class="wb-brand volvo">VOLVO COMMUNITY</div>
-        <div class="wb-cards">
-          <div class="wb-card"><strong>Sensus Play 설치 안내</strong><span>조회 1,284 · 댓글 48</span></div>
-          <div class="wb-card"><strong>XC90 전체화면 CarPlay</strong><span>계기판 지도 연동 안내</span></div>
-          <div class="wb-card"><strong>드라이브 코스</strong><span>팔당 · 양평 추천 경로</span></div>
-        </div>`,
-    },
-    wiki: {
-      name: '위키백과', domain: 'ko.wikipedia.org',
-      html: () => `
-        <div class="wb-brand wiki">위키백과</div>
-        <div class="wb-cards">
-          <div class="wb-card"><strong>볼보 XC90</strong><span>2세대 SPA 플래그십 SUV</span></div>
-          <div class="wb-card"><strong>Sensus</strong><span>9인치 세로형 터치 디스플레이</span></div>
-        </div>`,
-    },
-  };
-
-  const MEDIA_SOURCES = {
-    netflix: { label: '넷플릭스', title: '흑백요리사', sub: '시즌 1 · 1화', dur: 3720, grad: 'linear-gradient(145deg,#18181b 0%,#7f1d1d 58%,#dc2626 100%)' },
-    tving:   { label: '티빙', title: '환승연애 · KBO', sub: 'TVING LIVE', dur: 4200, grad: 'linear-gradient(145deg,#171717 0%,#991b1b 55%,#ef4444 100%)' },
-    youtube: { label: '유튜브', title: '서울 드라이브 4K', sub: 'YouTube · 60fps', dur: 1840, grad: 'linear-gradient(145deg,#1e1b4b 0%,#9f1239 62%,#e11d48 100%)' },
-    cinema:  { label: '시네마', title: '인터스텔라', sub: '4K HDR', dur: 10140, grad: 'linear-gradient(145deg,#0f172a 0%,#1d4ed8 55%,#06b6d4 100%)' },
-  };
-
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function fmtTime(sec) {
     return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
   }
+  function fmtWon(n) {
+    return `${Number(n).toLocaleString('ko-KR')}원`;
+  }
+  function kstTime() {
+    return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  }
+
+  // --- Persistent State ---
+  function loadPrefs() {
+    try {
+      const r = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+      const shortcuts = Array.isArray(r.shortcuts) ? r.shortcuts.filter(k => ALL_SHORTCUTS.includes(k)) : ['wheel', 'android', 'web', 'naver', 'news'];
+      return {
+        theme: r.theme === 'day' ? 'day' : 'night',
+        lookMode: [0, 1, 2].includes(r.lookMode) ? r.lookMode : 0,
+        accent: typeof r.accent === 'number' && ACCENTS[r.accent] ? r.accent : 1,
+        welcomeLights: r.welcomeLights !== false,
+        wantWeather: r.wantWeather !== false,
+        wantFuel: r.wantFuel !== false,
+        shortcuts: shortcuts.length ? shortcuts : ['wheel', 'android', 'web', 'naver', 'news'],
+        carplaySize: r.carplaySize === 'oem' ? 'oem' : 'full',
+        dimMapOn: r.dimMapOn !== false,
+        dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
+        dimChip: r.dimChip === 1 ? 1 : 0, // 0: Processor, 1: Video chip
+        dimGauge: r.dimGauge !== false,
+        hudEnabled: r.hudEnabled !== false,
+        navProvider: NAV_PROVIDERS[r.navProvider] ? r.navProvider : 'tmap',
+        musicProvider: MUSIC_PROVIDERS[r.musicProvider] ? r.musicProvider : 'melon',
+        cityId: CITIES.some(c => c.id === r.cityId) ? r.cityId : 'seoul',
+        fuelType: FUEL_TYPES[r.fuelType] ? r.fuelType : 'gasoline',
+      };
+    } catch {
+      return {
+        theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
+        wantWeather: true, wantFuel: true,
+        shortcuts: ['wheel', 'android', 'web', 'naver', 'news'],
+        carplaySize: 'full', dimMapOn: true, dimKind: 0, dimChip: 0, dimGauge: true, hudEnabled: true,
+        navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
+      };
+    }
+  }
+  const prefs = loadPrefs();
+  function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {} }
+
+  // --- Runtime State ---
+  let vState = 'home';          // 'home' (Sensus Play full) | 'carplay' (748x856 full CarPlay) | 'tile' (OEM 4-tile)
+  let page = 'home';            // 'home' | 'weather' | 'fuel' | 'car' | 'web' | 'android' | 'aa' | 'setup' | 'game' | 'waiting'
+  let setupTab = 0;             // 0: 테마, 1: 홈, 2: 연결, 3: 계기판, 4: 차량
+  let cpView = 'cp-dash';       // 'cp-dash' | 'cp-nav' | 'cp-music' | 'cp-apps'
+  let phoneConnected = true;
+  let offlineMode = false;
+  let doorWarning = false;
+  let calibrated = true;
+  let androidOn = false;
+  let androidDimMap = true;
+  let androidFps = 60;
+  let webSite = 'naver';
+  let webQuery = '';
+  let routeState = { ...ROUTES.office, key: 'office' };
+  let trackIdx = 0;
+  let playing = true;
+  let mediaSec = 58;
+  let toastTimer = null;
+  let externalStations = null;
+  let externalRangeKm = 482;
+  let externalAvgKmL = 11.4;
+
+  // Lights Off 5x5 grid
+  let lights = [];
+  let lightMoves = 0;
+  function resetLights() {
+    lights = Array(25).fill(false);
+    lightMoves = 0;
+    const seeds = [6, 12, 18, 10, 14];
+    seeds.forEach(idx => toggleLightRaw(idx));
+  }
+  function toggleLightRaw(idx) {
+    const r = Math.floor(idx / 5), c = idx % 5;
+    [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([nr, nc]) => {
+      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) lights[nr * 5 + nc] = !lights[nr * 5 + nc];
+    });
+  }
+  resetLights();
+
+  function getCity() { return CITIES.find(c => c.id === prefs.cityId) || CITIES[0]; }
+  function getStations() {
+    const add = (FUEL_TYPES[prefs.fuelType] || FUEL_TYPES.gasoline).add;
+    const baseList = externalStations && externalStations.length ? externalStations : DEFAULT_STATIONS;
+    return baseList.map(s => ({
+      idx: s.idx,
+      name: s.name,
+      brand: s.brand,
+      distKm: s.distKm,
+      price: (s.base || 1650) + add,
+    })).sort((a, b) => a.price - b.price);
+  }
+  function getNav() { return NAV_PROVIDERS[prefs.navProvider] || NAV_PROVIDERS.tmap; }
+  function getMusic() { return MUSIC_PROVIDERS[prefs.musicProvider] || MUSIC_PROVIDERS.melon; }
+
   function showToast(msg) {
     const el = document.getElementById('cockpitToast');
     if (!el) return;
@@ -231,38 +261,112 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  function renderQuickDockIcons() {
-    const dockEl = document.getElementById('sensusQuickDock');
-    if (!dockEl) return;
-    dockEl.style.gridTemplateColumns = `repeat(${prefs.dockApps.length}, minmax(0, 1fr))`;
-    dockEl.innerHTML = prefs.dockApps.map(q => `
-      <button class="qdock-btn" data-qapp="${q}" aria-label="${esc(getAppShortLabel(q))}">
-        <span class="qd-ico">${ICONS[q] || ICONS.store}</span>
-        <span class="qd-lbl">${esc(getAppShortLabel(q))}</span>
-      </button>`).join('');
-    dockEl.querySelectorAll('.qdock-btn[data-qapp]').forEach(b => {
-      b.addEventListener('click', () => {
-        if (b.dataset.qapp === 'home') openHome();
-        else openFull(b.dataset.qapp);
-      });
-    });
+  // Refined 2nd-gen Volvo XC90 3/4 SVG with optional Thor's Hammer DRL glow
+  function renderXc90Svg(isDay, lightsOn) {
+    const body = isDay ? '#3f4957' : '#2a3342';
+    const bodyHi = isDay ? '#657388' : '#4a5a72';
+    const glass = isDay ? '#1b2430' : '#0f1622';
+    const rim = isDay ? '#cbd5e1' : '#94a3b8';
+    const drl = lightsOn ? '#e0f2fe' : '#64748b';
+    const drlGlow = lightsOn ? 'filter="url(#drlGlow)"' : '';
+    return `<svg class="lv-car-svg" viewBox="0 0 360 148" fill="none" aria-label="Volvo XC90">
+      <defs>
+        <linearGradient id="xcBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${bodyHi}"/>
+          <stop offset="52%" stop-color="${body}"/>
+          <stop offset="100%" stop-color="#141a24"/>
+        </linearGradient>
+        <filter id="drlGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="2.8" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <ellipse cx="182" cy="132" rx="146" ry="9" fill="${isDay ? 'rgba(15,23,42,0.16)' : 'rgba(0,0,0,0.52)'}"/>
+      <path d="M40 100 L44 62 Q47 45 64 41 L188 37 Q216 37 242 54 L260 66 L312 72 Q325 74 326 88 L326 112 Q324 118 314 118 L292 118 L70 118 L46 116 Q39 114 40 100 Z" fill="url(#xcBody)" stroke="${isDay ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.22)'}" stroke-width="1.2"/>
+      <path d="M58 67 L64 49 Q66 44 76 44 L182 42 Q208 42 232 58 L242 66 L58 68 Z" fill="${glass}" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+      <line x1="118" y1="43" x2="116" y2="67" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+      <line x1="176" y1="42" x2="178" y2="66" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+      <path d="M52 80 L306 78" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+      <path d="M62 104 L288 104" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <path d="M300 81 L322 81" stroke="${drl}" stroke-width="3" stroke-linecap="round" ${drlGlow}/>
+      <path d="M311 76 L311 86" stroke="${drl}" stroke-width="2.2" stroke-linecap="round" ${drlGlow}/>
+      <path d="M40 50 L44 50 L44 96 L38 96 Q38 80 40 50 Z" fill="#ef4444" opacity="${lightsOn ? '0.92' : '0.45'}"/>
+      <g>
+        <circle cx="96" cy="116" r="23" fill="#0d1117" stroke="#334155" stroke-width="2"/>
+        <circle cx="96" cy="116" r="14.5" fill="#1e293b" stroke="${rim}" stroke-width="2.2"/>
+        <circle cx="96" cy="116" r="3.8" fill="${rim}"/>
+        <circle cx="270" cy="116" r="23" fill="#0d1117" stroke="#334155" stroke-width="2"/>
+        <circle cx="270" cy="116" r="14.5" fill="#1e293b" stroke="${rim}" stroke-width="2.2"/>
+        <circle cx="270" cy="116" r="3.8" fill="${rim}"/>
+      </g>
+    </svg>`;
   }
 
-  function syncCockpitScreens() {
-    const tr = TRACKS[trackIdx];
-    const hud = document.getElementById('hudFrame');
-    if (!hud) return;
-    hud.classList.toggle('off', !hudEnabled);
-    document.getElementById('hudLimit').textContent = routeState.limit;
-    document.getElementById('hudSpeed').textContent = routeState.speed;
-    document.getElementById('hudArrow').innerHTML = turnSvg(routeState.arrow);
-    document.getElementById('hudDist').textContent = routeState.dist.split(' ')[0];
-    document.getElementById('hudRoad').textContent = routeState.name;
+  function renderMapSvg() {
+    const [c1, c2, c3] = getNav().route;
+    return `<svg class="tmap-svg" viewBox="0 0 420 340" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="spMapBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#091122"/><stop offset="100%" stop-color="#0e1a32"/></linearGradient>
+        <linearGradient id="spRoute" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="${c1}"/><stop offset="55%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></linearGradient>
+      </defs>
+      <rect width="420" height="340" fill="url(#spMapBg)"/>
+      <path d="M-20 112 Q120 78 240 120 T440 100 L440 144 Q320 164 230 150 T-20 148 Z" fill="#12274a" opacity="0.88"/>
+      <rect x="24" y="182" width="90" height="58" rx="14" fill="#0f2928" opacity="0.5"/>
+      <rect x="298" y="198" width="96" height="68" rx="16" fill="#0f2928" opacity="0.46"/>
+      <g stroke="#1c2e4c" stroke-width="4" stroke-linecap="round"><path d="M0 210 L420 202"/><path d="M0 278 L420 272"/><path d="M98 0 L84 340"/><path d="M210 0 L218 340"/><path d="M332 0 L316 340"/></g>
+      <g stroke="#294066" stroke-width="7" stroke-linecap="round"><path d="M0 168 L420 158"/><path d="M180 0 L196 340"/></g>
+      <path d="M192 342 L192 206 Q192 162 238 160 L358 156 Q378 154 374 128 L352 44" fill="none" stroke="url(#spRoute)" stroke-width="9" stroke-linecap="round" opacity="0.95"/>
+      <path d="M192 342 L192 206 Q192 162 238 160 L358 156 Q378 154 374 128 L352 44" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-dasharray="6 10" stroke-linecap="round"/>
+      <circle cx="352" cy="44" r="9.5" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
+      <g transform="translate(192,208)"><circle r="17" fill="rgba(59,130,246,0.22)"/><circle r="10" fill="${c2}" stroke="#ffffff" stroke-width="2.5"/><polygon points="0,-6 4.5,4.5 0,2 -4.5,4.5" fill="${getNav().text}"/></g>
+    </svg>`;
+  }
 
-    // Authentic OEM speed gauge & tachometer (RPM + Gear D)
+  // --- Apply Theme + Sync HUD & 12.3" DIM ---
+  function syncScreens() {
+    const screen = document.querySelector('.sensus-screen');
+    const isDay = prefs.theme === 'day';
+    if (screen) {
+      screen.classList.toggle('theme-day', isDay);
+      const a = ACCENTS[prefs.accent] || ACCENTS[1];
+      screen.style.setProperty('--sp-main', isDay ? a.day : a.night);
+      screen.style.setProperty('--sp-main-text', isDay ? a.dayText : a.nightText);
+      screen.style.setProperty('--sp-main-text2', isDay ? a.dayText2 : a.nightText2);
+    }
+
+    // Outside mode bar
+    document.querySelectorAll('.seg-btn[data-vstate]').forEach(b => b.classList.toggle('active', b.dataset.vstate === vState));
+    const btnTheme = document.getElementById('btnSimTheme');
+    if (btnTheme) {
+      btnTheme.textContent = isDay ? '주간' : '야간';
+      btnTheme.classList.toggle('active-dark', !isDay);
+    }
+    const btnPhone = document.getElementById('btnSimPhone');
+    if (btnPhone) {
+      btnPhone.textContent = phoneConnected ? 'iPhone 연결' : '미연결';
+      btnPhone.classList.toggle('offline', !phoneConnected);
+    }
+    const connBadge = document.getElementById('simConnBadge');
+    if (connBadge) {
+      connBadge.textContent = offlineMode ? '오프라인' : (phoneConnected ? '카링킷 · LTE' : 'iPhone 대기 · LTE');
+    }
+
+    // HUD (speed limit + speed + turn-by-turn ONLY)
+    const hud = document.getElementById('hudFrame');
+    if (hud) {
+      hud.classList.toggle('off', !prefs.hudEnabled);
+      document.getElementById('hudLimit').textContent = routeState.limit;
+      document.getElementById('hudSpeed').textContent = routeState.speed;
+      document.getElementById('hudArrow').innerHTML = turnSvg(routeState.arrow);
+      document.getElementById('hudDist').textContent = routeState.dist.split(' ')[0];
+      document.getElementById('hudRoad').textContent = routeState.name;
+    }
+
+    // 12.3" DIM
     const speedNum = Number(routeState.speed) || 58;
     const rpmVal = (1.1 + speedNum * 0.013).toFixed(1);
-    document.getElementById('dimSpeed').textContent = speedNum;
+    const dimSpeed = document.getElementById('dimSpeed');
+    if (dimSpeed) dimSpeed.textContent = speedNum;
     const speedArc = document.querySelector('.gauge-fill.blue');
     if (speedArc) speedArc.style.strokeDashoffset = String(Math.max(40, Math.round(264 - (speedNum / 220) * 264)));
     const rpmEl = document.getElementById('dimRpm');
@@ -270,491 +374,915 @@
     const rpmArc = document.getElementById('dimRpmArc');
     if (rpmArc) rpmArc.style.strokeDashoffset = String(Math.max(44, Math.round(264 - (Number(rpmVal) / 7) * 264)));
 
-    // Center 640x480 DIM area: Map+Turn / Map / Media (NowPlaying) / Off
     const dimMap = document.getElementById('dimMapArea');
-    const dimOff = document.getElementById('dimOffMsg');
-    const dimTurn = document.getElementById('dimTurnPill');
-    const dimEta = document.getElementById('dimEta');
-    const dimMedia = document.getElementById('dimMediaCard');
-    const dimSvg = dimMap.querySelector('svg');
-    if (dimMode === 'off') {
-      dimSvg.style.opacity = '0.08'; dimTurn.style.display = 'none'; dimEta.style.display = 'none';
-      if (dimMedia) dimMedia.style.display = 'none';
-      dimOff.style.display = 'flex';
-    } else if (dimMode === 'media') {
-      dimSvg.style.opacity = '0'; dimTurn.style.display = 'none'; dimEta.style.display = 'none'; dimOff.style.display = 'none';
-      if (dimMedia) {
-        dimMedia.style.display = 'flex';
-        const art = document.getElementById('dimMcArt');
-        if (art) { art.style.background = tr.grad; art.textContent = tr.short; }
-        document.getElementById('dimMcTitle').textContent = tr.title;
-        document.getElementById('dimMcArtist').textContent = tr.artist;
+    if (dimMap) {
+      const svg = dimMap.querySelector('svg');
+      const turnPill = document.getElementById('dimTurnPill');
+      const eta = document.getElementById('dimEta');
+      const gaugeCard = document.getElementById('dimGaugeCard');
+      const offMsg = document.getElementById('dimOffMsg');
+      const stops = document.querySelectorAll('#dimRouteGrad stop');
+      if (stops.length === 2) {
+        stops[0].setAttribute('stop-color', getNav().route[0]);
+        stops[1].setAttribute('stop-color', getNav().route[2]);
       }
-    } else if (dimMode === 'map') {
-      dimSvg.style.opacity = '1'; dimTurn.style.display = 'none'; dimEta.style.display = 'none';
-      if (dimMedia) dimMedia.style.display = 'none';
-      dimOff.style.display = 'none';
-    } else {
-      dimSvg.style.opacity = '1'; dimTurn.style.display = 'inline-flex'; dimEta.style.display = 'block';
-      if (dimMedia) dimMedia.style.display = 'none';
-      dimOff.style.display = 'none';
+      document.getElementById('dimTurnArrow').textContent = routeState.arrow;
+      document.getElementById('dimTurnDist').textContent = routeState.dist.split(' ')[0];
+      document.getElementById('dimTurnRoad').textContent = routeState.name;
+      eta.textContent = routeState.eta;
+      turnPill.classList.remove('turn-only');
+
+      if (prefs.dimMapOn) {
+        if (gaugeCard) gaugeCard.style.display = 'none';
+        offMsg.style.display = 'none';
+        if (prefs.dimKind === 0) {
+          svg.style.opacity = '1';
+          turnPill.style.display = 'inline-flex';
+          eta.style.display = 'block';
+        } else if (prefs.dimKind === 1) {
+          svg.style.opacity = '1';
+          turnPill.style.display = 'none';
+          eta.style.display = 'none';
+        } else {
+          svg.style.opacity = '0.08';
+          turnPill.style.display = 'inline-flex';
+          turnPill.classList.add('turn-only');
+          eta.style.display = 'none';
+        }
+      } else if (prefs.dimGauge) {
+        svg.style.opacity = '0';
+        turnPill.style.display = 'none';
+        eta.style.display = 'none';
+        offMsg.style.display = 'none';
+        if (gaugeCard) {
+          gaugeCard.style.display = 'flex';
+          const gr = document.getElementById('dimGcRange');
+          const ge = document.getElementById('dimGcEcon');
+          if (gr) gr.innerHTML = `${externalRangeKm}<small>km</small>`;
+          if (ge) ge.innerHTML = `${externalAvgKmL.toFixed(1)}<small>km/L</small>`;
+        }
+      } else {
+        svg.style.opacity = '0.06';
+        turnPill.style.display = 'none';
+        eta.style.display = 'none';
+        if (gaugeCard) gaugeCard.style.display = 'none';
+        offMsg.style.display = 'flex';
+      }
     }
-
-    document.getElementById('dimTurnArrow').textContent = routeState.arrow;
-    document.getElementById('dimTurnDist').textContent = routeState.dist.split(' ')[0];
-    document.getElementById('dimTurnRoad').textContent = routeState.name;
-    document.getElementById('dimEta').textContent = routeState.eta;
-
-    const nav = getNavMeta();
-    const dimRouteStops = document.querySelectorAll('#dimRouteGrad stop');
-    if (dimRouteStops.length === 2) {
-      dimRouteStops[0].setAttribute('stop-color', nav.routeStroke[0]);
-      dimRouteStops[1].setAttribute('stop-color', nav.routeStroke[2]);
-    }
-
-    document.querySelectorAll('.seg-btn[data-wmode]').forEach(b => b.classList.toggle('active', b.dataset.wmode === windowMode));
-    document.querySelectorAll('.qdock-btn[data-qapp]').forEach(b => {
-      const q = b.dataset.qapp;
-      const active = (windowMode === 'home' && q === 'home') || (windowMode === 'full' && fullApp === q) || (windowMode === 'split' && (splitTopApp === q || splitBottomApp === q));
-      b.classList.toggle('active', active);
-    });
   }
 
-  function setRouteByStation(station) {
-    routeState = {
-      key: 'nearestFuel',
-      name: station.name,
-      dist: `${Number(station.distKm).toFixed(1)}km`,
-      road: station.brand,
-      eta: `${Math.max(3, Math.round(station.distKm * 3))}분 · ${Number(station.distKm).toFixed(1)}km`,
-      limit: 60,
-      speed: 48,
-      arrow: '↱',
-    };
-    syncCockpitScreens();
-    renderSensusViewport();
-    showToast(`${station.name} 경로 안내를 시작합니다.`);
-  }
-
-  function openHome() { windowMode = 'home'; syncCockpitScreens(); renderSensusViewport(); }
-  function openFull(appId) { fullApp = APP_META[appId] && appId !== 'split' ? appId : 'melon'; windowMode = 'full'; syncCockpitScreens(); renderSensusViewport(); }
-  function openSplit(topApp, bottomApp) {
-    if (topApp) splitTopApp = topApp;
-    if (bottomApp) splitBottomApp = bottomApp;
-    if (splitTopApp === splitBottomApp) splitBottomApp = splitTopApp === 'melon' ? 'tmap' : 'melon';
-    windowMode = 'split';
-    syncCockpitScreens();
-    renderSensusViewport();
-  }
-
-  function renderMapSvg() {
-    const nav = getNavMeta();
-    const [c1, c2, c3] = nav.routeStroke;
-    return `<svg class="tmap-svg" viewBox="0 0 420 340" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="tmapBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#091122"/><stop offset="100%" stop-color="#0E1A32"/></linearGradient>
-        <linearGradient id="tmapRoadGlow" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="${c1}"/><stop offset="55%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></linearGradient>
-      </defs>
-      <rect width="420" height="340" fill="url(#tmapBg)"/>
-      <path d="M-20 112 Q120 78 240 120 T440 100 L440 144 Q320 164 230 150 T-20 148 Z" fill="#12274A" opacity="0.88"/>
-      <rect x="24" y="182" width="90" height="58" rx="14" fill="#0F2928" opacity="0.5"/>
-      <rect x="298" y="198" width="96" height="68" rx="16" fill="#0F2928" opacity="0.46"/>
-      <g stroke="#1C2E4C" stroke-width="4" stroke-linecap="round"><path d="M0 210 L420 202"/><path d="M0 278 L420 272"/><path d="M98 0 L84 340"/><path d="M210 0 L218 340"/><path d="M332 0 L316 340"/></g>
-      <g stroke="#294066" stroke-width="7" stroke-linecap="round"><path d="M0 168 L420 158"/><path d="M180 0 L196 340"/></g>
-      <path d="M192 342 L192 206 Q192 162 238 160 L358 156 Q378 154 374 128 L352 44" fill="none" stroke="url(#tmapRoadGlow)" stroke-width="9" stroke-linecap="round" opacity="0.95"/>
-      <path d="M192 342 L192 206 Q192 162 238 160 L358 156 Q378 154 374 128 L352 44" fill="none" stroke="#E0F2FE" stroke-width="2" stroke-dasharray="6 10" stroke-linecap="round"/>
-      <circle cx="352" cy="44" r="9.5" fill="#F43F5E" stroke="#FFFFFF" stroke-width="2.5"/>
-      <g transform="translate(192,208)"><circle r="17" fill="rgba(59,130,246,0.22)"/><circle r="10" fill="${c2}" stroke="#FFFFFF" stroke-width="2.5"/><polygon points="0,-6 4.5,4.5 0,2 -4.5,4.5" fill="${nav.iconColor}"/></g>
-    </svg>`;
-  }
-
-  function renderWindowHead(appId, isFull) {
-    const rightBtns = isFull
-      ? `<button class="win-btn" data-act-split="${appId}">${ICONS.split}<span>분할</span></button><button class="win-btn" data-act-home="1">${ICONS.home}<span>홈</span></button>`
-      : `<button class="win-btn icon-only" data-expand-app="${appId}" aria-label="전체화면">${ICONS.expand}</button>`;
-    return `<div class="win-bar"><strong>${esc(getAppLabel(appId))}</strong><div class="win-actions">${rightBtns}</div></div>`;
-  }
-
-  function renderTmapBody(isFull) {
-    const nav = getNavMeta();
-    const provBar = isFull ? `<div class="prov-bar">${Object.entries(NAV_PROVIDERS).map(([k, v]) =>
-      `<button class="prov-pill ${prefs.navProvider === k ? 'on' : ''}" style="--pcol:${v.accent};--ptxt:${v.textOnBtn}" data-nav-prov="${k}">${esc(v.label)}</button>`
-    ).join('')}</div>` : '';
-    return `${provBar}<div class="tmap-wrap ${isFull ? 'full' : 'compact'}">${renderMapSvg()}
-      <div class="tmap-turn-card"><div class="turn-icon" style="background:${nav.color};color:${nav.iconColor}">${turnSvg(routeState.arrow)}</div><div class="turn-text"><div class="turn-dist">${esc(routeState.dist)}</div><div class="turn-road">${esc(routeState.road)}</div></div>
-      <div class="tmap-spd-inline"><span class="spd-lim sm">${routeState.limit}</span><strong class="tabular-nums">${routeState.speed}</strong></div></div>
-      <div class="tmap-chips">
-        <button class="tmap-chip ${routeState.key === 'office' ? 'active' : ''}" data-dest="office">회사</button>
-        <button class="tmap-chip ${routeState.key === 'home' ? 'active' : ''}" data-dest="home">자택</button>
-        <button class="tmap-chip ${routeState.key === 'pangyo' ? 'active' : ''}" data-dest="pangyo">판교</button>
-        <button class="tmap-chip ${routeState.key === 'nearestFuel' ? 'active' : ''}" data-dest="nearestFuel">주유소</button>
+  // --- Subpage Header Helper ---
+  function subHead(title, backPage = 'home') {
+    return `<div class="lv-sub-head">
+      <div class="lv-sub-left">
+        <button class="lv-back-btn" data-go-page="${backPage}" aria-label="뒤로">${ICONS.back}</button>
+        <h4>${esc(title)}</h4>
       </div>
-      <div class="tmap-eta-bar"><strong>${esc(routeState.name)}</strong><span>${esc(routeState.eta)}</span></div></div>`;
-  }
-
-  function renderMelonBody(isFull) {
-    const tr = TRACKS[trackIdx];
-    const mus = getMusicMeta();
-    const pct = Math.min(100, (melonSec / tr.dur) * 100);
-    const lyricIdx = Math.min(tr.lyrics.length - 1, Math.floor((melonSec / tr.dur) * tr.lyrics.length));
-    const provStyle = `--mglow:${tr.glow};--maccent:${mus.accent};--mtxt:${mus.textOnBtn};`;
-    if (!isFull) {
-      return `<div class="melon-compact" style="${provStyle}">
-        <div class="melon-top"><div class="melon-cover" style="background:${tr.grad};">${esc(tr.short)}</div>
-          <div class="melon-info"><div class="melon-title">${esc(tr.title)}</div><div class="melon-artist">${esc(tr.artist)}</div></div>
-          <div class="melon-ctrl"><button class="m-btn" data-m-act="prev" aria-label="이전 곡">${ICONS.prev}</button><button class="m-btn play" data-m-act="play" aria-label="재생">${melonPlaying ? ICONS.pause : ICONS.play}</button><button class="m-btn" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button></div>
-        </div>
-        <div class="melon-prog"><span class="js-mcur">${fmtTime(melonSec)}</span><div class="prog-bar"><div class="prog-fill js-mfill" style="width:${pct}%;"></div></div><span>${fmtTime(tr.dur)}</span></div>
-        <div class="deck-chips">${['TOP 100', '드라이브', '보관함'].map(p => `<button class="d-chip ${melonList === p ? 'active' : ''}" data-pl="${p}">${p}</button>`).join('')}</div>
-      </div>`;
-    }
-    const provBar = `<div class="prov-bar">${Object.entries(MUSIC_PROVIDERS).map(([k, v]) =>
-      `<button class="prov-pill ${prefs.musicProvider === k ? 'on' : ''}" style="--pcol:${v.accent};--ptxt:${v.textOnBtn}" data-mus-prov="${k}">${esc(v.short)}</button>`
-    ).join('')}</div>`;
-    return `${provBar}<div class="melon-full" style="${provStyle}">
-      <div class="mf-hero"><div class="mf-cover" style="background:${tr.grad};">${esc(tr.short)}</div><div class="mf-meta"><div class="mf-title">${esc(tr.title)}</div><div class="mf-artist">${esc(tr.artist)}</div></div></div>
-      <div class="lyrics-box">${tr.lyrics.map((l, i) => `<div class="lyric-line ${i === lyricIdx ? 'active' : ''}">${esc(l)}</div>`).join('')}</div>
-      <div class="melon-prog"><span class="js-mcur">${fmtTime(melonSec)}</span><div class="prog-bar"><div class="prog-fill js-mfill" style="width:${pct}%;"></div></div><span>${fmtTime(tr.dur)}</span></div>
-      <div class="mf-controls"><button class="m-btn lg" data-m-act="prev" aria-label="이전 곡">${ICONS.prev}</button><button class="m-btn play lg" data-m-act="play" aria-label="재생">${melonPlaying ? ICONS.pause : ICONS.play}</button><button class="m-btn lg" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button></div>
-      <div class="deck-chips">${['TOP 100', '드라이브', '보관함'].map(p => `<button class="d-chip ${melonList === p ? 'active' : ''}" data-pl="${p}">${p}</button>`).join('')}</div>
-      <div class="mf-playlist">${TRACKS.map((t, i) => `<button class="mf-track ${i === trackIdx ? 'active' : ''}" data-track-idx="${i}"><span class="mf-tdot" style="background:${t.grad};"></span><span class="mf-tname"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span><span class="mf-tdur tabular-nums">${fmtTime(t.dur)}</span></button>`).join('')}</div>
+      <span class="lv-sub-clock js-lv-clock">${kstTime()}</span>
     </div>`;
   }
 
-  function renderWebBody() {
-    const site = WEB_SITES[webSite] || WEB_SITES.naver;
-    return `<div class="web-surface">
-      <div class="web-url-bar"><span class="web-ico">${ICONS.lock}</span><span class="web-url">${esc(site.domain)}</span><span class="web-ico">${ICONS.reload}</span></div>
-      <div class="web-tabs">${Object.entries(WEB_SITES).map(([k, v]) => `<button class="web-tab ${webSite === k ? 'active' : ''}" data-wsite="${k}">${esc(v.name)}</button>`).join('')}</div>
-      <div class="web-canvas">${site.html(simState.weather)}</div>
-    </div>`;
-  }
+  // --- Page Renderers ---
+  function renderHome() {
+    const city = getCity();
+    const stations = getStations();
+    const cheapest = stations[0];
+    const fuelLabel = (FUEL_TYPES[prefs.fuelType] || FUEL_TYPES.gasoline).label;
+    const isDay = prefs.theme === 'day';
+    const noteText = !phoneConnected
+      ? 'iPhone 연결 후 전체화면 CarPlay가 실행됩니다'
+      : prefs.carplaySize === 'oem'
+        ? '전체화면 적용을 위해 케이블 재연결이 필요합니다'
+        : '';
 
-  function renderMediaBody(isFull) {
-    const src = MEDIA_SOURCES[mediaSource] || MEDIA_SOURCES.netflix;
-    const pct = Math.min(100, (mediaSec / src.dur) * 100);
-    return `<div class="media-surface">
-      <div class="web-tabs">${Object.entries(MEDIA_SOURCES).map(([k, v]) => `<button class="media-tab ${mediaSource === k ? 'active' : ''}" data-msrc="${k}">${esc(v.label)}</button>`).join('')}</div>
-      <div class="cinema-stage" style="background:${src.grad};">
-        <div class="cinema-center"><button class="cinema-play-btn" id="btnMediaPlay" aria-label="재생">${mediaPlaying ? ICONS.pause : ICONS.play}</button><div class="cinema-title">${esc(src.title)}</div><div class="cinema-sub">${esc(src.sub)}</div></div>
-        <div class="cinema-prog"><span class="js-vcur">${fmtTime(mediaSec)}</span><div class="prog-bar"><div class="prog-fill red js-vfill" style="width:${pct}%;"></div></div><span>${fmtTime(src.dur)}</span></div>
+    return `<div class="lv-home">
+      ${doorWarning ? `<button class="lv-alarm" data-go-page="car"><span class="lv-alarm-dot"></span><span>운전석 도어 열림 · 탭하여 확인</span>${ICONS.fwd}</button>` : ''}
+
+      <div class="lv-top-row">
+        <span class="lv-clock js-lv-clock" id="spHomeClock">${kstTime()}</span>
+        <button class="lv-status-btn" data-go-page="car">
+          <span class="lv-status-dot ${doorWarning ? 'warn' : ''}"></span>
+          <span>${doorWarning ? '도어 열림' : '모든 도어 닫힘'}</span>
+        </button>
+        <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정">${ICONS.gear}</button>
       </div>
-      ${isFull ? `<div class="media-grid">
-        <button class="media-thumb ${mediaSource === 'netflix' ? 'active' : ''}" data-msrc="netflix"><strong>넷플릭스</strong><span>흑백요리사</span></button>
-        <button class="media-thumb ${mediaSource === 'tving' ? 'active' : ''}" data-msrc="tving"><strong>티빙</strong><span>환승연애·KBO</span></button>
-        <button class="media-thumb ${mediaSource === 'youtube' ? 'active' : ''}" data-msrc="youtube"><strong>유튜브</strong><span>서울 4K</span></button>
+
+      ${(prefs.wantWeather || prefs.wantFuel) ? `<div class="lv-chip-row">
+        ${prefs.wantWeather ? `<button class="lv-pill" data-go-page="weather">${ICONS.sun}<span>${city.temp.toFixed(1)}° ${esc(city.sky)} · 미세 ${esc(city.pmText)}</span></button>` : '<span></span>'}
+        ${prefs.wantFuel && cheapest ? `<button class="lv-pill" data-go-page="fuel">${ICONS.fuel}<span>${esc(fuelLabel)} ${fmtWon(cheapest.price)}</span></button>` : ''}
+      </div>` : ''}
+
+      <button class="lv-car-stage" data-go-page="car" aria-label="내 차 상태 보기">
+        <span class="lv-car-glow" aria-hidden="true"></span>
+        ${renderXc90Svg(isDay, prefs.welcomeLights)}
+        ${noteText ? `<span class="lv-car-note">${esc(noteText)}</span>` : ''}
+      </button>
+
+      <div class="lv-dual-row">
+        <button class="lv-cta-card primary" data-act="open-carplay">
+          <div class="lv-cta-text">
+            <strong>CarPlay</strong>
+            <span>${phoneConnected ? 'iPhone 연결됨 · 전체화면' : 'iPhone 연결 대기'}</span>
+          </div>
+          <span class="lv-cta-circle">${ICONS.fwd}</span>
+        </button>
+        <button class="lv-cta-card" data-go-page="car">
+          <div class="lv-cta-text">
+            <div class="lv-range-wrap"><span class="lv-range-num">${externalRangeKm}</span><span class="lv-range-unit">km</span></div>
+            <span>주행 가능 · ${externalAvgKmL.toFixed(1)} km/L</span>
+          </div>
+          <span class="lv-chevron">${ICONS.fwd}</span>
+        </button>
+      </div>
+
+      ${prefs.shortcuts.length ? `<div class="lv-bar" style="grid-template-columns:repeat(${prefs.shortcuts.length},minmax(0,1fr));">
+        ${prefs.shortcuts.map(id => {
+          const m = SHORTCUT_META[id];
+          const dot = (id === 'wheel' && prefs.dimMapOn) || (id === 'android' && androidOn);
+          return `<button class="lv-bar-item" data-shortcut="${id}">
+            ${dot ? '<span class="lv-bar-dot"></span>' : ''}
+            ${ICONS[m.icon]}
+            <span>${esc(m.label)}</span>
+          </button>`;
+        }).join('')}
       </div>` : ''}
     </div>`;
   }
 
-  function renderKoreaBody(isFull) {
-    const w = simState.weather;
-    const stations = simState.fuel.stations.slice(0, isFull ? 5 : 2);
-    const sHtml = stations.map(s => `<div class="fuel-mini-row"><span class="fuel-st-info"><strong>${esc(s.name)}</strong><small>${esc(s.brand)} · ${Number(s.distKm).toFixed(1)}km</small></span><button data-stidx="${s.idx}">안내</button></div>`).join('');
-    return `<div class="korea-surface">
-      <div class="wf-card"><div><div class="wf-city">${esc(w.city)} · ${esc(w.text)}</div><div class="wf-meta">초미세 ${esc(w.pm25Text)} ${Math.round(w.pm25)} · 세차 지수 ${w.washScore}점</div></div><div class="wf-temp tabular-nums">${Number(w.temp).toFixed(1)}°</div></div>
-      <div class="fuel-mini-list">${sHtml}</div>
+  function renderWaiting() {
+    return `<div class="lv-subpage">
+      ${subHead('CarPlay 연결')}
+      <div class="lv-waiting">
+        <div class="lv-waiting-ico">${ICONS.phone}</div>
+        <strong>iPhone 연결 대기 중</strong>
+        <p>하얀색 USB 포트(또는 무선 동글)에 iPhone이 연결되면 9인치 전체화면 CarPlay가 자동으로 실행됩니다.</p>
+        <div class="lv-waiting-acts">
+          <button class="lv-btn-sm primary" data-act="sim-connect-phone">지금 연결 시뮬레이션</button>
+          <button class="lv-btn-sm" data-go-page="home">대시보드</button>
+        </div>
+      </div>
     </div>`;
   }
 
-  function renderClusterBody() {
-    return `<div class="cluster-surface">
-      <div class="cust-section">
-        <div class="cust-label"><span>기본 내비게이션</span></div>
-        <div class="cust-pills">${Object.entries(NAV_PROVIDERS).map(([k, v]) =>
-          `<button class="cust-pill ${prefs.navProvider === k ? 'on' : ''}" data-nav-prov="${k}">${esc(v.label)}</button>`
-        ).join('')}</div>
+  function renderWeather() {
+    const c = getCity();
+    const hours = [
+      ['지금', c.temp, c.sky],
+      ['+1시간', c.temp + 0.4, c.sky],
+      ['+2시간', c.temp - 0.5, '구름 조금'],
+      ['+3시간', c.temp - 1.3, '구름 조금'],
+      ['+4시간', c.temp - 2.1, '맑음'],
+    ];
+    const days = [
+      ['오늘', c.sky, Math.round(c.temp - 3), Math.round(c.temp + 4), 22, 54],
+      ['내일', '맑음', Math.round(c.temp - 2), Math.round(c.temp + 5), 28, 56],
+      ['모레', '흐림', Math.round(c.temp - 1), Math.round(c.temp + 3), 34, 42],
+      ['수', '맑음', Math.round(c.temp - 4), Math.round(c.temp + 2), 14, 48],
+      ['목', '맑음', Math.round(c.temp - 2), Math.round(c.temp + 5), 26, 60],
+    ];
+    return `<div class="lv-subpage">
+      ${subHead('실시간 날씨')}
+      <div class="lv-city-bar">${CITIES.map(ct => `<button class="lv-chip-btn ${ct.id === c.id ? 'active' : ''}" data-city="${ct.id}">${esc(ct.name)}</button>`).join('')}</div>
+      <div class="lv-sub-scroll">
+        <div class="lv-wx-hero">
+          <span class="lv-wx-temp">${c.temp.toFixed(1)}°</span>
+          <div class="lv-wx-meta">
+            <strong>${esc(c.sky)}</strong>
+            <span>초미세먼지 ${esc(c.pmText)} (${Math.round(c.pm25)}㎍/㎥)</span>
+            <span>체감 ${(c.temp - 1.4).toFixed(1)}° · 세차 적합</span>
+          </div>
+        </div>
+        <div class="lv-wx-hours">${hours.map(([h, t, s]) => `<div class="lv-wx-h"><span>${h}</span><strong>${t.toFixed(0)}°</strong><span>${esc(s)}</span></div>`).join('')}</div>
+        <div class="lv-panel">${days.map(([d, s, lo, hi, l, w]) => `<div class="lv-wx-day"><strong>${d}</strong><span>${esc(s)}</span><div class="lv-wx-bar"><i style="left:${l}%;width:${w}%;"></i></div><span style="text-align:right;color:var(--sp-text2);">${lo}°</span><strong style="text-align:right;">${hi}°</strong></div>`).join('')}</div>
       </div>
-      <div class="cust-section">
-        <div class="cust-label"><span>기본 음악 앱</span></div>
-        <div class="cust-pills">${Object.entries(MUSIC_PROVIDERS).map(([k, v]) =>
-          `<button class="cust-pill ${prefs.musicProvider === k ? 'on' : ''}" data-mus-prov="${k}">${esc(v.label)}</button>`
-        ).join('')}</div>
-      </div>
-      <div class="cust-section">
-        <div class="cust-label"><span>하단 도크 구성</span><span>${prefs.dockApps.length - 1}/5 선택</span></div>
-        <div class="cust-pills">${DOCK_CANDIDATES.map(id => {
-          const on = prefs.dockApps.includes(id);
-          return `<button class="cust-pill ${on ? 'on' : ''}" data-dock-toggle="${id}">${on ? '✓ ' : ''}${esc(getAppShortLabel(id))}</button>`;
-        }).join('')}</div>
-      </div>
-      <div class="toggle-row"><span>계기판 중앙 표시</span><div class="pill-group">${[['map+turn','지도·안내'],['map','지도'],['media','미디어'],['off','끔']].map(([k, l]) => `<button class="mini-pill ${dimMode === k ? 'on' : ''}" data-dim="${k}">${l}</button>`).join('')}</div></div>
-      <div class="toggle-row"><span>전면 HUD 표시</span><button class="mini-pill ${hudEnabled ? 'on' : ''}" id="btnHudTog">${hudEnabled ? 'ON' : 'OFF'}</button></div>
     </div>`;
   }
 
-  function renderStoreBody() {
-    const apps = Array.isArray(window.__SP_CATALOG_APPS__) ? window.__SP_CATALOG_APPS__ : [];
-    const listHtml = apps.map(a => {
-      const id = String(a.id || '');
-      const on = installedIds.has(id);
-      return `<div class="sp-app-row"><div><strong>${esc(a.name)}</strong><span>v${esc(a.version)} · IHU ${esc((a.ihu || ['3.2']).join(', '))}</span></div><button class="sp-store-btn ${on ? 'installed' : ''}" data-store-toggle="${esc(id)}">${on ? '설치됨' : '설치'}</button></div>`;
-    }).join('');
-    return `<div class="sp-store"><div class="sp-store-list">${listHtml || '<div class="wf-meta">목록을 불러오는 중입니다.</div>'}</div></div>`;
+  function renderFuel() {
+    const stations = getStations();
+    return `<div class="lv-subpage">
+      ${subHead('주변 주유소')}
+      <div class="lv-seg">${Object.entries(FUEL_TYPES).map(([k, v]) => `<button class="${prefs.fuelType === k ? 'active' : ''}" data-fuel-type="${k}">${esc(v.label)}</button>`).join('')}</div>
+      <div class="lv-sub-scroll">
+        <div class="lv-panel">${stations.map(s => `
+          <div class="lv-fuel-row">
+            <div class="lv-fuel-info">
+              <strong>${esc(s.name)}</strong>
+              <span>${esc(s.brand)} · ${Number(s.distKm).toFixed(1)}km</span>
+            </div>
+            <div class="lv-fuel-right">
+              <span class="lv-fuel-price">${fmtWon(s.price)}</span>
+              <button class="lv-btn-sm primary" data-route-station="${s.idx}">경로 안내</button>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
   }
 
-  function renderAppSurface(appId, isFull) {
+  function renderCar() {
+    return `<div class="lv-subpage">
+      ${subHead('내 차 상태')}
+      <div class="lv-sub-scroll">
+        <div class="lv-car-hero-sm">${renderXc90Svg(prefs.theme === 'day', prefs.welcomeLights)}</div>
+        <div class="lv-kpi-grid">
+          <div class="lv-kpi-card"><span>주행 가능 거리</span><strong>${externalRangeKm} km</strong></div>
+          <div class="lv-kpi-card"><span>평균 연비</span><strong>${externalAvgKmL.toFixed(1)} km/L</strong></div>
+          <div class="lv-kpi-card"><span>도어 · 트렁크</span><strong class="${doorWarning ? 'warn' : 'good'}">${doorWarning ? '운전석 열림' : '5개 모두 닫힘'}</strong></div>
+          <div class="lv-kpi-card"><span>타이어 · 창문</span><strong class="good">${calibrated ? '정상' : '기준점 필요'}</strong></div>
+        </div>
+        <div class="lv-btn-pair">
+          <button class="lv-btn-sm ${doorWarning ? 'primary' : ''}" data-act="toggle-door">${doorWarning ? '도어 닫힘 복원' : '도어 알림 테스트'}</button>
+          <button class="lv-btn-sm" data-act="calibrate-car">기준점 저장</button>
+        </div>
+        <p class="lv-note-text">차량 상태 정보는 센서스 메모리에서 읽기 전용으로 수신하며 차량 제어 시스템에 영향을 주지 않습니다.</p>
+      </div>
+    </div>`;
+  }
+
+  function renderWeb() {
+    const site = WEB_SITES[webSite] || WEB_SITES.naver;
+    const city = getCity();
+    const items = webQuery
+      ? [
+          { t: `'${webQuery}' 검색 결과`, d: `m.naver.com — 관련 문서 및 위치 정보` },
+          { t: `${webQuery} 주차 · 운영 정보`, d: '실시간 영업 상태 및 내비 연동 안내' },
+        ]
+      : site.items(city);
+    return `<div class="lv-subpage">
+      ${subHead('내장 브라우저')}
+      <form class="lv-web-form" id="lvWebForm">
+        <input class="lv-web-input" id="lvWebInput" type="text" value="${esc(webQuery)}" placeholder="검색어 또는 주소 입력 (${esc(site.domain)})" />
+        <button class="lv-btn-sm primary" type="submit">이동</button>
+      </form>
+      <div class="lv-city-bar">${Object.entries(WEB_SITES).map(([k, v]) => `<button class="lv-chip-btn ${webSite === k && !webQuery ? 'active' : ''}" data-wsite="${k}">${esc(v.name)}</button>`).join('')}</div>
+      <div class="lv-web-canvas">
+        <div class="wb-brand ${site.brandCls}">${esc(webQuery ? 'NAVER 검색' : site.brand)}</div>
+        <div class="wb-list">${items.map(it => `<div class="wb-item"><strong>${esc(it.t)}</strong><span>${esc(it.d)}</span></div>`).join('')}</div>
+      </div>
+    </div>`;
+  }
+
+  function renderAndroid() {
+    return `<div class="lv-subpage">
+      ${subHead('Android Auto')}
+      <div class="lv-sub-scroll">
+        <div class="lv-panel">
+          <div class="lv-row lv-row-inline">
+            <div class="lv-row-info"><strong>내장 엔진 (Auto.exe)</strong><span>${androidOn ? '활성화됨 · 연결 대기 중' : '비활성화됨'}</span></div>
+            <button class="lv-toggle ${androidOn ? 'on' : ''}" data-act="toggle-aa" aria-label="Android Auto 켜기"></button>
+          </div>
+          <div class="lv-row lv-row-inline">
+            <div class="lv-row-info"><strong>계기판 실시간 지도 연동</strong><span>12.3인치 중앙 화면에 경로 표시</span></div>
+            <button class="lv-toggle ${androidDimMap ? 'on' : ''}" data-act="toggle-aa-map" aria-label="계기판 지도 연동"></button>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">주사율</div>
+            <div class="lv-seg">
+              <button class="${androidFps === 30 ? 'active' : ''}" data-aa-fps="30">30 fps</button>
+              <button class="${androidFps === 60 ? 'active' : ''}" data-aa-fps="60">60 fps</button>
+            </div>
+          </div>
+        </div>
+        <button class="lv-btn-sm primary" style="height:40px;border-radius:14px;" data-go-page="aa">Android Auto 화면 미리보기</button>
+        <p class="lv-note-text">안드로이드 스마트폰을 USB로 연결하면 별도 앱 설치 없이 전체화면 및 계기판 실시간 지도를 사용할 수 있습니다.</p>
+      </div>
+    </div>`;
+  }
+
+  function renderAaPreview() {
+    return `<div class="lv-subpage">
+      ${subHead('Android Auto', 'android')}
+      <div class="aa-surface">
+        <div class="aa-map">
+          ${renderMapSvg()}
+          <div class="cp-turn-card">
+            <div class="cp-turn-ico" style="background:#1d4ed8;color:#fff;">${turnSvg(routeState.arrow)}</div>
+            <div class="cp-turn-txt"><strong>${esc(routeState.dist)}</strong><span>${esc(routeState.road)}</span></div>
+          </div>
+        </div>
+        <div class="aa-dock">
+          <span>${kstTime()} · ${androidFps}fps</span>
+          <span>${androidDimMap ? '계기판 연동 ON' : '계기판 연동 OFF'}</span>
+          <button class="cp-exit-btn" data-go-page="home">대시보드</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderGame() {
+    const won = lights.every(x => !x);
+    return `<div class="lv-subpage">
+      ${subHead('라이트 오프')}
+      <div class="lv-sub-scroll" style="justify-content:center;">
+        <p class="lv-note-text" style="text-align:center;">${won ? `${lightMoves}회 만에 모두 껐습니다.` : `타일을 누르면 상하좌우가 함께 반전됩니다. · 이동 ${lightMoves}회`}</p>
+        <div class="lv-lights-grid">
+          ${lights.map((on, idx) => `<button class="lv-light-cell ${on ? 'on' : ''}" data-light="${idx}" aria-label="타일 ${idx + 1}"></button>`).join('')}
+        </div>
+        <button class="lv-btn-sm primary" style="height:38px;border-radius:13px;" data-act="reset-game">새 게임</button>
+      </div>
+    </div>`;
+  }
+
+  function renderSetup() {
+    const tabLabels = ['테마', '홈', '연결', '계기판', '차량'];
+    const isDay = prefs.theme === 'day';
     let body = '';
-    if (appId === 'tmap') body = renderTmapBody(isFull);
-    else if (appId === 'melon') body = renderMelonBody(isFull);
-    else if (appId === 'web') body = renderWebBody();
-    else if (appId === 'media') body = renderMediaBody(isFull);
-    else if (appId === 'korea') body = renderKoreaBody(isFull);
-    else if (appId === 'cluster') body = renderClusterBody();
-    else if (appId === 'store') body = renderStoreBody();
-    return `<div class="win-surface ${isFull ? 'is-full' : 'is-pane'}">${renderWindowHead(appId, isFull)}<div class="win-body">${body}</div></div>`;
-  }
 
-  function renderHomeLauncher() {
-    const w = simState.weather;
-    const tr = TRACKS[trackIdx];
-    const mus = getMusicMeta();
-    const appIds = ['tmap', 'melon', 'web', 'media', 'korea', 'cluster', 'split', 'store'];
-    return `<div class="home-launcher">
-      <div class="bento-map" data-open-app="tmap" role="button" tabindex="0">
-        ${renderMapSvg()}
-        <div class="bm-turn"><span class="bm-turn-ico" style="color:${getNavMeta().accent}">${turnSvg(routeState.arrow)}</span><strong>${esc(routeState.dist)}</strong><span>${esc(routeState.road)}</span></div>
-        <div class="bm-eta"><strong>${esc(routeState.name)}</strong><span>${esc(routeState.eta)}</span></div>
+    if (setupTab === 0) {
+      body = `<div class="lv-panel">
+        <div class="lv-row">
+          <div class="lv-row-title">화면 모드</div>
+          <div class="lv-seg">
+            <button class="${prefs.lookMode === 0 ? 'active' : ''}" data-look="0">차량 연동</button>
+            <button class="${prefs.lookMode === 1 ? 'active' : ''}" data-look="1">주간</button>
+            <button class="${prefs.lookMode === 2 ? 'active' : ''}" data-look="2">야간</button>
+          </div>
+        </div>
+        <div class="lv-row">
+          <div class="lv-row-title">포인트 색상</div>
+          <div class="lv-swatches">
+            ${ACCENTS.map((a, i) => `<button class="lv-swatch ${prefs.accent === i ? 'active' : ''}" data-accent="${i}">
+              <span class="lv-sw-ring"><i class="lv-sw-dot" style="background:${isDay ? a.day : a.night};"></i></span>
+              <span>${a.name}</span>
+            </button>`).join('')}
+          </div>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>웰컴 헤드램프</strong><span>대시보드 진입 시 LED 주간주행등 점등</span></div>
+          <button class="lv-toggle ${prefs.welcomeLights ? 'on' : ''}" data-pref="welcomeLights"></button>
+        </div>
+      </div>`;
+    } else if (setupTab === 1) {
+      body = `<div class="lv-panel">
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>상단 날씨 표시</strong><span>홈 상단에 현재 기온·미세먼지 표시</span></div>
+          <button class="lv-toggle ${prefs.wantWeather ? 'on' : ''}" data-pref="wantWeather"></button>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>상단 주유가 표시</strong><span>홈 상단에 주변 최저가 주유 가격 표시</span></div>
+          <button class="lv-toggle ${prefs.wantFuel ? 'on' : ''}" data-pref="wantFuel"></button>
+        </div>
+        <div class="lv-row">
+          <div class="lv-row-title">하단 바로가기 순서·선택 <small>${prefs.shortcuts.length}/6</small></div>
+          <div class="lv-sc-grid">
+            ${ALL_SHORTCUTS.map(id => {
+              const idx = prefs.shortcuts.indexOf(id);
+              const m = SHORTCUT_META[id];
+              return `<button class="lv-sc-btn ${idx >= 0 ? 'active' : ''}" data-toggle-sc="${id}">
+                ${idx >= 0 ? `<em class="lv-sc-ord">${idx + 1}</em>` : ''}
+                ${ICONS[m.icon]}
+                <span>${esc(m.label)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
       </div>
-      <div class="bento-row">
-        <div class="bento-card bento-music" data-open-app="melon" role="button" tabindex="0" style="--mglow:${tr.glow};--maccent:${mus.accent};--mtxt:${mus.textOnBtn};">
-          <div class="bm-m-top"><div class="bm-cover" style="background:${tr.grad};">${esc(tr.short)}</div><div class="bm-m-info"><strong>${esc(tr.title)}</strong><span>${esc(tr.artist)}</span></div></div>
-          <div class="bm-m-ctrl"><button class="bm-mini-btn play" data-m-act="play" aria-label="재생">${melonPlaying ? ICONS.pause : ICONS.play}</button><button class="bm-mini-btn" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button></div>
+      <p class="lv-note-text">번호는 홈 하단 바로가기 배치 순서입니다. 해제 후 다시 선택하면 맨 뒤로 이동합니다.</p>`;
+    } else if (setupTab === 2) {
+      body = `<div class="lv-panel">
+        <div class="lv-row">
+          <div class="lv-row-title">CarPlay 화면 크기</div>
+          <div class="lv-seg">
+            <button class="${prefs.carplaySize === 'full' ? 'active' : ''}" data-cpsize="full">9인치 전체화면</button>
+            <button class="${prefs.carplaySize === 'oem' ? 'active' : ''}" data-cpsize="oem">순정 기본 크기</button>
+          </div>
         </div>
-        <div class="bento-card bento-weather" data-open-app="korea" role="button" tabindex="0">
-          <div class="bw-top"><span class="bw-temp tabular-nums">${Number(w.temp).toFixed(1)}°</span><span class="bw-ico">${ICONS.korea}</span></div>
-          <div class="bw-bot"><strong>${esc(w.city)}</strong><span>${esc(w.text)} · 초미세 ${esc(w.pm25Text)}</span></div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>현재 출력 상태</strong><span>${prefs.carplaySize === 'full' ? '748 × 856 · 60fps 활성' : '748 × 480 · 순정 크기'}</span></div>
+          <span class="lv-status-badge ${prefs.carplaySize === 'full' ? '' : 'warn'}">${prefs.carplaySize === 'full' ? '전체화면' : '재연결 필요'}</span>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>iPhone (CarPlay)</strong><span>${phoneConnected ? '카링킷프로2 무선 연결됨' : '연결 대기 중'}</span></div>
+          <span class="lv-status-badge ${phoneConnected ? '' : 'warn'}">${phoneConnected ? '연결됨' : '미연결'}</span>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>Android Auto</strong><span>${androidOn ? '활성화됨' : '꺼짐'}</span></div>
+          <button class="lv-btn-sm" data-go-page="android">열기</button>
+        </div>
+      </div>`;
+    } else if (setupTab === 3) {
+      body = `<div class="lv-panel">
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>계기판 실시간 지도</strong><span>${prefs.dimMapOn ? '12.3인치 계기판 중앙에 투사 중' : '꺼짐'}</span></div>
+          <button class="lv-toggle ${prefs.dimMapOn ? 'on' : ''}" data-pref="dimMapOn"></button>
+        </div>
+        <div class="lv-row">
+          <div class="lv-row-title">표시 구성</div>
+          <div class="lv-seg">
+            <button class="${prefs.dimKind === 0 ? 'active' : ''}" data-dim-kind="0">지도·안내</button>
+            <button class="${prefs.dimKind === 1 ? 'active' : ''}" data-dim-kind="1">지도만</button>
+            <button class="${prefs.dimKind === 2 ? 'active' : ''}" data-dim-kind="2">다음 안내만</button>
+          </div>
+        </div>
+        <div class="lv-row">
+          <div class="lv-row-title">디코딩 방식</div>
+          <div class="lv-seg">
+            <button class="${prefs.dimChip === 0 ? 'active' : ''}" data-dim-chip="0">프로세서</button>
+            <button class="${prefs.dimChip === 1 ? 'active' : ''}" data-dim-chip="1">비디오 칩</button>
+          </div>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>지도 미사용 시 주행정보 표시</strong><span>주행 가능 거리 · 평균 연비 카드 표시</span></div>
+          <button class="lv-toggle ${prefs.dimGauge ? 'on' : ''}" data-pref="dimGauge"></button>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>전면 HUD 길안내 표시</strong><span>속도 · 제한속도 · 회전 화살표 투사</span></div>
+          <button class="lv-toggle ${prefs.hudEnabled ? 'on' : ''}" data-pref="hudEnabled"></button>
         </div>
       </div>
-      <div class="icon-grid-8">${appIds.map(id => {
-        const m = APP_META[id];
-        const icoCol = id === 'tmap' ? getNavMeta().iconColor : '#FFFFFF';
-        return `<button class="icon-tile" data-open-app="${id}"><span class="squircle" style="background:${getAppColor(id)};color:${icoCol}">${ICONS[m.icon]}</span><span class="icon-label">${esc(getAppLabel(id))}</span></button>`;
-      }).join('')}</div>
-    </div>`;
-  }
-
-  function renderSensusViewport() {
-    const vp = document.getElementById('spViewport');
-    if (!vp) return;
-    if (windowMode === 'home') vp.innerHTML = renderHomeLauncher();
-    else if (windowMode === 'full') vp.innerHTML = renderAppSurface(fullApp, true);
-    else {
-      const topFlex = splitRatio === '6:4' ? 1.45 : splitRatio === '4:6' ? 0.78 : 1;
-      const optHtml = (sel) => SPLIT_CHOICES.map(id => `<option value="${id}" ${id === sel ? 'selected' : ''}>${esc(getAppLabel(id))}</option>`).join('');
-      vp.innerHTML = `<div class="split-shell">
-        <div class="split-pane top" style="flex:${topFlex};">${renderAppSurface(splitTopApp, false)}</div>
-        <div class="split-bar">
-          <select class="split-sel" id="selSplitTop" aria-label="상단 앱">${optHtml(splitTopApp)}</select>
-          <button class="split-act-btn icon" id="btnSwapSplit" aria-label="상하 전환">${ICONS.swap}</button>
-          <button class="split-act-btn" id="btnRatioSplit" aria-label="화면 비율">${esc(splitRatio)}</button>
-          <select class="split-sel" id="selSplitBottom" aria-label="하단 앱">${optHtml(splitBottomApp)}</select>
+      <p class="lv-note-text">계기판 지도 설정은 상단 12.3인치 계기판 시뮬레이터에 즉시 반영됩니다.</p>`;
+    } else {
+      const c = getCity();
+      body = `<div class="lv-panel">
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>도어 · 창문 · 타이어 기준점</strong><span>${calibrated ? '정상 저장됨' : '재설정 필요'}</span></div>
+          <button class="lv-btn-sm" data-act="calibrate-car">다시 저장</button>
         </div>
-        <div class="split-pane bottom" style="flex:1;">${renderAppSurface(splitBottomApp, false)}</div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>날씨 · 주유 지역</strong><span>${esc(c.name)}</span></div>
+          <button class="lv-btn-sm" data-go-page="weather">변경</button>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>내 차량 이미지</strong><span>기본 XC90 (USB로 사용자 이미지 적용 가능)</span></div>
+          <span class="lv-status-badge">기본</span>
+        </div>
       </div>`;
     }
-    bindViewportEvents(vp);
+
+    return `<div class="lv-subpage">
+      ${subHead('설정')}
+      <div class="lv-tabs">${tabLabels.map((l, i) => `<button class="lv-tab ${setupTab === i ? 'active' : ''}" data-setup-tab="${i}">${l}</button>`).join('')}</div>
+      <div class="lv-sub-scroll">${body}</div>
+    </div>`;
   }
 
-  function bindViewportEvents(vp) {
-    vp.querySelectorAll('[data-open-app]').forEach(el => {
-      el.onclick = () => { if (el.dataset.openApp === 'split') openSplit(); else openFull(el.dataset.openApp); };
-    });
-    vp.querySelectorAll('[data-act-home]').forEach(b => b.onclick = () => openHome());
-    vp.querySelectorAll('[data-act-split]').forEach(b => b.onclick = () => openSplit(b.dataset.actSplit, b.dataset.actSplit === 'melon' ? 'tmap' : 'melon'));
-    vp.querySelectorAll('[data-expand-app]').forEach(b => b.onclick = () => openFull(b.dataset.expandApp));
+  // --- Full-Screen 9" Apple CarPlay (748x856) ---
+  function renderCarPlay() {
+    const nav = getNav();
+    const mus = getMusic();
+    const tr = TRACKS[trackIdx];
+    const pct = Math.min(100, (mediaSec / tr.dur) * 100);
+    const lyricIdx = Math.min(tr.lyrics.length - 1, Math.floor((mediaSec / tr.dur) * tr.lyrics.length));
 
-    const selTop = document.getElementById('selSplitTop'), selBot = document.getElementById('selSplitBottom');
-    const btnSwap = document.getElementById('btnSwapSplit'), btnRatio = document.getElementById('btnRatioSplit');
-    if (selTop) selTop.onchange = () => { splitTopApp = selTop.value; syncCockpitScreens(); renderSensusViewport(); };
-    if (selBot) selBot.onchange = () => { splitBottomApp = selBot.value; syncCockpitScreens(); renderSensusViewport(); };
-    if (btnSwap) btnSwap.onclick = () => { const t = splitTopApp; splitTopApp = splitBottomApp; splitBottomApp = t; syncCockpitScreens(); renderSensusViewport(); };
-    if (btnRatio) btnRatio.onclick = () => { splitRatio = splitRatio === '6:4' ? '5:5' : splitRatio === '5:5' ? '4:6' : '6:4'; renderSensusViewport(); };
+    const mapBlock = (cls) => `<div class="cp-map-card ${cls}">
+      ${renderMapSvg()}
+      <div class="cp-turn-card">
+        <div class="cp-turn-ico" style="background:${nav.color};color:${nav.text};">${turnSvg(routeState.arrow)}</div>
+        <div class="cp-turn-txt"><strong>${esc(routeState.dist)}</strong><span>${esc(routeState.road)}</span></div>
+      </div>
+      <div class="cp-prov-row">${Object.entries(NAV_PROVIDERS).map(([k, v]) => `<button class="cp-prov-pill ${prefs.navProvider === k ? 'on' : ''}" style="--pcol:${v.color};--ptxt:${v.text};" data-nav-prov="${k}">${esc(v.label)}</button>`).join('')}</div>
+      <div class="cp-dest-chips">
+        <button class="cp-dest-chip ${routeState.key === 'office' ? 'active' : ''}" data-dest="office">회사</button>
+        <button class="cp-dest-chip ${routeState.key === 'home' ? 'active' : ''}" data-dest="home">자택</button>
+        <button class="cp-dest-chip ${routeState.key === 'pangyo' ? 'active' : ''}" data-dest="pangyo">판교</button>
+        <button class="cp-dest-chip ${routeState.key === 'fuel' ? 'active' : ''}" data-dest="fuel">최저가 주유소</button>
+      </div>
+      <div class="cp-eta-bar"><strong>${esc(routeState.name)}</strong><span>${esc(routeState.eta)}</span></div>
+    </div>`;
 
-    vp.querySelectorAll('[data-dest]').forEach(b => b.onclick = () => {
-      const dest = b.dataset.dest;
-      if (dest === 'nearestFuel') {
-        const s0 = simState.fuel.stations[0];
-        if (s0) return setRouteByStation(s0);
-      }
-      if (ROUTES[dest]) { routeState = { ...ROUTES[dest], key: dest }; syncCockpitScreens(); renderSensusViewport(); }
-    });
-    vp.querySelectorAll('[data-m-act]').forEach(b => b.onclick = (e) => {
-      e.stopPropagation();
-      const act = b.dataset.mAct;
-      if (act === 'prev') { trackIdx = (trackIdx - 1 + TRACKS.length) % TRACKS.length; melonSec = 0; }
-      else if (act === 'next') { trackIdx = (trackIdx + 1) % TRACKS.length; melonSec = 0; }
-      else melonPlaying = !melonPlaying;
-      syncCockpitScreens();
-      renderSensusViewport();
-    });
-    vp.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => {
-      melonList = b.dataset.pl;
-      trackIdx = (trackIdx + 1) % TRACKS.length;
-      melonSec = 24;
-      syncCockpitScreens();
-      renderSensusViewport();
-    });
-    vp.querySelectorAll('[data-track-idx]').forEach(b => b.onclick = () => {
-      trackIdx = Number(b.dataset.trackIdx);
-      melonSec = 0;
-      melonPlaying = true;
-      syncCockpitScreens();
-      renderSensusViewport();
-    });
-    vp.querySelectorAll('[data-wsite]').forEach(b => b.onclick = () => { webSite = b.dataset.wsite; renderSensusViewport(); });
-    vp.querySelectorAll('[data-msrc]').forEach(b => b.onclick = () => { mediaSource = b.dataset.msrc; mediaSec = 18; mediaPlaying = true; renderSensusViewport(); });
-    const btnMediaPlay = document.getElementById('btnMediaPlay');
-    if (btnMediaPlay) btnMediaPlay.onclick = () => { mediaPlaying = !mediaPlaying; renderSensusViewport(); };
+    let canvas = '';
+    if (cpView === 'cp-dash') {
+      canvas = `${mapBlock('dash')}
+        <div class="cp-dash-bottom">
+          <div class="cp-widget" style="--maccent:${mus.accent};--mtxt:${mus.text};">
+            <div class="cp-prov-row inline">${Object.entries(MUSIC_PROVIDERS).map(([k, v]) => `<button class="cp-prov-pill ${prefs.musicProvider === k ? 'on' : ''}" style="--pcol:${v.accent};--ptxt:${v.text};" data-mus-prov="${k}">${esc(v.short)}</button>`).join('')}</div>
+            <div class="cp-m-top">
+              <div class="cp-m-art" style="background:${tr.grad};">${esc(tr.short)}</div>
+              <div class="cp-m-info"><strong>${esc(tr.title)}</strong><span>${esc(tr.artist)}</span></div>
+              <div class="cp-m-ctrl">
+                <button class="m-btn" data-m-act="prev" aria-label="이전 곡">${ICONS.prev}</button>
+                <button class="m-btn play" data-m-act="play" aria-label="재생">${playing ? ICONS.pause : ICONS.play}</button>
+                <button class="m-btn" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button>
+              </div>
+            </div>
+            <div class="cp-prog"><span class="js-cp-cur">${fmtTime(mediaSec)}</span><div class="prog-bar"><div class="prog-fill js-cp-fill" style="width:${pct}%;"></div></div><span>${fmtTime(tr.dur)}</span></div>
+          </div>
+        </div>`;
+    } else if (cpView === 'cp-nav') {
+      canvas = mapBlock('full');
+    } else if (cpView === 'cp-music') {
+      canvas = `<div class="cp-music-full" style="--maccent:${mus.accent};--mtxt:${mus.text};">
+        <div class="cp-prov-row inline">${Object.entries(MUSIC_PROVIDERS).map(([k, v]) => `<button class="cp-prov-pill ${prefs.musicProvider === k ? 'on' : ''}" style="--pcol:${v.accent};--ptxt:${v.text};" data-mus-prov="${k}">${esc(v.short)}</button>`).join('')}</div>
+        <div class="cp-mf-hero">
+          <div class="cp-mf-art" style="background:${tr.grad};">${esc(tr.short)}</div>
+          <div class="cp-mf-meta"><strong>${esc(tr.title)}</strong><span>${esc(tr.artist)} · ${esc(mus.label)}</span></div>
+        </div>
+        <div class="cp-lyrics">${tr.lyrics.map((l, i) => `<div class="lyric-line ${i === lyricIdx ? 'active' : ''}">${esc(l)}</div>`).join('')}</div>
+        <div class="cp-prog"><span class="js-cp-cur">${fmtTime(mediaSec)}</span><div class="prog-bar"><div class="prog-fill js-cp-fill" style="width:${pct}%;"></div></div><span>${fmtTime(tr.dur)}</span></div>
+        <div class="cp-mf-controls">
+          <button class="m-btn lg" data-m-act="prev" aria-label="이전 곡">${ICONS.prev}</button>
+          <button class="m-btn play lg" data-m-act="play" aria-label="재생">${playing ? ICONS.pause : ICONS.play}</button>
+          <button class="m-btn lg" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button>
+        </div>
+        <div class="cp-playlist">${TRACKS.map((t, i) => `<button class="cp-track ${i === trackIdx ? 'active' : ''}" data-track-idx="${i}"><span class="cp-tdot" style="background:${t.grad};"></span><span class="cp-tname"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span><span class="cp-tdur">${fmtTime(t.dur)}</span></button>`).join('')}</div>
+      </div>`;
+    } else {
+      const items = [
+        { lbl: '티맵',       bg: '#2563eb', ico: 'nav',   act: 'nav:tmap' },
+        { lbl: '카카오내비', bg: '#facc15', ico: 'nav',   act: 'nav:kakao', col: '#1e293b' },
+        { lbl: '네이버지도', bg: '#03c75a', ico: 'nav',   act: 'nav:naver' },
+        { lbl: '멜론',       bg: '#00cd3c', ico: 'music', act: 'mus:melon', col: '#052010' },
+        { lbl: 'YT뮤직',     bg: '#ff2e55', ico: 'music', act: 'mus:ytmusic' },
+        { lbl: '스포티파이', bg: '#1ed760', ico: 'music', act: 'mus:spotify', col: '#052010' },
+        { lbl: '애플뮤직',   bg: '#fa2d48', ico: 'music', act: 'mus:apple' },
+        { lbl: '전화',       bg: '#22c55e', ico: 'call',  act: 'toast:전화 앱은 iPhone CarPlay 기본 앱입니다.' },
+        { lbl: '메시지',     bg: '#10b981', ico: 'msg',   act: 'toast:메시지는 Siri 음성 안내로 지원됩니다.' },
+        { lbl: '대시보드',   bg: '#334155', ico: 'dash',  act: 'view:cp-dash' },
+        { lbl: '설정',       bg: '#475569', ico: 'gear',  act: 'go:setup' },
+        { lbl: 'Sensus 복귀',bg: '#1f5aa8', ico: 'home',  act: 'go:home' },
+      ];
+      canvas = `<div class="cp-apps-grid">${items.map(it => `<button class="cp-app-tile" data-cp-app="${esc(it.act)}">
+        <span class="cp-squircle" style="background:${it.bg};color:${it.col || '#fff'};">${ICONS[it.ico]}</span>
+        <span>${esc(it.lbl)}</span>
+      </button>`).join('')}</div>`;
+    }
 
-    vp.querySelectorAll('[data-stidx]').forEach(btn => btn.onclick = () => {
-      const st = simState.fuel.stations.find(x => String(x.idx) === btn.dataset.stidx);
-      if (st) setRouteByStation(st);
-    });
-    vp.querySelectorAll('[data-dim]').forEach(b => b.onclick = () => { dimMode = b.dataset.dim; syncCockpitScreens(); renderSensusViewport(); });
-    vp.querySelectorAll('[data-nav-prov]').forEach(b => b.onclick = () => {
-      prefs.navProvider = b.dataset.navProv;
-      savePrefs();
-      renderQuickDockIcons();
-      syncCockpitScreens();
-      renderSensusViewport();
-    });
-    vp.querySelectorAll('[data-mus-prov]').forEach(b => b.onclick = () => {
-      prefs.musicProvider = b.dataset.musProv;
-      savePrefs();
-      renderQuickDockIcons();
-      syncCockpitScreens();
-      renderSensusViewport();
-    });
-    vp.querySelectorAll('[data-dock-toggle]').forEach(b => b.onclick = () => {
-      const id = b.dataset.dockToggle;
-      const idx = prefs.dockApps.indexOf(id);
-      if (idx >= 0) {
-        if (prefs.dockApps.length <= 3) return showToast('하단 도크에는 최소 2개 이상의 앱이 필요합니다.');
-        prefs.dockApps.splice(idx, 1);
-      } else {
-        if (prefs.dockApps.length >= 6) return showToast('하단 도크는 최대 5개 앱(홈 포함 6개)까지 표시됩니다.');
-        prefs.dockApps.push(id);
-      }
-      savePrefs();
-      renderQuickDockIcons();
-      syncCockpitScreens();
-      renderSensusViewport();
-    });
-    vp.querySelectorAll('[data-store-toggle]').forEach(b => b.onclick = () => {
-      const id = b.dataset.storeToggle;
-      if (installedIds.has(id)) {
-        installedIds.delete(id);
-        showToast('시뮬레이션에서 제거되었습니다.');
-      } else {
-        installedIds.add(id);
-        showToast('시뮬레이션에 설치되었습니다.');
-      }
-      saveInstalled();
-      renderSensusViewport();
-    });
-    const btnHud = document.getElementById('btnHudTog');
-    if (btnHud) btnHud.onclick = () => { hudEnabled = !hudEnabled; syncCockpitScreens(); renderSensusViewport(); };
+    return `<div class="cp-shell">
+      <div class="cp-bridge-bar">
+        <span class="cp-live-ind"><span class="cp-live-dot"></span>CarPlay 전체화면 (748×856 · 60fps)</span>
+        <button class="cp-exit-btn" data-act="back-to-sp">Sensus Play 홈</button>
+      </div>
+      <div class="cp-canvas">${canvas}</div>
+      <div class="cp-dock">
+        <div class="cp-dock-left">
+          <button class="cp-dock-btn home-grid ${cpView === 'cp-apps' ? 'active' : ''}" data-cp-view="${cpView === 'cp-apps' ? 'cp-dash' : 'cp-apps'}" aria-label="CarPlay 홈">${cpView === 'cp-apps' ? ICONS.dash : ICONS.game}</button>
+          <div class="cp-dock-apps">
+            <button class="cp-dock-btn ${cpView === 'cp-nav' ? 'active' : ''}" style="background:${nav.color};color:${nav.text};border-color:transparent;" data-cp-view="cp-nav" aria-label="내비게이션">${ICONS.nav}</button>
+            <button class="cp-dock-btn ${cpView === 'cp-music' ? 'active' : ''}" style="background:${mus.accent};color:${mus.text};border-color:transparent;" data-cp-view="cp-music" aria-label="음악">${ICONS.music}</button>
+            <button class="cp-dock-btn ${cpView === 'cp-dash' ? 'active' : ''}" data-cp-view="cp-dash" aria-label="분할 대시보드">${ICONS.dash}</button>
+          </div>
+        </div>
+        <button class="cp-dock-btn sensus-ret" data-act="back-to-sp">홈 복귀</button>
+      </div>
+    </div>`;
   }
 
-  // --- Live Weather Refresh via Open-Meteo (Browser-side, No API Key) ---
+  // --- Volvo Sensus OEM 4-Tile Home (!plane.full) ---
+  function renderTile() {
+    const tr = TRACKS[trackIdx];
+    const isDay = prefs.theme === 'day';
+    return `<div class="sensus-oem-home">
+      <div class="oem-tile"><span>내비게이션</span><strong>${esc(routeState.name)} · ${esc(routeState.eta)}</strong></div>
+      <div class="oem-tile"><span>미디어</span><strong>${esc(tr.title)} — ${esc(tr.artist)}</strong></div>
+      <div class="oem-tile"><span>전화</span><strong>${phoneConnected ? 'iPhone 연결됨 (무선)' : '연결된 기기 없음'}</strong></div>
+      <div class="oem-sp-tile" data-act="open-home">
+        <div class="oem-sp-top">
+          <div>
+            <div class="oem-sp-clock js-lv-clock">${kstTime()}</div>
+            <div class="oem-sp-meta">
+              <strong>Sensus Play</strong>
+              <span>${phoneConnected ? 'iPhone이 연결되었습니다.' : 'CarPlay를 위해 iPhone을 연결해 주십시오.'}</span>
+            </div>
+          </div>
+          <div class="oem-sp-car">${renderXc90Svg(isDay, prefs.welcomeLights)}</div>
+        </div>
+        <button class="oem-sp-btn" data-act="open-home">전체화면 열기</button>
+      </div>
+    </div>`;
+  }
+
+  function renderViewport() {
+    const vp = document.getElementById('spViewport');
+    if (!vp) return;
+    if (vState === 'tile') vp.innerHTML = renderTile();
+    else if (vState === 'carplay') vp.innerHTML = renderCarPlay();
+    else if (page === 'weather') vp.innerHTML = renderWeather();
+    else if (page === 'fuel') vp.innerHTML = renderFuel();
+    else if (page === 'car') vp.innerHTML = renderCar();
+    else if (page === 'web') vp.innerHTML = renderWeb();
+    else if (page === 'android') vp.innerHTML = renderAndroid();
+    else if (page === 'aa') vp.innerHTML = renderAaPreview();
+    else if (page === 'setup') vp.innerHTML = renderSetup();
+    else if (page === 'game') vp.innerHTML = renderGame();
+    else if (page === 'waiting') vp.innerHTML = renderWaiting();
+    else vp.innerHTML = renderHome();
+    bindViewport(vp);
+  }
+
+  function bindViewport(vp) {
+    vp.querySelectorAll('[data-go-page]').forEach(el => {
+      el.onclick = () => {
+        if (el.dataset.setupTab !== undefined) setupTab = Number(el.dataset.setupTab);
+        vState = 'home';
+        page = el.dataset.goPage;
+        syncScreens();
+        renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-act]').forEach(el => {
+      el.onclick = (e) => {
+        e.stopPropagation();
+        const act = el.dataset.act;
+        if (act === 'open-carplay') {
+          if (phoneConnected) { vState = 'carplay'; cpView = 'cp-dash'; }
+          else { vState = 'home'; page = 'waiting'; }
+        } else if (act === 'sim-connect-phone') {
+          phoneConnected = true;
+          vState = 'carplay';
+          cpView = 'cp-dash';
+          showToast('카링킷프로2 무선 CarPlay가 연결되었습니다.');
+        } else if (act === 'back-to-sp' || act === 'open-home') {
+          vState = 'home';
+          page = 'home';
+        } else if (act === 'toggle-door') {
+          doorWarning = !doorWarning;
+          showToast(doorWarning ? '운전석 도어 열림 알림이 활성화되었습니다.' : '모든 도어가 닫힘 상태로 복원되었습니다.');
+        } else if (act === 'calibrate-car') {
+          calibrated = true;
+          doorWarning = false;
+          showToast('도어·창문·타이어 기준점이 저장되었습니다.');
+        } else if (act === 'toggle-aa') {
+          androidOn = !androidOn;
+        } else if (act === 'toggle-aa-map') {
+          androidDimMap = !androidDimMap;
+        } else if (act === 'reset-game') {
+          resetLights();
+        }
+        syncScreens();
+        renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-shortcut]').forEach(el => {
+      el.onclick = () => {
+        const id = el.dataset.shortcut;
+        vState = 'home';
+        if (id === 'wheel') { page = 'setup'; setupTab = 3; }
+        else if (id === 'naver') { webSite = 'naver'; webQuery = ''; page = 'web'; }
+        else if (id === 'news') { webSite = 'news'; webQuery = ''; page = 'web'; }
+        else page = id;
+        syncScreens();
+        renderViewport();
+      };
+    });
+    vp.querySelectorAll('.lv-tabs [data-setup-tab]').forEach(el => {
+      el.onclick = () => { setupTab = Number(el.dataset.setupTab); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-look]').forEach(el => {
+      el.onclick = () => {
+        prefs.lookMode = Number(el.dataset.look);
+        if (prefs.lookMode === 1) prefs.theme = 'day';
+        else if (prefs.lookMode === 2) prefs.theme = 'night';
+        savePrefs(); syncScreens(); renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-accent]').forEach(el => {
+      el.onclick = () => { prefs.accent = Number(el.dataset.accent); savePrefs(); syncScreens(); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-pref]').forEach(el => {
+      el.onclick = () => {
+        const k = el.dataset.pref;
+        prefs[k] = !prefs[k];
+        savePrefs(); syncScreens(); renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-toggle-sc]').forEach(el => {
+      el.onclick = () => {
+        const id = el.dataset.toggleSc;
+        const idx = prefs.shortcuts.indexOf(id);
+        if (idx >= 0) {
+          if (prefs.shortcuts.length <= 1) return showToast('최소 1개 이상의 바로가기가 필요합니다.');
+          prefs.shortcuts.splice(idx, 1);
+        } else {
+          prefs.shortcuts.push(id);
+        }
+        savePrefs(); renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-cpsize]').forEach(el => {
+      el.onclick = () => { prefs.carplaySize = el.dataset.cpsize; savePrefs(); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-dim-kind]').forEach(el => {
+      el.onclick = () => { prefs.dimKind = Number(el.dataset.dimKind); prefs.dimMapOn = true; savePrefs(); syncScreens(); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-dim-chip]').forEach(el => {
+      el.onclick = () => { prefs.dimChip = Number(el.dataset.dimChip); savePrefs(); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-city]').forEach(el => {
+      el.onclick = () => {
+        prefs.cityId = el.dataset.city;
+        savePrefs();
+        renderViewport();
+        fetchLiveWeather();
+      };
+    });
+    vp.querySelectorAll('[data-fuel-type]').forEach(el => {
+      el.onclick = () => { prefs.fuelType = el.dataset.fuelType; savePrefs(); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-route-station]').forEach(el => {
+      el.onclick = () => {
+        const s = getStations().find(x => String(x.idx) === el.dataset.routeStation);
+        if (!s) return;
+        routeState = {
+          key: 'fuel',
+          name: s.name,
+          dist: `${Number(s.distKm).toFixed(1)}km`,
+          road: `${s.brand} · ${fmtWon(s.price)}`,
+          eta: `${Math.max(3, Math.round(s.distKm * 3))}분 · ${Number(s.distKm).toFixed(1)}km`,
+          limit: 60, speed: 48, arrow: '↱',
+        };
+        syncScreens();
+        showToast(`${s.name} 경로를 계기판·HUD에 반영했습니다.`);
+      };
+    });
+    vp.querySelectorAll('[data-wsite]').forEach(el => {
+      el.onclick = () => { webSite = el.dataset.wsite; webQuery = ''; renderViewport(); };
+    });
+    const wf = document.getElementById('lvWebForm');
+    if (wf) wf.onsubmit = (e) => {
+      e.preventDefault();
+      webQuery = (document.getElementById('lvWebInput').value || '').trim();
+      renderViewport();
+    };
+    vp.querySelectorAll('[data-aa-fps]').forEach(el => {
+      el.onclick = () => { androidFps = Number(el.dataset.aaFps); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-light]').forEach(el => {
+      el.onclick = () => { toggleLightRaw(Number(el.dataset.light)); lightMoves++; renderViewport(); };
+    });
+
+    // CarPlay internal handlers
+    vp.querySelectorAll('[data-cp-view]').forEach(el => {
+      el.onclick = () => { cpView = el.dataset.cpView; renderViewport(); };
+    });
+    vp.querySelectorAll('[data-nav-prov]').forEach(el => {
+      el.onclick = () => { prefs.navProvider = el.dataset.navProv; savePrefs(); syncScreens(); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-mus-prov]').forEach(el => {
+      el.onclick = () => { prefs.musicProvider = el.dataset.musProv; savePrefs(); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-dest]').forEach(el => {
+      el.onclick = () => {
+        const d = el.dataset.dest;
+        if (d === 'fuel') {
+          const s = getStations()[0];
+          if (s) routeState = { key: 'fuel', name: s.name, dist: `${s.distKm.toFixed(1)}km`, road: s.brand, eta: `${Math.max(3, Math.round(s.distKm * 3))}분 · ${s.distKm.toFixed(1)}km`, limit: 60, speed: 48, arrow: '↱' };
+        } else if (ROUTES[d]) {
+          routeState = { ...ROUTES[d], key: d };
+        }
+        syncScreens(); renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-m-act]').forEach(el => {
+      el.onclick = () => {
+        const a = el.dataset.mAct;
+        if (a === 'prev') { trackIdx = (trackIdx - 1 + TRACKS.length) % TRACKS.length; mediaSec = 0; }
+        else if (a === 'next') { trackIdx = (trackIdx + 1) % TRACKS.length; mediaSec = 0; }
+        else playing = !playing;
+        renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-track-idx]').forEach(el => {
+      el.onclick = () => { trackIdx = Number(el.dataset.trackIdx); mediaSec = 0; playing = true; renderViewport(); };
+    });
+    vp.querySelectorAll('[data-cp-app]').forEach(el => {
+      el.onclick = () => {
+        const [kind, val] = el.dataset.cpApp.split(':');
+        if (kind === 'nav') { prefs.navProvider = val; savePrefs(); cpView = 'cp-nav'; }
+        else if (kind === 'mus') { prefs.musicProvider = val; savePrefs(); cpView = 'cp-music'; }
+        else if (kind === 'view') { cpView = val; }
+        else if (kind === 'go') { vState = 'home'; page = val; }
+        else if (kind === 'toast') { showToast(val); return; }
+        syncScreens(); renderViewport();
+      };
+    });
+  }
+
+  // --- Live Weather Fetch (Open-Meteo, no API key) ---
   function wmoText(code) {
     if (code === 0) return '맑음';
     if (code <= 3) return '구름 조금';
     if (code <= 48) return '안개';
     if (code <= 67) return '비';
     if (code <= 77) return '눈';
-    if (code <= 82) return '소나기';
     return '흐림';
   }
   async function fetchLiveWeather() {
     if (offlineMode) return;
+    const c = getCity();
     try {
       const [wRes, aRes] = await Promise.all([
-        fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,weather_code&timezone=Asia%2FSeoul'),
-        fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=37.5665&longitude=126.9780&current=pm2_5'),
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code&timezone=Asia%2FSeoul`),
+        fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=pm2_5`),
       ]);
       if (wRes.ok) {
         const w = await wRes.json();
         if (w.current && typeof w.current.temperature_2m === 'number') {
-          simState.weather.temp = w.current.temperature_2m;
-          simState.weather.text = wmoText(w.current.weather_code || 0);
+          c.temp = w.current.temperature_2m;
+          c.sky = wmoText(w.current.weather_code || 0);
         }
       }
       if (aRes.ok) {
         const a = await aRes.json();
         if (a.current && typeof a.current.pm2_5 === 'number') {
-          const pm = a.current.pm2_5;
-          simState.weather.pm25 = pm;
-          simState.weather.pm25Text = pm <= 15 ? '좋음' : pm <= 35 ? '보통' : pm <= 75 ? '나쁨' : '매우 나쁨';
-          simState.weather.washScore = Math.max(20, Math.min(95, Math.round(96 - pm * 0.8)));
+          c.pm25 = a.current.pm2_5;
+          c.pmText = c.pm25 <= 15 ? '좋음' : c.pm25 <= 35 ? '보통' : c.pm25 <= 75 ? '나쁨' : '매우 나쁨';
         }
       }
-      if (windowMode === 'home' || fullApp === 'korea' || fullApp === 'web' || splitTopApp === 'korea' || splitBottomApp === 'korea') {
-        renderSensusViewport();
-      }
+      if (vState === 'home' && (page === 'home' || page === 'weather' || page === 'web')) renderViewport();
     } catch {}
   }
 
-  // Expose hook so catalog loader can refresh Store view
-  window.__SP_REFRESH_STORE__ = () => {
-    if (fullApp === 'store' && windowMode === 'full') renderSensusViewport();
+  // --- Public API for Local Console Integration ---
+  window.SensusCockpit = {
+    setState(patch = {}) {
+      if (patch.vState) vState = patch.vState;
+      if (patch.page) page = patch.page;
+      if (typeof patch.phoneConnected === 'boolean') phoneConnected = patch.phoneConnected;
+      if (typeof patch.offlineMode === 'boolean') offlineMode = patch.offlineMode;
+      syncScreens();
+      renderViewport();
+    },
+    getState() { return { vState, page, setupTab, cpView, phoneConnected, offlineMode, prefs: { ...prefs } }; },
+    updateExternalData(data = {}) {
+      if (data.weather && typeof data.weather.temp === 'number') {
+        const seoul = CITIES[0];
+        seoul.temp = data.weather.temp;
+        if (data.weather.text) seoul.sky = data.weather.text;
+        if (typeof data.weather.pm25 === 'number') seoul.pm25 = data.weather.pm25;
+        if (data.weather.pm25Text) seoul.pmText = data.weather.pm25Text;
+      }
+      if (data.fuel && Array.isArray(data.fuel.stations) && data.fuel.stations.length) {
+        externalStations = data.fuel.stations.map((s, i) => ({
+          idx: typeof s.idx === 'number' ? s.idx : i,
+          name: s.name || `주유소 ${i + 1}`,
+          brand: s.brand || '주유소',
+          base: typeof s.price === 'number' ? s.price : 1650,
+          distKm: typeof s.distKm === 'number' ? s.distKm : 1.5,
+        }));
+      }
+      if (typeof data.rangeKm === 'number') externalRangeKm = data.rangeKm;
+      if (typeof data.avgKmL === 'number') externalAvgKmL = data.avgKmL;
+      syncScreens();
+      if (vState === 'home' && (page === 'home' || page === 'weather' || page === 'fuel' || page === 'car')) renderViewport();
+    },
   };
 
-  // --- Wire Static Cockpit Controls ---
-  function initCockpit() {
-    document.querySelectorAll('.seg-btn[data-wmode]').forEach(b => b.addEventListener('click', () => {
-      if (b.dataset.wmode === 'home') openHome();
-      else if (b.dataset.wmode === 'full') openFull(fullApp || 'melon');
-      else openSplit();
+  function init() {
+    document.querySelectorAll('.seg-btn[data-vstate]').forEach(b => b.addEventListener('click', () => {
+      const next = b.dataset.vstate;
+      if (next === 'carplay' && !phoneConnected) {
+        vState = 'home';
+        page = 'waiting';
+      } else {
+        vState = next;
+        if (next === 'home') page = 'home';
+        if (next === 'carplay') cpView = 'cp-dash';
+      }
+      syncScreens();
+      renderViewport();
     }));
-    const btnHome = document.getElementById('btnSensusHome');
-    if (btnHome) btnHome.addEventListener('click', () => { if (windowMode === 'home') openSplit(); else openHome(); });
-    const btnEdit = document.getElementById('btnDockEdit');
-    if (btnEdit) btnEdit.addEventListener('click', () => openFull('cluster'));
-    const btnNet = document.getElementById('btnToggleOffline');
-    if (btnNet) btnNet.addEventListener('click', () => {
-      offlineMode = !offlineMode;
-      btnNet.textContent = offlineMode ? '오프라인' : 'Wi-Fi';
-      btnNet.classList.toggle('offline', offlineMode);
-      const stNet = document.getElementById('simStatusNet');
-      if (stNet) stNet.textContent = offlineMode ? '오프라인' : '5G';
-      if (!offlineMode) fetchLiveWeather();
+
+    const btnTheme = document.getElementById('btnSimTheme');
+    if (btnTheme) btnTheme.addEventListener('click', () => {
+      prefs.theme = prefs.theme === 'day' ? 'night' : 'day';
+      prefs.lookMode = prefs.theme === 'day' ? 1 : 2;
+      savePrefs(); syncScreens(); renderViewport();
     });
 
-    const updateClock = () => {
-      const el = document.getElementById('simClock');
-      if (!el) return;
-      el.textContent = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
-    };
-    updateClock();
-    setInterval(() => {
-      updateClock();
-      if (melonPlaying) {
+    const btnPhone = document.getElementById('btnSimPhone');
+    if (btnPhone) btnPhone.addEventListener('click', () => {
+      phoneConnected = !phoneConnected;
+      if (!phoneConnected && vState === 'carplay') { vState = 'home'; page = 'waiting'; }
+      syncScreens(); renderViewport();
+    });
+
+    // Physical Volvo Sensus home button simulation
+    const btnHome = document.getElementById('btnSensusHome');
+    if (btnHome) btnHome.addEventListener('click', () => {
+      if (vState === 'carplay' || (vState === 'home' && page !== 'home')) {
+        vState = 'home'; page = 'home';
+      } else if (vState === 'home') {
+        vState = 'tile';
+      } else {
+        vState = 'home'; page = 'home';
+      }
+      syncScreens(); renderViewport();
+    });
+
+    const tick = () => {
+      const t = kstTime();
+      const sc = document.getElementById('simClock');
+      if (sc) sc.textContent = t;
+      document.querySelectorAll('.js-lv-clock').forEach(el => { el.textContent = t; });
+      if (playing) {
         const tr = TRACKS[trackIdx];
-        melonSec = (melonSec + 1) % tr.dur;
-        document.querySelectorAll('.js-mfill').forEach(el => { el.style.width = `${(melonSec / tr.dur) * 100}%`; });
-        document.querySelectorAll('.js-mcur').forEach(el => { el.textContent = fmtTime(melonSec); });
-        // Refresh synced lyric line when inside full music screen
-        if (windowMode === 'full' && fullApp === 'melon') {
-          const lyricIdx = Math.min(tr.lyrics.length - 1, Math.floor((melonSec / tr.dur) * tr.lyrics.length));
-          document.querySelectorAll('.lyrics-box .lyric-line').forEach((line, i) => line.classList.toggle('active', i === lyricIdx));
+        mediaSec = (mediaSec + 1) % tr.dur;
+        document.querySelectorAll('.js-cp-fill').forEach(el => { el.style.width = `${(mediaSec / tr.dur) * 100}%`; });
+        document.querySelectorAll('.js-cp-cur').forEach(el => { el.textContent = fmtTime(mediaSec); });
+        if (vState === 'carplay' && cpView === 'cp-music') {
+          const li = Math.min(tr.lyrics.length - 1, Math.floor((mediaSec / tr.dur) * tr.lyrics.length));
+          document.querySelectorAll('.cp-lyrics .lyric-line').forEach((line, i) => line.classList.toggle('active', i === li));
         }
       }
-      if (mediaPlaying && (fullApp === 'media' || splitTopApp === 'media' || splitBottomApp === 'media')) {
-        const src = MEDIA_SOURCES[mediaSource] || MEDIA_SOURCES.netflix;
-        mediaSec = (mediaSec + 1) % src.dur;
-        document.querySelectorAll('.js-vfill').forEach(el => { el.style.width = `${(mediaSec / src.dur) * 100}%`; });
-        document.querySelectorAll('.js-vcur').forEach(el => { el.textContent = fmtTime(mediaSec); });
-      }
-    }, 1000);
-
-    renderQuickDockIcons();
-    syncCockpitScreens();
-    renderSensusViewport();
+    };
+    syncScreens();
+    renderViewport();
+    tick();
+    setInterval(tick, 1000);
     fetchLiveWeather();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCockpit);
-  else initCockpit();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

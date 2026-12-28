@@ -121,7 +121,7 @@
     .sec-meta { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
     /* Hero */
-    .hero { padding: 48px 0 44px; }
+    .hero { padding: 28px 0 38px; }
     .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 468px; gap: 48px; align-items: center; }
     .hero h1 {
       font-size: clamp(34px, 4vw, 48px);
@@ -307,7 +307,7 @@
         <div>
           <h1>볼보 Sensus 9인치<br />전체화면 디스플레이</h1>
           <p class="hero-desc">
-            9인치 중앙 디스플레이 전체화면 CarPlay·Android&nbsp;Auto와 12.3인치 계기판 지도 연동을 지원합니다. 최초 USB 설치 이후 네트워크 연결 시 최신 버전이 자동&nbsp;적용됩니다.
+            9인치 중앙 디스플레이 전체화면 CarPlay·Android&nbsp;Auto와 12.3인치 계기판 지도 연동을 지원합니다. 최초 USB 설치 이후 차량 네트워크를 통해 최신 버전으로 간편하게 업데이트할 수&nbsp;있습니다.
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#install">설치 파일 준비</a>
@@ -375,14 +375,12 @@
                   <span id="dimTurnRoad">성수 연무장길</span>
                 </div>
                 <div class="dim-eta" id="dimEta">13:18 · 8.6km</div>
-                <div class="dim-media-card" id="dimMediaCard" style="display:none;">
-                  <span class="dim-mc-art" id="dimMcArt">BG</span>
-                  <div class="dim-mc-txt">
-                    <strong id="dimMcTitle">밤양갱</strong>
-                    <span id="dimMcArtist">비비 (BIBI)</span>
-                  </div>
+                <div class="dim-gauge-card" id="dimGaugeCard">
+                  <div class="dim-gc-col"><strong id="dimGcRange">482<small>km</small></strong><span>주행 가능</span></div>
+                  <div class="dim-gc-div"></div>
+                  <div class="dim-gc-col"><strong id="dimGcEcon">11.4<small>km/L</small></strong><span>평균 연비</span></div>
                 </div>
-                <div class="dim-off-msg" id="dimOffMsg" style="display:none;">표시 꺼짐</div>
+                <div class="dim-off-msg" id="dimOffMsg">표시 꺼짐</div>
               </div>
 
               <div class="dim-gauge right-gauge">
@@ -401,27 +399,28 @@
 
           <div class="sensus-wrap">
             <div class="sensus-mode-bar">
-              <div class="mini-seg" role="tablist" aria-label="화면 모드">
-                <button class="seg-btn active" data-wmode="home">홈</button>
-                <button class="seg-btn" data-wmode="full">전체</button>
-                <button class="seg-btn" data-wmode="split">분할</button>
+              <div class="mini-seg" role="tablist" aria-label="화면 상태">
+                <button class="seg-btn active" data-vstate="home">대시보드</button>
+                <button class="seg-btn" data-vstate="carplay">CarPlay</button>
+                <button class="seg-btn" data-vstate="tile">순정 타일</button>
               </div>
-              <button class="net-btn" id="btnToggleOffline">Wi-Fi</button>
+              <div class="mode-toggles">
+                <button class="net-btn active-dark" id="btnSimTheme" aria-label="주야간 테마 전환">야간</button>
+                <button class="net-btn" id="btnSimPhone" aria-label="아이폰 연결 상태 전환">iPhone 연결</button>
+              </div>
             </div>
 
             <div class="sensus-bezel">
               <div class="sensus-screen">
                 <div class="sensus-status">
-                  <span id="simClock">13:45</span>
+                  <span id="simClock">16:45</span>
+                  <span class="st-handle" aria-hidden="true"></span>
                   <div class="st-right">
-                    <button class="st-edit-btn" id="btnDockEdit" title="맞춤 설정">편집</button>
-                    <span id="simStatusNet">5G</span>
+                    <span id="simConnBadge">카링킷 · LTE</span>
                   </div>
                 </div>
 
                 <div class="sp-viewport" id="spViewport"></div>
-
-                <nav class="sensus-quick-dock" id="sensusQuickDock" aria-label="하단 앱 도크"></nav>
 
                 <div class="sensus-climate">
                   <span>21.0°</span>
@@ -429,7 +428,7 @@
                   <span>21.0°</span>
                 </div>
               </div>
-              <button class="sensus-home-btn" id="btnSensusHome" aria-label="홈 전환">
+              <button class="sensus-home-btn" id="btnSensusHome" aria-label="센서스 홈 버튼">
                 <span class="home-pill"></span>
               </button>
             </div>
@@ -539,8 +538,8 @@
                 <p>설치 완료 안내가 표시되면 시동을 끄고 차량을 잠근 상태로 약 5분간 대기한 뒤&nbsp;재시동합니다.</p>
               </div>
               <div class="step-item">
-                <strong>앱 설치 및 자동 업데이트</strong>
-                <p>재시동 후 Homebrew에서 사용할 앱을 선택해 설치합니다. 이후 네트워크 연결 시 최신 버전이 자동&nbsp;적용됩니다.</p>
+                <strong>앱 설치 및 업데이트</strong>
+                <p>재시동 후 Homebrew에서 사용할 앱을 선택해 설치합니다. 이후 신규 버전 배포 시 차량 네트워크에서 바로 업데이트할 수&nbsp;있습니다.</p>
               </div>
             </div>
           </div>
