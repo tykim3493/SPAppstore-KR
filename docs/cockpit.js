@@ -258,40 +258,59 @@
     document.getElementById('hudArrow').innerHTML = turnSvg(routeState.arrow);
     document.getElementById('hudDist').textContent = routeState.dist.split(' ')[0];
     document.getElementById('hudRoad').textContent = routeState.name;
-    document.getElementById('hudTrack').textContent = tr.title;
 
-    document.getElementById('dimSpeed').textContent = routeState.speed;
+    // Authentic OEM speed gauge & tachometer (RPM + Gear D)
+    const speedNum = Number(routeState.speed) || 58;
+    const rpmVal = (1.1 + speedNum * 0.013).toFixed(1);
+    document.getElementById('dimSpeed').textContent = speedNum;
+    const speedArc = document.querySelector('.gauge-fill.blue');
+    if (speedArc) speedArc.style.strokeDashoffset = String(Math.max(40, Math.round(264 - (speedNum / 220) * 264)));
+    const rpmEl = document.getElementById('dimRpm');
+    if (rpmEl) rpmEl.textContent = rpmVal;
+    const rpmArc = document.getElementById('dimRpmArc');
+    if (rpmArc) rpmArc.style.strokeDashoffset = String(Math.max(44, Math.round(264 - (Number(rpmVal) / 7) * 264)));
+
+    // Center 640x480 DIM area: Map+Turn / Map / Media (NowPlaying) / Off
     const dimMap = document.getElementById('dimMapArea');
     const dimOff = document.getElementById('dimOffMsg');
     const dimTurn = document.getElementById('dimTurnPill');
     const dimEta = document.getElementById('dimEta');
+    const dimMedia = document.getElementById('dimMediaCard');
     const dimSvg = dimMap.querySelector('svg');
-    if (dimMode === 'off') { dimSvg.style.opacity = '0.08'; dimTurn.style.display = 'none'; dimEta.style.display = 'none'; dimOff.style.display = 'flex'; }
-    else if (dimMode === 'turn') { dimSvg.style.opacity = '0.08'; dimTurn.style.display = 'inline-flex'; dimEta.style.display = 'block'; dimOff.style.display = 'none'; }
-    else if (dimMode === 'map') { dimSvg.style.opacity = '1'; dimTurn.style.display = 'none'; dimEta.style.display = 'none'; dimOff.style.display = 'none'; }
-    else { dimSvg.style.opacity = '1'; dimTurn.style.display = 'inline-flex'; dimEta.style.display = 'block'; dimOff.style.display = 'none'; }
+    if (dimMode === 'off') {
+      dimSvg.style.opacity = '0.08'; dimTurn.style.display = 'none'; dimEta.style.display = 'none';
+      if (dimMedia) dimMedia.style.display = 'none';
+      dimOff.style.display = 'flex';
+    } else if (dimMode === 'media') {
+      dimSvg.style.opacity = '0'; dimTurn.style.display = 'none'; dimEta.style.display = 'none'; dimOff.style.display = 'none';
+      if (dimMedia) {
+        dimMedia.style.display = 'flex';
+        const art = document.getElementById('dimMcArt');
+        if (art) { art.style.background = tr.grad; art.textContent = tr.short; }
+        document.getElementById('dimMcTitle').textContent = tr.title;
+        document.getElementById('dimMcArtist').textContent = tr.artist;
+      }
+    } else if (dimMode === 'map') {
+      dimSvg.style.opacity = '1'; dimTurn.style.display = 'none'; dimEta.style.display = 'none';
+      if (dimMedia) dimMedia.style.display = 'none';
+      dimOff.style.display = 'none';
+    } else {
+      dimSvg.style.opacity = '1'; dimTurn.style.display = 'inline-flex'; dimEta.style.display = 'block';
+      if (dimMedia) dimMedia.style.display = 'none';
+      dimOff.style.display = 'none';
+    }
 
     document.getElementById('dimTurnArrow').textContent = routeState.arrow;
     document.getElementById('dimTurnDist').textContent = routeState.dist.split(' ')[0];
     document.getElementById('dimTurnRoad').textContent = routeState.name;
     document.getElementById('dimEta').textContent = routeState.eta;
-    document.getElementById('dimAlbumDot').style.background = tr.grad;
-    document.getElementById('dimTrackTitle').textContent = tr.title;
-    document.getElementById('dimTrackArtist').textContent = tr.artist;
 
-    const mus = getMusicMeta();
     const nav = getNavMeta();
-    const hudDot = document.querySelector('.melon-dot');
-    if (hudDot) hudDot.style.background = mus.accent;
     const dimRouteStops = document.querySelectorAll('#dimRouteGrad stop');
     if (dimRouteStops.length === 2) {
       dimRouteStops[0].setAttribute('stop-color', nav.routeStroke[0]);
       dimRouteStops[1].setAttribute('stop-color', nav.routeStroke[2]);
     }
-    const dimGreenRing = document.querySelector('.gauge-fill.green');
-    if (dimGreenRing) dimGreenRing.style.stroke = mus.accent;
-    const dimBlueRing = document.querySelector('.gauge-fill.blue');
-    if (dimBlueRing) dimBlueRing.style.stroke = nav.accent;
 
     document.querySelectorAll('.seg-btn[data-wmode]').forEach(b => b.classList.toggle('active', b.dataset.wmode === windowMode));
     document.querySelectorAll('.qdock-btn[data-qapp]').forEach(b => {
@@ -459,7 +478,7 @@
           return `<button class="cust-pill ${on ? 'on' : ''}" data-dock-toggle="${id}">${on ? '✓ ' : ''}${esc(getAppShortLabel(id))}</button>`;
         }).join('')}</div>
       </div>
-      <div class="toggle-row"><span>계기판 지도 표시</span><div class="pill-group">${[['map+turn','전체'],['map','지도'],['turn','안내'],['off','끔']].map(([k, l]) => `<button class="mini-pill ${dimMode === k ? 'on' : ''}" data-dim="${k}">${l}</button>`).join('')}</div></div>
+      <div class="toggle-row"><span>계기판 중앙 표시</span><div class="pill-group">${[['map+turn','지도·안내'],['map','지도'],['media','미디어'],['off','끔']].map(([k, l]) => `<button class="mini-pill ${dimMode === k ? 'on' : ''}" data-dim="${k}">${l}</button>`).join('')}</div></div>
       <div class="toggle-row"><span>전면 HUD 표시</span><button class="mini-pill ${hudEnabled ? 'on' : ''}" id="btnHudTog">${hudEnabled ? 'ON' : 'OFF'}</button></div>
     </div>`;
   }

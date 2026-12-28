@@ -65,6 +65,7 @@
       line-height: 1; color: var(--ink); white-space: nowrap; flex-shrink: 0;
     }
     .brand:hover { text-decoration: none; }
+    .gnb-gh-mobile { display: none; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
     nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
     nav a {
       padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
@@ -114,7 +115,7 @@
     }
 
     /* Sections */
-    section { padding: 48px 0; }
+    section { padding: 48px 0; scroll-margin-top: 96px; }
     .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
     .sec-head h2 { font-size: clamp(22px, 2.4vw, 26px); font-weight: 700; letter-spacing: -0.03em; }
     .sec-meta { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -250,15 +251,34 @@
     }
     @media (max-width: 680px) {
       .container { padding: 0 16px; }
-      section { padding: 34px 0; }
-      .gnb { flex-wrap: wrap; padding: 10px 0 8px; gap: 6px; }
-      nav { width: 100%; justify-content: space-between; gap: 2px; }
-      nav a { padding: 5px 6px; font-size: 11.5px; }
+      section { padding: 34px 0; scroll-margin-top: 108px; }
+      .gnb { flex-wrap: wrap; padding: 10px 0 6px; gap: 6px; }
+      .gnb-gh-mobile { display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px; }
+      nav { width: 100%; justify-content: space-between; gap: 2px; border-top: 1px solid var(--hairline); padding-top: 4px; overflow-x: visible; }
+      nav a[href*="github.com"] { display: none; }
+      nav a { flex: 1 1 auto; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; font-size: 12px; }
+      select { font-size: 16px; height: 48px; }
       .compat-grid, .os-grid { grid-template-columns: 1fr; }
       .os-grid { gap: 18px; }
-      .pane-row { padding: 22px 20px; }
-      th, td { padding: 13px 14px; }
-      .table-wrap table { min-width: 600px; }
+      .pane-row { padding: 20px 18px; }
+      #install .pane-acts { width: 100%; display: grid; grid-template-columns: 1fr; gap: 8px; }
+      #install .pane-acts .btn { width: 100%; height: 46px; }
+      .files-links { gap: 8px 16px; }
+      /* Card-row table layout on mobile (zero horizontal scroll) */
+      #catalog thead { display: none; }
+      #catalog table, #catalog tbody { display: block; width: 100%; }
+      #catalog tbody tr {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+        padding: 15px 18px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      }
+      #catalog tbody tr:last-child { border-bottom: 0; }
+      #catalog td { border: 0; padding: 0; font-size: 12px; color: var(--muted); }
+      #catalog td:nth-child(1) { font-size: 14.5px; margin-right: auto; }
+      #catalog td:nth-child(5) { flex-basis: 100%; width: 100%; margin-top: 4px; font-size: 13px; color: var(--ink-2); line-height: 1.52; }
+    }
+    @media (max-width: 560px) {
+      .cta-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .cta-row .btn { width: 100%; height: 46px; padding: 0 10px; }
     }
   </style>
 </head>
@@ -268,6 +288,7 @@
   <header>
     <div class="container gnb">
       <a class="brand" href="#">Sensus Play</a>
+      <a class="gnb-gh-mobile" href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
       <nav aria-label="주요 메뉴">
         <a href="#preview">화면 구성</a>
         <a href="#compat">지원 차량</a>
@@ -313,10 +334,6 @@
                 <span id="hudRoad">성수 연무장길</span>
               </span>
             </div>
-            <div class="hud-media" id="hudMedia">
-              <span class="melon-dot"></span>
-              <span id="hudTrack">밤양갱</span>
-            </div>
           </div>
 
           <div class="dim-bezel" aria-label="12.3인치 계기판">
@@ -358,18 +375,25 @@
                   <span id="dimTurnRoad">성수 연무장길</span>
                 </div>
                 <div class="dim-eta" id="dimEta">13:18 · 8.6km</div>
-                <div class="dim-off-msg" id="dimOffMsg" style="display:none;">지도 꺼짐</div>
+                <div class="dim-media-card" id="dimMediaCard" style="display:none;">
+                  <span class="dim-mc-art" id="dimMcArt">BG</span>
+                  <div class="dim-mc-txt">
+                    <strong id="dimMcTitle">밤양갱</strong>
+                    <span id="dimMcArtist">비비 (BIBI)</span>
+                  </div>
+                </div>
+                <div class="dim-off-msg" id="dimOffMsg" style="display:none;">표시 꺼짐</div>
               </div>
 
               <div class="dim-gauge right-gauge">
                 <svg viewBox="0 0 100 100" class="gauge-svg">
                   <circle cx="50" cy="50" r="42" class="gauge-track"/>
-                  <circle cx="50" cy="50" r="42" class="gauge-fill green"/>
+                  <circle cx="50" cy="50" r="42" class="gauge-fill rpm" id="dimRpmArc"/>
                 </svg>
-                <div class="gauge-center" id="dimMediaBox">
-                  <div class="dim-album-dot" id="dimAlbumDot"></div>
-                  <strong class="dim-song" id="dimTrackTitle">밤양갱</strong>
-                  <span id="dimTrackArtist">비비 (BIBI)</span>
+                <div class="gauge-center">
+                  <strong id="dimRpm">1.9</strong>
+                  <span>RPM ×1000</span>
+                  <em class="dim-gear" id="dimGear">D</em>
                 </div>
               </div>
             </div>
