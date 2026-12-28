@@ -32,6 +32,13 @@ UA = "SPAppstore-KR-Sync/1.0 (+https://github.com/tykim3493/SPAppstore-KR)"
 # Trusted upstream repositories and curated app IDs to auto-mirror
 UPSTREAM_REPOS = [
     {
+        "repo": "Zephyre195/lysviewv2.0",
+        "branch": "main",
+        "allow_ids": {
+            "0x000000B9": "[한국어] 풀스크린 CarPlay(60fps) + 계기판(DIM) 실시간 지도 미러링 & 대시보드 (IHU 3.2 전용, CarPlay Full과 중복 금지) · ",
+        },
+    },
+    {
         "repo": "aaayd/SPAppstore-Repo",
         "branch": "main",
         "allow_ids": {
@@ -117,9 +124,9 @@ def load_disabled_ids():
         return set()
 
 
-def read_kd_version_from_conf():
+def read_kd_meta_from_conf():
     conf_path = os.path.join(os.path.dirname(REPO), "apps", "korea-drive", "app.conf")
-    ver, code = None, None
+    ver, code, name = None, None, "Sensus Play"
     if os.path.isfile(conf_path):
         with open(conf_path, encoding="utf-8", errors="replace") as f:
             for line in f:
@@ -131,13 +138,15 @@ def read_kd_version_from_conf():
                     ver = v
                 elif k == "Version" and v.isdigit():
                     code = int(v)
-    return ver, code
+                elif k == "ApplicationName" and v:
+                    name = v
+    return ver, code, name
 
 
 def ensure_local_korea_drive(index):
-    """Ensure local built Korea Drive zip is registered dynamically in spappstore.json."""
+    """Ensure local built Sensus Play zip is registered dynamically in spappstore.json."""
     existing = next((a for a in index.get("apps", []) if normalize_id(a.get("id")) == "0X000000EC"), None)
-    conf_ver, conf_code = read_kd_version_from_conf()
+    conf_ver, conf_code, conf_name = read_kd_meta_from_conf()
 
     pkg_name = None
     ver = None
@@ -164,10 +173,10 @@ def ensure_local_korea_drive(index):
     digest = sha256_file(pkg_path)
     entry = {
         "id": "0x000000EC",
-        "name": "Korea Drive",
+        "name": conf_name or "Sensus Play",
         "version": ver,
         "versionCode": code,
-        "summary": "[한국 전용] 실시간 날씨·초미세먼지·결빙경고·세차지수 + 주유소/EV 충전소 + 한국 정발 CarPlay 판별 + 무인 자동 업데이트 (IHU 3.0/3.1/3.2)",
+        "summary": "[한국 전용] 실시간 날씨·초미세먼지·세차지수 + 오피넷 주유소/EV 충전소 + CarPlay 호환 판별 + 자동 업데이트 (IHU 3.0/3.1/3.2)",
         "author": "tykim3493 / OpenIHU-KR",
         "url": f"packages/{pkg_name}",
         "size": size,
