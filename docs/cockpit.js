@@ -178,6 +178,8 @@
         wantFuel: r.wantFuel !== false,
         shortcuts: shortcuts.length ? shortcuts : ['wheel', 'fuel', 'naver', 'news', 'web'],
         carplaySize: r.carplaySize === 'oem' ? 'oem' : 'full',
+        autoBoot: r.autoBoot !== false,
+        autoCarplay: r.autoCarplay !== false,
         dimMapOn: r.dimMapOn !== false,
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
         dimFit: r.dimFit === 1 ? 1 : 0, // 0: inward text/safeArea on 100% full map (default), 1: shrink whole frame
@@ -193,7 +195,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -1331,6 +1333,14 @@
       <p class="lv-note-text">번호는 홈 하단 바로가기 배치 순서입니다. 해제 후 다시 선택하면 맨 뒤로 이동합니다.</p>`;
     } else if (setupTab === 2) {
       body = `<div class="lv-panel">
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>시동 시 자동 실행</strong><span>시동 후 전체화면 자동 시작</span></div>
+          <button class="lv-toggle ${prefs.autoBoot ? 'on' : ''}" data-pref="autoBoot"></button>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>CarPlay 자동 전환</strong><span>iPhone 연결 시 바로 전체화면 표시</span></div>
+          <button class="lv-toggle ${prefs.autoCarplay ? 'on' : ''}" data-pref="autoCarplay"></button>
+        </div>
         <div class="lv-row">
           <div class="lv-row-title">CarPlay 화면 크기</div>
           <div class="lv-seg">
@@ -1339,11 +1349,7 @@
           </div>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>현재 출력 상태</strong><span>${prefs.carplaySize === 'full' ? '748 × 856 · 60fps 활성' : '748 × 480 · 순정 크기'}</span></div>
-          <span class="lv-status-badge ${prefs.carplaySize === 'full' ? '' : 'warn'}">${prefs.carplaySize === 'full' ? '전체화면' : '재연결 필요'}</span>
-        </div>
-        <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>iPhone (CarPlay)</strong><span>${phoneMode === 'iphone' ? '카링킷프로2 무선 연결됨' : '연결 대기 중'}</span></div>
+          <div class="lv-row-info"><strong>iPhone (CarPlay)</strong><span>${phoneMode === 'iphone' ? (prefs.carplaySize === 'full' ? '748×856 · 60fps 연결됨' : '748×480 · 재연결 필요') : '연결 대기 중'}</span></div>
           <span class="lv-status-badge ${phoneMode === 'iphone' ? '' : 'warn'}">${phoneMode === 'iphone' ? '연결됨' : '미연결'}</span>
         </div>
         <div class="lv-row lv-row-inline">
