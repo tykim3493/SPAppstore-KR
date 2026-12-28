@@ -1,4 +1,4 @@
-/* Sensus Play v2.0 — 3-Screen Digital Cockpit (Lysview 2.0.2 KR 1:1)
+/* Sensus Play v2.0 — Digital Cockpit (Lysview 2.0.2 KR 1:1)
  * Vehicle/studio visuals (assets/car*.png, lamps.png, wall*.png):
  *   Copyright (C) 2026 Zephyre195 (https://github.com/Zephyre195/lysviewv2.0), GPL-2.0.
  */
@@ -180,9 +180,9 @@
         carplaySize: r.carplaySize === 'oem' ? 'oem' : 'full',
         dimMapOn: r.dimMapOn !== false,
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
+        dimFit: [0, 1, 2].includes(r.dimFit) ? r.dimFit : 0, // 0: safe (recommended), 1: narrow, 2: full
         dimChip: r.dimChip === 1 ? 1 : 0, // 0: Processor, 1: Video chip
         dimGauge: r.dimGauge !== false,
-        hudEnabled: r.hudEnabled !== false,
         navProvider: NAV_PROVIDERS[r.navProvider] ? r.navProvider : 'tmap',
         musicProvider: MUSIC_PROVIDERS[r.musicProvider] ? r.musicProvider : 'melon',
         cityId: CITIES.some(c => c.id === r.cityId) ? r.cityId : 'seoul',
@@ -193,7 +193,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', dimMapOn: true, dimKind: 0, dimChip: 0, dimGauge: true, hudEnabled: true,
+        carplaySize: 'full', dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -298,7 +298,7 @@
     </svg>`;
   }
 
-  // --- Apply Theme + Sync HUD & 12.3" DIM ---
+  // --- Apply Theme + Sync 12.3" DIM ---
   function syncScreens() {
     const screen = document.querySelector('.sensus-screen');
     const isDay = prefs.theme === 'day';
@@ -333,17 +333,6 @@
       connBadge.textContent = offlineMode ? '오프라인' : (phoneMode === 'iphone' ? '카링킷 · LTE' : phoneMode === 'android' ? 'Android · USB' : '연결 대기 · LTE');
     }
 
-    // HUD (speed limit + speed + turn-by-turn ONLY)
-    const hud = document.getElementById('hudFrame');
-    if (hud) {
-      hud.classList.toggle('off', !prefs.hudEnabled);
-      document.getElementById('hudLimit').textContent = routeState.limit;
-      document.getElementById('hudSpeed').textContent = routeState.speed;
-      document.getElementById('hudArrow').innerHTML = turnSvg(routeState.arrow);
-      document.getElementById('hudDist').textContent = routeState.dist.split(' ')[0];
-      document.getElementById('hudRoad').textContent = routeState.name;
-    }
-
     // 12.3" DIM
     const speedNum = Number(routeState.speed) || 58;
     const rpmVal = (1.1 + speedNum * 0.013).toFixed(1);
@@ -358,6 +347,9 @@
 
     const dimMap = document.getElementById('dimMapArea');
     if (dimMap) {
+      dimMap.classList.toggle('fit-safe', prefs.dimFit === 0);
+      dimMap.classList.toggle('fit-narrow', prefs.dimFit === 1);
+      dimMap.classList.toggle('fit-full', prefs.dimFit === 2);
       const svg = dimMap.querySelector('svg');
       const turnPill = document.getElementById('dimTurnPill');
       const eta = document.getElementById('dimEta');
@@ -764,6 +756,14 @@
           </div>
         </div>
         <div class="lv-row">
+          <div class="lv-row-title">화면 여백 <small>즉시 적용</small></div>
+          <div class="lv-seg">
+            <button class="${prefs.dimFit === 0 ? 'active' : ''}" data-dim-fit="0">표준 (권장)</button>
+            <button class="${prefs.dimFit === 1 ? 'active' : ''}" data-dim-fit="1">좁게</button>
+            <button class="${prefs.dimFit === 2 ? 'active' : ''}" data-dim-fit="2">전체</button>
+          </div>
+        </div>
+        <div class="lv-row">
           <div class="lv-row-title">디코딩 방식</div>
           <div class="lv-seg">
             <button class="${prefs.dimChip === 0 ? 'active' : ''}" data-dim-chip="0">프로세서</button>
@@ -773,10 +773,6 @@
         <div class="lv-row lv-row-inline">
           <div class="lv-row-info"><strong>지도 미사용 시 주행정보 표시</strong><span>주행 가능 거리 · 평균 연비 카드 표시</span></div>
           <button class="lv-toggle ${prefs.dimGauge ? 'on' : ''}" data-pref="dimGauge"></button>
-        </div>
-        <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>전면 HUD 길안내 표시</strong><span>속도 · 제한속도 · 회전 화살표 투사</span></div>
-          <button class="lv-toggle ${prefs.hudEnabled ? 'on' : ''}" data-pref="hudEnabled"></button>
         </div>
       </div>
       <p class="lv-note-text">계기판 지도 설정은 상단 12.3인치 계기판 시뮬레이터에 즉시 반영됩니다.</p>`;
@@ -1055,6 +1051,9 @@
     vp.querySelectorAll('[data-dim-kind]').forEach(el => {
       el.onclick = () => { prefs.dimKind = Number(el.dataset.dimKind); prefs.dimMapOn = true; savePrefs(); syncScreens(); renderViewport(); };
     });
+    vp.querySelectorAll('[data-dim-fit]').forEach(el => {
+      el.onclick = () => { prefs.dimFit = Number(el.dataset.dimFit); savePrefs(); syncScreens(); renderViewport(); };
+    });
     vp.querySelectorAll('[data-dim-chip]').forEach(el => {
       el.onclick = () => { prefs.dimChip = Number(el.dataset.dimChip); savePrefs(); renderViewport(); };
     });
@@ -1082,7 +1081,7 @@
           limit: 60, speed: 48, arrow: '↱',
         };
         syncScreens();
-        showToast(`${s.name} 경로를 계기판·HUD에 반영했습니다.`);
+        showToast(`${s.name} 경로를 계기판에 반영했습니다.`);
       };
     });
     vp.querySelectorAll('[data-wsite]').forEach(el => {

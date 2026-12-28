@@ -1,4 +1,4 @@
-/* ========== SENSUS PLAY v2.0 — 3-SCREEN DIGITAL COCKPIT (LYSVIEW 2.0.2 KR 1:1) ==========
+/* ========== SENSUS PLAY v2.0 — DIGITAL COCKPIT (LYSVIEW 2.0.2 KR 1:1) ==========
  * Vehicle/studio visuals (assets/car*.png, lamps.png, wall*.png):
  *   Copyright (C) 2026 Zephyre195 (https://github.com/Zephyre195/lysviewv2.0), GPL-2.0.
  */
@@ -35,57 +35,6 @@
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
-
-/* ---------- HUD (OEM XC90: Limit + Speed + Turn-by-Turn ONLY) ---------- */
-.hud-frame {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 15px;
-  border-radius: 17px;
-  background: linear-gradient(135deg, rgba(10, 18, 34, 0.94), rgba(18, 32, 58, 0.88));
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(148, 197, 255, 0.24);
-  color: #f8fafc;
-  box-shadow: 0 12px 24px -14px rgba(10, 18, 34, 0.52);
-  transition: opacity 0.2s ease;
-}
-.hud-frame.off { opacity: 0.28; }
-.hud-chip {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #7dd3fc;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.16);
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-.hud-speed-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.hud-limit {
-  width: 23px;
-  height: 23px;
-  border-radius: 999px;
-  border: 2.5px solid #ef4444;
-  background: #fff;
-  color: #0f172a;
-  font-size: 9.5px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-variant-numeric: tabular-nums;
-}
-.hud-speed { font-size: 21px; font-weight: 800; color: #e0f2fe; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
-.hud-unit { font-size: 10.5px; color: #94a3b8; font-weight: 600; }
-.hud-nav { display: flex; align-items: center; gap: 7px; flex: 1; justify-content: flex-end; min-width: 0; }
-.hud-arrow { display: inline-flex; color: #38bdf8; flex-shrink: 0; }
-.hud-nav-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; text-align: right; }
-.hud-nav-text strong { font-size: 13px; font-weight: 800; color: #f8fafc; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hud-nav-text span { font-size: 11.5px; font-weight: 600; color: #bae6fd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- 12.3" DIM ---------- */
 .dim-bezel {
@@ -133,7 +82,13 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: #060a14;
 }
-.dim-map-svg { width: 100%; height: 100%; display: block; transition: opacity 0.2s ease; }
+.dim-map-svg { width: 100%; height: 100%; display: block; transition: opacity 0.2s ease, transform 0.2s ease; }
+.dim-map-area.fit-safe .dim-map-svg { transform: scale(0.86); transform-origin: center 56%; }
+.dim-map-area.fit-narrow .dim-map-svg { transform: scale(0.76); transform-origin: center 58%; }
+.dim-map-area.fit-safe .dim-turn-pill:not(.turn-only) { top: 11px; left: 11px; }
+.dim-map-area.fit-narrow .dim-turn-pill:not(.turn-only) { top: 15px; left: 15px; }
+.dim-map-area.fit-safe .dim-eta { bottom: 10px; right: 11px; }
+.dim-map-area.fit-narrow .dim-eta { bottom: 14px; right: 15px; }
 .dim-turn-pill {
   position: absolute;
   top: 7px;
@@ -1638,7 +1593,6 @@
   .cockpit-stage { margin: 0 auto; max-width: 468px; }
 }
 @media (max-width: 680px) {
-  .hud-frame { padding: 9px 12px; gap: 8px; }
   .dim-screen { grid-template-columns: 68px minmax(0, 1fr) 68px; gap: 7px; padding: 8px 9px; }
   .dim-gauge { width: 68px; height: 68px; }
   .gauge-center strong { font-size: 16.5px; }
