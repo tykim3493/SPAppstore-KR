@@ -10,12 +10,12 @@ TMP_VBF="$(mktemp -t homebrew_kr_XXXXXX.vbf)"
 trap 'rm -f "$TMP_VBF"' EXIT
 
 echo "================================================================"
-echo "  OpenIHU Korea — 볼보 Sensus 설치 USB 자동 제작 도구 (macOS)"
+echo "  Sensus Play — 볼보 Sensus 설치 USB 준비 스크립트 (macOS)"
 echo "================================================================"
 echo ""
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
-  echo "[오류] 이 스크립트는 macOS(맥북/맥미니) 전용입니다."
+  echo "[오류] 본 스크립트는 macOS 환경 전용입니다."
   exit 1
 fi
 
@@ -34,7 +34,7 @@ echo "[2/4] 연결된 외장 USB 드라이브 확인 중..."
 EXT_LIST="$(diskutil list external physical || true)"
 if [[ -z "$EXT_LIST" ]]; then
   echo "[안내] 연결된 외장 USB 드라이브가 없습니다."
-  echo "      USB 메모리를 맥북에 꽂은 뒤 다시 실행해 주세요."
+  echo "      외장 USB 드라이브를 연결한 뒤 다시 실행해 주십시오."
   exit 1
 fi
 
@@ -86,9 +86,9 @@ if [[ -n "$SIZE_BYTES" && "$SIZE_BYTES" -gt 137438953472 ]]; then
 fi
 
 echo ""
-echo "작업을 선택하세요:"
-echo "  1) 볼보 표준 포맷(FAT32 + MBR) 후 자동 설치 [권장 — 안 보임 문제 100% 해결]"
-echo "  2) 포맷 없이 기존 FAT32 USB에 파일만 설치 + 숨김파일(._*) 청소"
+echo "작업을 선택해 주십시오:"
+echo "  1) FAT32(MBR) 규격 포맷 후 설치 파일 전송 [권장 — 기존 데이터 초기화]"
+echo "  2) 포맷 없이 기존 FAT32 USB에 설치 파일 전송 및 숨김파일(._*) 정리"
 read -r -p "선택 (1 또는 2): " MODE < /dev/tty
 
 MOUNT_PATH=""
@@ -101,7 +101,7 @@ if [[ "$MODE" == "1" ]]; then
     exit 0
   fi
   echo ""
-  echo "[3/4] FAT32 + MBR 볼보 표준 포맷 진행 중..."
+  echo "[3/4] FAT32(MBR) 규격 포맷 진행 중..."
   diskutil eraseDisk FAT32 VOLVO MBRFormat "/dev/$DISK_ID"
   MOUNT_PATH="/Volumes/VOLVO"
 elif [[ "$MODE" == "2" ]]; then
@@ -129,7 +129,7 @@ else
 fi
 
 echo ""
-echo "[4/4] $VBF_NAME 복사 및 맥 숨김파일(._*) 완전 제거 중..."
+echo "[4/4] $VBF_NAME 전송 및 macOS 숨김파일(._*) 정리 중..."
 cp -f "$TMP_VBF" "$MOUNT_PATH/$VBF_NAME"
 mdutil -i off "$MOUNT_PATH" >/dev/null 2>&1 || true
 dot_clean -m "$MOUNT_PATH" >/dev/null 2>&1 || true
@@ -138,18 +138,18 @@ sync
 
 DST_SIZE=$(wc -c < "$MOUNT_PATH/$VBF_NAME" | tr -d ' ')
 if [[ "$DST_SIZE" != "$FILE_SIZE" ]]; then
-  echo "[오류] 파일 크기 불일치 (원본 $FILE_SIZE / 복사본 $DST_SIZE). 다시 시도해 주세요."
+  echo "[오류] 파일 크기 불일치 (원본 $FILE_SIZE / 복사본 $DST_SIZE). 다시 시도해 주십시오."
   exit 1
 fi
 
 echo ""
 echo "================================================================"
-echo "  설치 USB 제작 완료!"
+echo "  설치 USB 미디어 준비 완료"
 echo "  경로: $MOUNT_PATH/$VBF_NAME (${DST_SIZE} bytes)"
 echo "================================================================"
-echo "이제 USB를 볼보 콘솔 안 '흰색 테두리' USB 포트에 꽂으세요."
+echo "센터 콘솔 내부의 흰색 테두리 USB 포트에 연결해 주십시오."
 echo ""
-read -r -p "USB를 지금 안전하게 꺼낼까요? (Y/n): " EJECT_ANS < /dev/tty
+read -r -p "USB 드라이브를 안전하게 제거하시겠습니까? (Y/n): " EJECT_ANS < /dev/tty
 if [[ "${EJECT_ANS:-Y}" =~ ^[Yy]$ ]]; then
   diskutil eject "/dev/$DISK_ID" && echo "USB가 안전하게 제거되었습니다."
 fi

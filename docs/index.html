@@ -211,6 +211,18 @@
     .drop-panel span { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
     .drop-result { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hairline); text-align: left; }
 
+    /* OS-neutral USB guide (Windows / macOS) */
+    .os-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+    .os-col { min-width: 0; }
+    .os-col strong { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+    .os-col p { font-size: 13px; color: var(--muted); line-height: 1.58; }
+    .os-details { margin-top: 10px; }
+    .os-details summary { font-size: 12.5px; font-weight: 600; color: var(--accent); cursor: pointer; user-select: none; }
+    .os-details summary:hover { text-decoration: underline; }
+    .os-details p { margin-top: 6px; font-size: 12.5px; }
+    .os-details .cmd-bar { margin-top: 8px; }
+    .os-details .cmd-bar code { min-width: 0; width: 100%; }
+
     /* Catalog Table */
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -242,7 +254,8 @@
       .gnb { flex-wrap: wrap; padding: 10px 0 8px; gap: 6px; }
       nav { width: 100%; justify-content: space-between; gap: 2px; }
       nav a { padding: 5px 6px; font-size: 11.5px; }
-      .compat-grid { grid-template-columns: 1fr; }
+      .compat-grid, .os-grid { grid-template-columns: 1fr; }
+      .os-grid { gap: 18px; }
       .pane-row { padding: 22px 20px; }
       th, td { padding: 13px 14px; }
       .table-wrap table { min-width: 600px; }
@@ -458,10 +471,10 @@
           <div class="pane-row pane-split">
             <div class="pane-info">
               <h3>통합 설치 패키지 (Homebrew_KR_install.vbf)</h3>
-              <p>연결된 USB 드라이브를 지정하면 파일 전송, macOS 숨김파일 정리 및 체크섬 검증을 자동으로&nbsp;수행합니다.</p>
+              <p>FAT32(MBR) 형식의 USB 드라이브 최상위 경로에 파일을 저장합니다. Chrome·Edge에서는 연결된 USB 폴더로 직접 전송하고 숨김파일을 함께 정리할 수&nbsp;있습니다.</p>
             </div>
             <div class="pane-acts">
-              <button class="btn btn-primary" id="btnDirectUsb">USB 드라이브에 설치</button>
+              <button class="btn btn-primary" id="btnDirectUsb">USB 드라이브에 저장</button>
               <a class="btn btn-glass" href="./downloads/Homebrew_KR_install.vbf" download>설치 파일 다운로드</a>
             </div>
           </div>
@@ -471,13 +484,23 @@
           </div>
 
           <div class="pane-row">
-            <div class="pane-info">
-              <h3>macOS 자동 포맷 및 설치</h3>
-              <p>터미널에서 실행 시 FAT32(MBR) 포맷, 파일 전송 및 숨김파일 정리를 일괄&nbsp;수행합니다.</p>
-            </div>
-            <div class="cmd-bar">
-              <code id="macCmd">curl -fsSL https://tykim3493.github.io/SPAppstore-KR/downloads/make-usb-mac.sh | bash</code>
-              <button class="btn btn-glass sm" id="btnCopyMac">복사</button>
+            <div class="os-grid">
+              <div class="os-col">
+                <strong>Windows</strong>
+                <p>파일 탐색기에서 USB 드라이브 우클릭 → 포맷 → 파일 시스템 <b>FAT32</b>로 초기화한 뒤 설치 파일 1개를 최상위 경로에 저장합니다. (32GB 이하 USB 권장)</p>
+              </div>
+              <div class="os-col">
+                <strong>macOS</strong>
+                <p>디스크 유틸리티에서 포맷 <b>MS-DOS(FAT)</b>, 설계 <b>마스터 부트 레코드(MBR)</b>로 지운 뒤 설치 파일을 저장합니다.</p>
+                <details class="os-details" id="macScriptDetails">
+                  <summary>macOS 터미널 설치 스크립트 (드라이브 선택 · 숨김파일 정리)</summary>
+                  <p>연결된 외장 USB 목록에서 대상 드라이브를 직접 확인·선택한 뒤 포맷 여부 선택, 파일 전송 및 숨김파일(<code>._*</code>) 정리를 대화형으로 진행합니다.</p>
+                  <div class="cmd-bar">
+                    <code id="macCmd">curl -fsSL https://tykim3493.github.io/SPAppstore-KR/downloads/make-usb-mac.sh | bash</code>
+                    <button class="btn btn-glass sm" id="btnCopyMac">복사</button>
+                  </div>
+                </details>
+              </div>
             </div>
           </div>
 
