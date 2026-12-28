@@ -268,8 +268,6 @@
     doors:   { fl: false, fr: false, rl: false, rr: false, trunk: false },
     windows: { fl: false, fr: false, rl: false, rr: false, sunroof: false },
     tyres:   { fl: false, fr: false, rl: false, rr: false },
-    belts:   { fl: false, fr: false, rl: false, rr: false },
-    systems: { headlights: false, hazards: false, wipers: false, interior: false },
   };
   let audioCtx = null;
   // Single global tactile click sound ("ttogak") for every button inside the Sensus screen bezel
@@ -310,46 +308,29 @@
     const doorNames = { fl: '운전석 문', fr: '조수석 문', rl: '2열 좌측 문', rr: '2열 우측 문', trunk: '트렁크' };
     const winNames  = { fl: '운전석 창문', fr: '조수석 창문', rl: '2열 좌 창문', rr: '2열 우 창문', sunroof: '선루프' };
     const tyreNames = { fl: '전방 좌 타이어', fr: '전방 우 타이어', rl: '후방 좌 타이어', rr: '후방 우 타이어' };
-    const beltNames = { fl: '운전석 벨트', fr: '조수석 벨트', rl: '2열 좌 벨트', rr: '2열 우 벨트' };
     for (const [k, v] of Object.entries(carZones.doors))   if (v) list.push({ group: 'doors', key: k, label: `${doorNames[k]} 열림`, col: '#f59e0b' });
     for (const [k, v] of Object.entries(carZones.windows)) if (v) list.push({ group: 'windows', key: k, label: `${winNames[k]} 열림`, col: '#38bdf8' });
     for (const [k, v] of Object.entries(carZones.tyres))   if (v) list.push({ group: 'tyres', key: k, label: `${tyreNames[k]} 점검`, col: '#ef4444' });
-    for (const [k, v] of Object.entries(carZones.belts))   if (v) list.push({ group: 'belts', key: k, label: `${beltNames[k]} 미착용`, col: '#fb7185' });
-    const sysMeta = {
-      headlights: { label: '라이트 켜짐',     col: '#38bdf8' },
-      hazards:    { label: '비상깜빡이 작동', col: '#f59e0b' },
-      wipers:     { label: '와이퍼 작동',     col: '#60a5fa' },
-      interior:   { label: '실내등 켜짐',     col: '#fbbf24' },
-    };
-    for (const [k, v] of Object.entries(carZones.systems)) if (v && sysMeta[k]) list.push({ group: 'systems', key: k, label: sysMeta[k].label, col: sysMeta[k].col });
     return list;
   }
 
   // Exact (x%, y%) anchor table calibrated to Korean LHD front studio render (car.png 640x450)
   // Facing the car head-on: driver / left side of vehicle (fl, rl) = RIGHT side of image (x > 50%)
   const FRONT_ZONE_SPOTS = {
-    'doors:fl':           [84.0, 48.0],
-    'doors:fr':           [16.0, 48.0],
-    'doors:rl':           [84.0, 36.0],
-    'doors:rr':           [16.0, 36.0],
-    'doors:trunk':        [50.0, 9.5],
-    'windows:fl':         [76.0, 22.0],
-    'windows:fr':         [24.0, 22.0],
-    'windows:rl':         [76.0, 16.5],
-    'windows:rr':         [24.0, 16.5],
-    'windows:sunroof':    [50.0, 12.0],
-    'tyres:fl':           [78.0, 70.0],
-    'tyres:fr':           [22.0, 70.0],
-    'tyres:rl':           [78.0, 66.0],
-    'tyres:rr':           [22.0, 66.0],
-    'belts:fl':           [58.5, 18.0],
-    'belts:fr':           [41.5, 18.0],
-    'belts:rl':           [58.5, 14.5],
-    'belts:rr':           [41.5, 14.5],
-    'systems:headlights': [79.5, 41.0],
-    'systems:hazards':    [20.5, 41.0],
-    'systems:wipers':     [50.0, 28.0],
-    'systems:interior':   [50.0, 14.5],
+    'doors:fl':        [84.0, 48.0],
+    'doors:fr':        [16.0, 48.0],
+    'doors:rl':        [84.0, 36.0],
+    'doors:rr':        [16.0, 36.0],
+    'doors:trunk':     [50.0, 9.5],
+    'windows:fl':      [76.0, 22.0],
+    'windows:fr':      [24.0, 22.0],
+    'windows:rl':      [76.0, 16.5],
+    'windows:rr':      [24.0, 16.5],
+    'windows:sunroof': [50.0, 12.0],
+    'tyres:fl':        [78.0, 70.0],
+    'tyres:fr':        [22.0, 70.0],
+    'tyres:rl':        [78.0, 66.0],
+    'tyres:rr':        [22.0, 66.0],
   };
 
   function getFrontZonePos(group, key) {
@@ -467,7 +448,7 @@
       appId: CLOUD_APP_ID,
       channel: CLOUD_CHANNEL,
       proof: computeCloudProof(deviceId),
-      version: '2.1.2',
+      version: '2.1.3',
       label: 'Volvo Sensus Web',
     });
     for (const base of cloudBases()) {
@@ -537,7 +518,7 @@
       zones: JSON.parse(JSON.stringify(carZones)),
       openList: alerts.map(a => a.label),
       allShut: alerts.length === 0,
-      version: '2.1.2',
+      version: '2.1.3',
     };
     if (cloudBc) {
       try {
@@ -581,7 +562,7 @@
       const r = await fetch(`${cloudState.base}/profile/backup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-SP-Token': cloudState.deviceToken },
-        body: JSON.stringify({ profile, version: '2.1.2' }),
+        body: JSON.stringify({ profile, version: '2.1.3' }),
       });
       if (r.ok) {
         const d = await r.json();
@@ -766,12 +747,12 @@
     const lampCls = lightsOn ? 'lit' : '';
     const alerts = showBeacons ? getActiveCarAlerts().map(a => ({ ...a, pt: getFrontZonePos(a.group, a.key) })) : [];
     const beaconsHtml = alerts.length ? `<span class="lv-beacon-layer" aria-hidden="true">${alerts.map((a, idx) => {
-      const below = a.key === 'wipers' || a.group === 'tyres' || (a.group === 'doors' && (a.key === 'fl' || a.key === 'fr')) || alerts.some((o, j) => j !== idx && Math.abs(o.pt.x - a.pt.x) < 22 && a.pt.y - o.pt.y >= 0 && a.pt.y - o.pt.y < 16);
+      const below = a.group === 'tyres' || (a.group === 'doors' && (a.key === 'fl' || a.key === 'fr')) || alerts.some((o, j) => j !== idx && Math.abs(o.pt.x - a.pt.x) < 22 && a.pt.y - o.pt.y >= 0 && a.pt.y - o.pt.y < 16);
       return `<span class="lv-zone-beacon${below ? ' tag-below' : ''}" style="left:${a.pt.x.toFixed(1)}%;top:${a.pt.y.toFixed(1)}%;--zcol:${a.col};">
         <i class="lv-zb-ring"></i><i class="lv-zb-dot"></i>
       </span>`;
     }).join('')}${alerts.map((a, idx) => {
-      const below = a.key === 'wipers' || a.group === 'tyres' || (a.group === 'doors' && (a.key === 'fl' || a.key === 'fr')) || alerts.some((o, j) => j !== idx && Math.abs(o.pt.x - a.pt.x) < 22 && a.pt.y - o.pt.y >= 0 && a.pt.y - o.pt.y < 16);
+      const below = a.group === 'tyres' || (a.group === 'doors' && (a.key === 'fl' || a.key === 'fr')) || alerts.some((o, j) => j !== idx && Math.abs(o.pt.x - a.pt.x) < 22 && a.pt.y - o.pt.y >= 0 && a.pt.y - o.pt.y < 16);
       return `<em class="lv-zb-tag lv-zb-tag-abs${below ? ' tag-below' : ''}" style="left:${a.pt.x.toFixed(1)}%;top:${a.pt.y.toFixed(1)}%;--zcol:${a.col};">${esc(a.label)}</em>`;
     }).join('')}</span>` : '';
     return `<span class="lv-car-frame lv-front-studio">
@@ -1887,41 +1868,37 @@
   }
 
   function renderCar() {
-    const alerts = getActiveCarAlerts();
-    const hasAnyActive = alerts.length > 0;
-    const chipDefs = [
-      { id: 'doors:fl',           lbl: '운전석 문',  on: carZones.doors.fl },
-      { id: 'doors:fr',           lbl: '조수석 문',  on: carZones.doors.fr },
-      { id: 'doors:rl',           lbl: '2열 문',     on: carZones.doors.rl },
-      { id: 'doors:trunk',        lbl: '트렁크',     on: carZones.doors.trunk },
-      { id: 'windows:fl',         lbl: '창문',       on: carZones.windows.fl },
-      { id: 'windows:sunroof',    lbl: '선루프',     on: carZones.windows.sunroof },
-      { id: 'tyres:fl',           lbl: '타이어',     on: carZones.tyres.fl },
-      { id: 'belts:fl',           lbl: '안전벨트',   on: carZones.belts.fl },
-      { id: 'systems:headlights', lbl: '라이트',     on: carZones.systems.headlights, sys: true },
-      { id: 'systems:hazards',    lbl: '비상깜빡이', on: carZones.systems.hazards, sys: true },
-      { id: 'systems:wipers',     lbl: '와이퍼',     on: carZones.systems.wipers, sys: true },
-      { id: 'systems:interior',   lbl: '실내등',     on: carZones.systems.interior, sys: true },
-    ];
-    const statusText = alerts.length ? `${alerts.length}곳 감지` : '전체 정상';
-    const statusCls = alerts.length ? 'warn' : 'good';
+    const doorNames = { fl: '운전석', fr: '조수석', rl: '2열 좌', rr: '2열 우', trunk: '트렁크' };
+    const winNames  = { fl: '운전석', fr: '조수석', rl: '2열 좌', rr: '2열 우', sunroof: '선루프' };
+    const tyreNames = { fl: '전방 좌', fr: '전방 우', rl: '후방 좌', rr: '후방 우' };
+    const openDoors = Object.entries(carZones.doors).filter(([, v]) => v).map(([k]) => doorNames[k]);
+    const openWins  = Object.entries(carZones.windows).filter(([, v]) => v).map(([k]) => winNames[k]);
+    const badTyres  = Object.entries(carZones.tyres).filter(([, v]) => v).map(([k]) => tyreNames[k]);
+    const isDay = prefs.theme === 'day';
+    const rowHtml = (name, detail, stateCls, extra = '') => `
+      <div class="lv-ro-row">
+        <div class="lv-ro-left">
+          <i class="lv-ro-dot ${stateCls}"></i>
+          <strong>${esc(name)}</strong>
+        </div>
+        <div class="lv-ro-right">
+          <span class="lv-ro-val ${stateCls}">${esc(detail)}</span>
+          ${extra}
+        </div>
+      </div>`;
     return `<div class="lv-subpage lv-car-page">
       ${subHead('내 차 상태')}
       <div class="lv-car360-stage lv-front-stage" id="carPageStage">
-        ${renderWallHtml(prefs.theme === 'day')}
-        ${renderVehicleHtml(prefs.theme === 'day', prefs.welcomeLights, true)}
-        <span class="lv-car360-deg">실시간 정면 진단</span>
-        ${hasAnyActive ? `<button class="lv-stage-reset-btn" data-act="clear-zones">초기화</button>` : ''}
+        ${renderWallHtml(isDay)}
+        ${renderVehicleHtml(isDay, prefs.welcomeLights, true)}
+        <span class="lv-car360-deg">실시간 센서 진단</span>
       </div>
-      <div class="lv-zone-grid">
-        ${chipDefs.map(z => `<button class="lv-zone-chip ${z.sys ? 'sys' : ''} ${z.on ? 'on' : ''}" data-toggle-zone="${z.id}">${esc(z.lbl)}</button>`).join('')}
-      </div>
-      <div class="lv-car-summary-bar">
-        <span>주행 가능 <strong>${externalRangeKm} km</strong> · 평균 <strong>${externalAvgKmL.toFixed(1)} km/L</strong></span>
-        <div class="lv-car-sum-right">
-          <em class="${statusCls}">${esc(statusText)}</em>
-          <button class="lv-qr-mini-btn" data-go-page="cloud">QR 리모트</button>
-        </div>
+      <div class="lv-panel lv-car-readonly-panel">
+        ${rowHtml('도어 · 트렁크', openDoors.length ? `열림: ${openDoors.join(', ')}` : '모두 닫힘', openDoors.length ? 'warn' : 'ok')}
+        ${rowHtml('창문 · 선루프', openWins.length ? `열림: ${openWins.join(', ')}` : '모두 닫힘', openWins.length ? 'warn' : 'ok')}
+        ${rowHtml('타이어 공기압', badTyres.length ? `점검: ${badTyres.join(', ')}` : '4륜 정상', badTyres.length ? 'bad' : 'ok')}
+        ${rowHtml('외부 라이트 · 조도', isDay ? '주간 자동 (DRL)' : '켜짐 (야간·터널 자동)', isDay ? 'ok' : 'info')}
+        ${rowHtml('주행 · 리모트', `${externalRangeKm} km · ${externalAvgKmL.toFixed(1)} km/L`, 'neutral', `<button class="lv-qr-mini-btn" data-go-page="cloud">QR 리모트</button>`)}
       </div>
     </div>`;
   }
@@ -2155,7 +2132,7 @@
           <button class="lv-btn-sm primary" data-go-page="cloud">열기</button>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.1.2</span></div>
+          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.1.3</span></div>
           <span class="lv-status-badge">공식</span>
         </div>
       </div>`;
@@ -2710,7 +2687,76 @@
         prefs.cityId = el.dataset.city;
         savePrefs();
         renderViewport();
-        fetchLiveWeather();
+        const btnSensor = document.getElementById('btnSimSensor');
+    const popSensor = document.getElementById('simSensorPop');
+    const SENSOR_TEST_ITEMS = [
+      { id: 'doors:fl',        lbl: '운전석 문' },
+      { id: 'doors:fr',        lbl: '조수석 문' },
+      { id: 'doors:rl',        lbl: '2열 좌측' },
+      { id: 'doors:trunk',     lbl: '트렁크' },
+      { id: 'windows:fl',      lbl: '운전석 창문' },
+      { id: 'windows:sunroof', lbl: '선루프' },
+      { id: 'tyres:fl',        lbl: '전방 좌 타이어' },
+      { id: 'tyres:fr',        lbl: '전방 우 타이어' },
+    ];
+    function renderSensorPop() {
+      const alerts = getActiveCarAlerts();
+      if (btnSensor) {
+        btnSensor.textContent = alerts.length ? `센서 · ${alerts.length}` : '센서';
+        btnSensor.classList.toggle('active-warn', alerts.length > 0);
+      }
+      if (!popSensor) return;
+      popSensor.innerHTML = `
+        <div class="ssp-head">
+          <span>웹 센서 시뮬레이션 <small>실차 자동 감지</small></span>
+          <button type="button" class="ssp-reset" id="btnResetSensors">모두 정상</button>
+        </div>
+        <div class="ssp-grid">
+          ${SENSOR_TEST_ITEMS.map(it => {
+            const [g, k] = it.id.split(':');
+            const on = !!(carZones[g] && carZones[g][k]);
+            return `<button type="button" class="ssp-chip ${on ? 'on' : ''}" data-sim-zone="${it.id}">${esc(it.lbl)}</button>`;
+          }).join('')}
+        </div>`;
+      popSensor.querySelectorAll('[data-sim-zone]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const [g, k] = btn.dataset.simZone.split(':');
+          if (!carZones[g]) return;
+          carZones[g][k] = !carZones[g][k];
+          if (vState !== 'home') { vState = 'home'; page = 'car'; }
+          cloudPushSnapshot();
+          syncScreens(); renderViewport(); renderSensorPop();
+        };
+      });
+      const resetBtn = document.getElementById('btnResetSensors');
+      if (resetBtn) resetBtn.onclick = (e) => {
+        e.stopPropagation();
+        for (const g of Object.keys(carZones)) for (const k of Object.keys(carZones[g])) carZones[g][k] = false;
+        cloudPushSnapshot();
+        syncScreens(); renderViewport(); renderSensorPop();
+        showToast('모든 센서가 정상 상태로 초기화되었습니다.');
+      };
+    }
+    if (btnSensor && popSensor) {
+      btnSensor.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = popSensor.hidden;
+        popSensor.hidden = !willOpen;
+        if (willOpen) {
+          renderSensorPop();
+          if (vState !== 'home' || page === 'home') { /* keep current view so user sees home pill or car status */ }
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!popSensor.hidden && !popSensor.contains(e.target) && e.target !== btnSensor) {
+          popSensor.hidden = true;
+        }
+      });
+      renderSensorPop();
+    }
+
+    fetchLiveWeather();
       };
     });
     vp.querySelectorAll('[data-fuel-type]').forEach(el => {
@@ -3063,6 +3109,75 @@
     renderViewport();
     tick();
     setInterval(tick, 1000);
+    const btnSensor = document.getElementById('btnSimSensor');
+    const popSensor = document.getElementById('simSensorPop');
+    const SENSOR_TEST_ITEMS = [
+      { id: 'doors:fl',        lbl: '운전석 문' },
+      { id: 'doors:fr',        lbl: '조수석 문' },
+      { id: 'doors:rl',        lbl: '2열 좌측' },
+      { id: 'doors:trunk',     lbl: '트렁크' },
+      { id: 'windows:fl',      lbl: '운전석 창문' },
+      { id: 'windows:sunroof', lbl: '선루프' },
+      { id: 'tyres:fl',        lbl: '전방 좌 타이어' },
+      { id: 'tyres:fr',        lbl: '전방 우 타이어' },
+    ];
+    function renderSensorPop() {
+      const alerts = getActiveCarAlerts();
+      if (btnSensor) {
+        btnSensor.textContent = alerts.length ? `센서 · ${alerts.length}` : '센서';
+        btnSensor.classList.toggle('active-warn', alerts.length > 0);
+      }
+      if (!popSensor) return;
+      popSensor.innerHTML = `
+        <div class="ssp-head">
+          <span>웹 센서 시뮬레이션 <small>실차 자동 감지</small></span>
+          <button type="button" class="ssp-reset" id="btnResetSensors">모두 정상</button>
+        </div>
+        <div class="ssp-grid">
+          ${SENSOR_TEST_ITEMS.map(it => {
+            const [g, k] = it.id.split(':');
+            const on = !!(carZones[g] && carZones[g][k]);
+            return `<button type="button" class="ssp-chip ${on ? 'on' : ''}" data-sim-zone="${it.id}">${esc(it.lbl)}</button>`;
+          }).join('')}
+        </div>`;
+      popSensor.querySelectorAll('[data-sim-zone]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const [g, k] = btn.dataset.simZone.split(':');
+          if (!carZones[g]) return;
+          carZones[g][k] = !carZones[g][k];
+          if (vState !== 'home') { vState = 'home'; page = 'car'; }
+          cloudPushSnapshot();
+          syncScreens(); renderViewport(); renderSensorPop();
+        };
+      });
+      const resetBtn = document.getElementById('btnResetSensors');
+      if (resetBtn) resetBtn.onclick = (e) => {
+        e.stopPropagation();
+        for (const g of Object.keys(carZones)) for (const k of Object.keys(carZones[g])) carZones[g][k] = false;
+        cloudPushSnapshot();
+        syncScreens(); renderViewport(); renderSensorPop();
+        showToast('모든 센서가 정상 상태로 초기화되었습니다.');
+      };
+    }
+    if (btnSensor && popSensor) {
+      btnSensor.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = popSensor.hidden;
+        popSensor.hidden = !willOpen;
+        if (willOpen) {
+          renderSensorPop();
+          if (vState !== 'home' || page === 'home') { /* keep current view so user sees home pill or car status */ }
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!popSensor.hidden && !popSensor.contains(e.target) && e.target !== btnSensor) {
+          popSensor.hidden = true;
+        }
+      });
+      renderSensorPop();
+    }
+
     fetchLiveWeather();
     cloudRegister();
     setInterval(cloudPullCommands, 10000);

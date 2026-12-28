@@ -413,11 +413,6 @@
         'windows:sunroof': [50.0, 12.0],
         'tyres:fl': [78.0, 70.0], 'tyres:fr': [22.0, 70.0],
         'tyres:rl': [78.0, 66.0], 'tyres:rr': [22.0, 66.0],
-        'belts:fl': [58.5, 18.0], 'belts:fr': [41.5, 18.0],
-        'systems:headlights': [79.5, 41.0],
-        'systems:hazards': [20.5, 41.0],
-        'systems:wipers': [50.0, 28.0],
-        'systems:interior': [50.0, 14.5],
       };
 
       function decodeEmbeddedSnapshot() {
@@ -448,8 +443,6 @@
           ['doors', { fl: '운전석 문', fr: '조수석 문', rl: '2열 좌측', rr: '2열 우측', trunk: '트렁크' }, '#f59e0b'],
           ['windows', { fl: '운전석 창', fr: '조수석 창', rl: '2열 좌 창', rr: '2열 우 창', sunroof: '선루프' }, '#38bdf8'],
           ['tyres', { fl: '전방 좌 타이어', fr: '전방 우 타이어', rl: '후방 좌 타이어', rr: '후방 우 타이어' }, '#ef4444'],
-          ['belts', { fl: '운전석 벨트', fr: '조수석 벨트' }, '#fb7185'],
-          ['systems', { headlights: '라이트 켜짐', hazards: '비상깜빡이 작동', wipers: '와이퍼 작동', interior: '실내등 켜짐' }, '#38bdf8'],
         ];
         const items = [];
         for (const [grp, labels, col] of defs) {
@@ -458,11 +451,11 @@
           for (const [k, label] of Object.entries(labels)) {
             if (!obj[k]) continue;
             const pt = FRONT_SPOTS[`${grp}:${k}`] || [50, 50];
-            items.push({ x: pt[0], y: pt[1], col: (grp === 'systems' && (k === 'hazards' || k === 'interior')) ? '#f59e0b' : col, label });
+            items.push({ grp, key: k, x: pt[0], y: pt[1], col, label });
           }
         }
         layer.innerHTML = items.map((a, idx) => {
-          const below = items.some((o, j) => j !== idx && Math.abs(o.x - a.x) < 22 && a.y - o.y >= 0 && a.y - o.y < 13);
+          const below = a.grp === 'tyres' || (a.grp === 'doors' && (a.key === 'fl' || a.key === 'fr')) || items.some((o, j) => j !== idx && Math.abs(o.x - a.x) < 22 && a.y - o.y >= 0 && a.y - o.y < 16);
           return `<span class="zone-beacon${below ? ' tag-below' : ''}" style="left:${a.x}%;top:${a.y}%;--zcol:${a.col};"><i class="zb-ring"></i><i class="zb-dot"></i><em class="zb-tag">${a.label}</em></span>`;
         }).join('');
       }
