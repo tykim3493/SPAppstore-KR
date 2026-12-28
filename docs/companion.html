@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg: #080c14;
-      --surface: rgba(20, 27, 42, 0.82);
+      --surface: rgba(20, 27, 42, 0.84);
       --surface-2: rgba(255, 255, 255, 0.05);
       --border: rgba(255, 255, 255, 0.09);
       --text: #f8fafc;
@@ -78,6 +78,16 @@
       text-transform: uppercase; font-variant-numeric: tabular-nums;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+    .text-input {
+      flex: 1; min-width: 0;
+      height: 38px; padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 13px; font-weight: 600;
+      font-family: inherit;
+    }
     .btn {
       height: 36px; padding: 0 14px; border-radius: 10px;
       border: 1px solid transparent;
@@ -92,7 +102,7 @@
     .stage-card {
       position: relative;
       border-radius: 22px;
-      background: radial-gradient(circle at 50% 42%, rgba(49, 130, 246, 0.14), rgba(10, 14, 24, 0.94) 72%);
+      background: radial-gradient(circle at 50% 42%, rgba(49, 130, 246, 0.16), rgba(10, 14, 24, 0.94) 72%);
       border: 1px solid var(--border);
       overflow: hidden;
       padding: 14px 14px 12px;
@@ -110,13 +120,58 @@
     }
     .badge.ok { background: var(--good-bg); color: var(--good); }
     .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.info { background: rgba(49, 130, 246, 0.18); color: #93c5fd; }
+
     .car-host {
       position: relative;
-      width: 100%; height: 220px;
-      cursor: grab; touch-action: pan-y; user-select: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0 2px;
+      user-select: none;
     }
-    .car-host:active { cursor: grabbing; }
-    .lv-car3d-canvas { width: 100% !important; height: 100% !important; display: block; pointer-events: none; }
+    .front-frame {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 640 / 450;
+      display: block;
+    }
+    .front-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .front-frame .lamps-img { opacity: 0.72; transition: opacity 0.35s ease; }
+    .beacon-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+    .zone-beacon {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 22px; height: 22px;
+    }
+    .zb-ring {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: var(--zcol, #f59e0b); opacity: 0.36;
+      animation: zbPulse 1.5s ease-out infinite;
+    }
+    .zb-dot {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 10px; height: 10px; border-radius: 999px;
+      background: var(--zcol, #f59e0b); border: 2px solid #fff;
+    }
+    .zb-tag {
+      position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+      font-style: normal; font-size: 9.5px; font-weight: 700; color: #fff;
+      background: rgba(10, 14, 24, 0.92); border: 1px solid var(--zcol, #f59e0b);
+      border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+    }
+    @keyframes zbPulse {
+      0% { transform: scale(0.75); opacity: 0.65; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
     .stage-foot {
       display: flex; align-items: center; justify-content: space-between;
       font-size: 11.5px; color: var(--muted); padding-top: 4px;
@@ -157,6 +212,10 @@
     .nav-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .nav-head strong { font-size: 14.5px; font-weight: 800; }
     .nav-head span { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .send-form {
+      display: flex; gap: 8px; align-items: center; margin-bottom: 10px;
+    }
+    .send-form .btn { height: 38px; }
     .map-links {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -170,8 +229,23 @@
       font-size: 12px; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center;
       text-decoration: none; white-space: nowrap;
+      cursor: pointer; font-family: inherit;
     }
     .map-btn:hover { background: rgba(49, 130, 246, 0.22); border-color: rgba(49, 130, 246, 0.45); }
+    .cmd-sub-label {
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      margin: 12px 0 7px;
+    }
+    .cmd-note {
+      margin: 11px 0 0;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
 
     .tags { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
     .tag {
@@ -191,7 +265,9 @@
       .grid2 { gap: 8px; }
       .card { padding: 12px; }
       .card-v { font-size: 17.5px; }
-      .car-host { height: 196px; }
+      .front-frame { max-width: 280px; }
+      .map-links { gap: 6px; }
+      .map-btn { font-size: 11.2px; padding: 0 4px; }
     }
   </style>
 </head>
@@ -217,14 +293,20 @@
     <section class="stage-card">
       <div class="stage-head">
         <div>
-          <div class="car-title" id="carTitle">Volvo XC90</div>
-          <div class="car-sub" id="carSub">오닉스 블랙 · 공식 채널 인증</div>
+          <div class="car-title">내 볼보 Sensus</div>
+          <div class="car-sub">공식 채널 인증 · 순정 정면 스튜디오</div>
         </div>
         <span class="badge ok" id="doorBadge">전체 닫힘</span>
       </div>
-      <div class="car-host" id="remoteCarStage" aria-label="3D 차량 드래그 회전"></div>
+      <div class="car-host" id="remoteCarStage">
+        <div class="front-frame">
+          <img src="./assets/car.png" alt="Volvo Sensus 정면" draggable="false" />
+          <img class="lamps-img" src="./assets/lamps.png" alt="" aria-hidden="true" draggable="false" />
+          <div class="beacon-layer" id="remoteBeacons" aria-hidden="true"></div>
+        </div>
+      </div>
       <div class="stage-foot">
-        <span id="dragDeg">↔ 34° · 드래그 회전</span>
+        <span id="stageStatus">정면 실시간 진단 스냅샷</span>
         <span id="updatedAt">최종 동기화 확인 중</span>
       </div>
     </section>
@@ -263,6 +345,29 @@
 
     <section class="nav-card">
       <div class="nav-head">
+        <strong style="white-space:nowrap;">원격 명령 전송</strong>
+        <span class="badge info" id="cmdStatus">대기 중</span>
+      </div>
+      <form class="send-form" id="remoteDestForm">
+        <input class="text-input" id="remoteDestInput" maxlength="32" placeholder="목적지 입력 (예: 판교 현대백화점)" autocomplete="off" />
+        <button class="btn" type="submit">차량 전송</button>
+      </form>
+      <div class="map-links">
+        <button class="map-btn" id="btnSendFuel" type="button">최저가 주유소</button>
+        <button class="map-btn" id="btnSendHome" type="button">집으로 예약</button>
+        <button class="map-btn" id="btnSendOffice" type="button">회사로 예약</button>
+      </div>
+      <div class="cmd-sub-label">원격 Sensus Play 화면 · 환경 설정</div>
+      <div class="map-links">
+        <button class="map-btn" id="btnCmdDim" type="button">계기판 지도</button>
+        <button class="map-btn" id="btnCmdTheme" type="button">주간·야간 전환</button>
+        <button class="map-btn" id="btnCmdSound" type="button">터치음 토글</button>
+      </div>
+      <p class="cmd-note">도어 잠금·원격 시동·창문·공조 제어는 볼보 안전 아키텍처(CEM 하드웨어 방화벽 분리 및 주차 시 IHU 전원 차단)에 의해 외부 앱 접근이 원천 차단되어 있습니다. 목적지 및 Sensus Play 설정은 주행 중 즉시, 주차 중에는 다음 시동 시 자동 반영됩니다.</p>
+    </section>
+
+    <section class="nav-card">
+      <div class="nav-head">
         <strong id="parkPlace">마지막 주차 위치 · 서울 성수동</strong>
         <span id="parkCoords">37.5446, 127.0560</span>
       </div>
@@ -284,23 +389,30 @@
       </div>
     </section>
 
-    <p class="empty-note">차량 시동 종료 시점의 스냅샷을 기준으로 표시합니다. 공식 Sensus Play 채널(tykim3493/SPAppstore-KR) 기기에서만 클라우드 동기화가 활성화됩니다.</p>
+    <p class="empty-note">차량 시동 종료 시점의 스냅샷을 기준으로 표시합니다. 공식 Sensus Play 채널(tykim3493/SPAppstore-KR) 기기에서만 클라우드 동기화 및 원격 명령이 활성화됩니다.</p>
   </div>
 
-  <script src="./vendor/three.min.js"></script>
-  <script src="./car3d.js"></script>
   <script>
     (function () {
-      const MODELS = ['XC90', 'XC60', 'S90', 'V90 CC', 'XC40'];
-      const PAINTS = ['오닉스 블랙', '크리스탈 화이트', '데님 블루', '썬더 그레이', '퓨전 레드', '실버 던'];
       const qs = new URLSearchParams(location.search);
       let pairCode = (qs.get('pair') || '').toUpperCase().trim();
-      let currentSnapshot = null;
-      let latestProfile = null;
-      let syncMode = 'init';
+      let currentFuelCheapest = null;
+      const cloudBc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sensus-play-cloud') : null;
 
       const pairInput = document.getElementById('pairInput');
       if (pairCode) pairInput.value = pairCode;
+
+      const FRONT_SPOTS = {
+        'doors:fl': [23.5, 49.0], 'doors:fr': [76.5, 49.0],
+        'doors:rl': [20.2, 42.5], 'doors:rr': [79.8, 42.5],
+        'doors:trunk': [50.0, 11.8],
+        'windows:fl': [30.5, 20.8], 'windows:fr': [69.5, 20.8],
+        'windows:rl': [29.5, 17.5], 'windows:rr': [70.5, 17.5],
+        'windows:sunroof': [50.0, 11.0],
+        'tyres:fl': [23.5, 67.2], 'tyres:fr': [76.5, 67.2],
+        'tyres:rl': [23.5, 64.5], 'tyres:rr': [76.5, 64.5],
+        'belts:fl': [40.0, 19.5], 'belts:fr': [60.0, 19.5],
+      };
 
       function decodeEmbeddedSnapshot() {
         const s = qs.get('s');
@@ -323,49 +435,29 @@
         return bases;
       }
 
-      function mount3D(snap) {
-        const host = document.getElementById('remoteCarStage');
-        if (!host || !window.VolvoCar3D) return;
-        const m = Number(snap?.carModel || 0);
-        const p = Number(snap?.carPaint || 0);
-        const zones = snap?.zones || {};
-        window.VolvoCar3D.mount(host, {
-          modelIdx: m,
-          paintIdx: p,
-          isDay: false,
-          vehicleState: { ...zones, welcomeLights: true },
-          onFrame: () => {
-            const deg = window.VolvoCar3D.getAngleDeg();
-            const el = document.getElementById('dragDeg');
-            if (el) el.textContent = `↔ ${deg}° · 드래그 회전`;
-          },
-        });
-        window.VolvoCar3D.setTargetAngleDeg(34, true);
+      function renderBeacons(zones) {
+        const layer = document.getElementById('remoteBeacons');
+        if (!layer) return;
+        const defs = [
+          ['doors', { fl: '운전석 문', fr: '조수석 문', rl: '2열 좌측', rr: '2열 우측', trunk: '트렁크' }, '#f59e0b'],
+          ['windows', { fl: '운전석 창', fr: '조수석 창', rl: '2열 좌 창', rr: '2열 우 창', sunroof: '선루프' }, '#38bdf8'],
+          ['tyres', { fl: '전방 좌 타이어', fr: '전방 우 타이어', rl: '후방 좌 타이어', rr: '후방 우 타이어' }, '#ef4444'],
+          ['belts', { fl: '운전석 벨트', fr: '조수석 벨트' }, '#fb7185'],
+        ];
+        const html = [];
+        for (const [grp, labels, col] of defs) {
+          const obj = zones && zones[grp];
+          if (!obj) continue;
+          for (const [k, label] of Object.entries(labels)) {
+            if (!obj[k]) continue;
+            const pt = FRONT_SPOTS[`${grp}:${k}`] || [50, 50];
+            html.push(`<span class="zone-beacon" style="left:${pt[0]}%;top:${pt[1]}%;--zcol:${col};"><i class="zb-ring"></i><i class="zb-dot"></i><em class="zb-tag">${label}</em></span>`);
+          }
+        }
+        layer.innerHTML = html.join('');
       }
 
-      let dragging = false, lastX = 0;
-      const stage = document.getElementById('remoteCarStage');
-      stage.addEventListener('pointerdown', (e) => {
-        dragging = true; lastX = e.clientX;
-        if (window.VolvoCar3D) window.VolvoCar3D.setDragging(true);
-        try { stage.setPointerCapture(e.pointerId); } catch {}
-      });
-      stage.addEventListener('pointermove', (e) => {
-        if (!dragging || !window.VolvoCar3D) return;
-        const dx = e.clientX - lastX; lastX = e.clientX;
-        window.VolvoCar3D.nudgeDrag(dx);
-      });
-      const endDrag = () => { dragging = false; if (window.VolvoCar3D) window.VolvoCar3D.setDragging(false); };
-      stage.addEventListener('pointerup', endDrag);
-      stage.addEventListener('pointercancel', endDrag);
-
-      function renderSnapshot(snap, fuelSummary, hasBackup, backupAt) {
-        currentSnapshot = snap;
-        const mIdx = Math.max(0, Math.min(4, Number(snap.carModel || 0)));
-        const pIdx = Math.max(0, Math.min(5, Number(snap.carPaint || 0)));
-        document.getElementById('carTitle').textContent = `Volvo ${MODELS[mIdx]}`;
-        document.getElementById('carSub').textContent = `${PAINTS[pIdx]} · 공식 채널 인증`;
-
+      function renderSnapshot(snap, fuelSummary, hasBackup, backupAt, pendingCount) {
         const openList = Array.isArray(snap.openList) ? snap.openList : [];
         const allShut = openList.length === 0 && snap.allShut !== false;
         const badge = document.getElementById('doorBadge');
@@ -402,6 +494,7 @@
           }
           if (fuelSummary.cheapest) {
             const ch = fuelSummary.cheapest;
+            currentFuelCheapest = ch;
             document.getElementById('fuelValue').textContent = `${Number(ch.price).toLocaleString('ko-KR')}원`;
             document.getElementById('fuelDetail').textContent = `${ch.name} · ${ch.distKm}km`;
             const tags = [];
@@ -411,8 +504,52 @@
             document.getElementById('fuelTags').innerHTML = tags.join('');
           }
         }
+        if (typeof pendingCount === 'number' && pendingCount > 0) {
+          const st = document.getElementById('cmdStatus');
+          st.className = 'badge warn';
+          st.textContent = `예약 ${pendingCount}건 대기`;
+        }
         document.getElementById('backupState').textContent = hasBackup ? `백업됨 · ${backupAt || ''}` : '미저장 (차량에서 백업 가능)';
-        mount3D(snap);
+        renderBeacons(snap.zones);
+      }
+
+      async function sendRemoteCommand(type, payload, label) {
+        const st = document.getElementById('cmdStatus');
+        const cmd = { type, payload, createdAtKst: '방금' };
+        let pushedCloud = false;
+
+        // Instant BroadcastChannel sync when open beside Sensus Play simulator
+        if (cloudBc) {
+          try {
+            cloudBc.postMessage({ type: 'command', pairCode: pairCode || '', command: cmd });
+            pushedCloud = true;
+          } catch {}
+        }
+
+        if (pairCode) {
+          for (const base of cloudBases()) {
+            try {
+              const r = await fetch(`${base}/command/push`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pairCode, type, payload }),
+              });
+              if (r.ok) {
+                const d = await r.json();
+                st.className = 'badge ok';
+                st.textContent = `예약 ${d.pendingCount}건 완료`;
+                return;
+              }
+            } catch {}
+          }
+        }
+        if (pushedCloud) {
+          st.className = 'badge ok';
+          st.textContent = `차량 즉시 반영 · ${label}`;
+        } else {
+          st.className = 'badge warn';
+          st.textContent = '페어링 코드 확인 필요';
+        }
       }
 
       async function pullCloud() {
@@ -423,11 +560,11 @@
           if (emb) {
             dot.className = 'sync-dot';
             txt.textContent = 'QR 스냅샷';
-            renderSnapshot(emb, null, false, null);
+            renderSnapshot(emb, null, false, null, 0);
           } else {
             dot.className = 'sync-dot off';
             txt.textContent = '코드 입력 필요';
-            renderSnapshot({ carModel: 0, carPaint: 0, rangeKm: 482, avgKmL: 11.4, placeName: '서울 성수동', allShut: true, openList: [] }, null, false, null);
+            renderSnapshot({ rangeKm: 482, avgKmL: 11.4, placeName: '서울 성수동', allShut: true, openList: [] }, null, false, null, 0);
           }
           return;
         }
@@ -437,10 +574,9 @@
             if (r.ok) {
               const data = await r.json();
               if (data.ok && data.snapshot) {
-                syncMode = base;
                 dot.className = 'sync-dot';
                 txt.textContent = '실시간 연동됨';
-                renderSnapshot(data.snapshot, data.fuelSummary, data.hasProfileBackup, data.profileUpdatedAtKst);
+                renderSnapshot(data.snapshot, data.fuelSummary, data.hasProfileBackup, data.profileUpdatedAtKst, data.pendingCommandsCount || 0);
                 return;
               }
             }
@@ -450,17 +586,15 @@
         if (emb) {
           dot.className = 'sync-dot';
           txt.textContent = 'QR 스냅샷';
-          renderSnapshot(emb, null, false, null);
+          renderSnapshot(emb, null, false, null, 0);
         } else {
           dot.className = 'sync-dot off';
           txt.textContent = '오프라인 대기';
         }
       }
 
-      // Real-time BroadcastChannel sync when open beside Sensus Play simulator
-      if (typeof BroadcastChannel !== 'undefined') {
-        const ch = new BroadcastChannel('sensus-play-cloud');
-        ch.onmessage = (ev) => {
+      if (cloudBc) {
+        cloudBc.onmessage = (ev) => {
           const msg = ev.data;
           if (!msg || msg.type !== 'snapshot') return;
           if (!pairCode || msg.pairCode === pairCode) {
@@ -468,7 +602,7 @@
             pairInput.value = pairCode;
             document.getElementById('syncDot').className = 'sync-dot';
             document.getElementById('syncText').textContent = '실시간 연동됨';
-            renderSnapshot(msg.snapshot, msg.fuelSummary || null, !!msg.hasBackup, msg.backupAt || '');
+            renderSnapshot(msg.snapshot, msg.fuelSummary || null, !!msg.hasBackup, msg.backupAt || '', 0);
           }
         };
       }
@@ -480,6 +614,29 @@
         pairInput.value = pairCode;
         pullCloud();
       });
+
+      document.getElementById('remoteDestForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('remoteDestInput');
+        const name = inp.value.trim();
+        if (!name) return;
+        sendRemoteCommand('nav', { name, addr: '스마트폰 리모트 예약 목적지', distKm: 7.2, etaMin: 16 }, name);
+        inp.value = '';
+      });
+      document.getElementById('btnSendFuel').onclick = () => {
+        const ch = currentFuelCheapest || { name: '자양동 알뜰주유소', distKm: 3.4 };
+        sendRemoteCommand('nav', { name: ch.name, addr: '최저가 주유소 원탭 전송', distKm: ch.distKm || 3.4, etaMin: 9 }, '주유소');
+      };
+      document.getElementById('btnSendHome').onclick = () => {
+        sendRemoteCommand('nav', { name: '우리 집', addr: '서울 강남구 삼성동', distKm: 8.6, etaMin: 21 }, '집');
+      };
+      document.getElementById('btnSendOffice').onclick = () => {
+        sendRemoteCommand('nav', { name: '회사', addr: '서울 성동구 성수동', distKm: 6.1, etaMin: 15 }, '회사');
+      };
+      document.getElementById('btnCmdDim').onclick = () => sendRemoteCommand('prefs', { toggleDimMap: true }, '계기판 지도');
+      document.getElementById('btnCmdTheme').onclick = () => sendRemoteCommand('prefs', { toggleTheme: true }, '화면 모드');
+      document.getElementById('btnCmdSound').onclick = () => sendRemoteCommand('prefs', { toggleClickVol: true }, '터치음');
+
       document.getElementById('btnRefresh').onclick = () => pullCloud();
       document.getElementById('btnExportBackup').onclick = async () => {
         if (!pairCode) return alert('페어링 코드를 먼저 입력해 주십시오.');
@@ -488,7 +645,6 @@
             const r = await fetch(`${base}/profile/restore?pair=${encodeURIComponent(pairCode)}`, { cache: 'no-store' });
             if (r.ok) {
               const d = await r.json();
-              latestProfile = d.profile;
               const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
               const a = document.createElement('a');
               a.href = URL.createObjectURL(blob);
@@ -501,9 +657,8 @@
         alert('현재 저장된 클라우드 설정 백업이 없습니다. 차량 화면에서 [현재 설정 백업]을 먼저 눌러 주십시오.');
       };
 
-      // Boot
       const embInit = decodeEmbeddedSnapshot();
-      if (embInit) renderSnapshot(embInit, null, false, null);
+      if (embInit) renderSnapshot(embInit, null, false, null, 0);
       pullCloud();
       setInterval(pullCloud, 15000);
     })();

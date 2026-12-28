@@ -224,8 +224,6 @@
         autoCarplay: r.autoCarplay !== false,
         homePill: r.homePill !== false,
         clickVol: [0, 1, 2, 3].includes(r.clickVol) ? r.clickVol : 2,
-        carModel: typeof r.carModel === 'number' && r.carModel >= 0 && r.carModel < 5 ? r.carModel : 0,
-        carPaint: typeof r.carPaint === 'number' && r.carPaint >= 0 && r.carPaint < 6 ? r.carPaint : 0,
         dimMapOn: r.dimMapOn !== false,
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
         dimFit: r.dimFit === 1 ? 1 : 0, // 0: inward text/safeArea on 100% full map (default), 1: shrink whole frame
@@ -241,7 +239,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, carModel: 0, carPaint: 0, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -266,7 +264,6 @@
   const climateState = { leftTemp: 21.0, rightTemp: 21.0, leftSeat: 2, rightSeat: 0, auto: true, fan: 3 };
   let phoneMode = 'iphone';     // 'iphone' | 'android' | 'none'
   let offlineMode = false;
-  let carAngle = 0;             // continuous 0..359° (mirrored with VolvoCar3D turntable)
   const carZones = {
     doors:   { fl: false, fr: false, rl: false, rr: false, trunk: false },
     windows: { fl: false, fr: false, rl: false, rr: false, sunroof: false },
@@ -321,33 +318,31 @@
     return list;
   }
 
-  // Exact (x%, y%) anchor table for 8-angle studio turntable (0..4 defined; 5..7 auto-mirrored x -> 100-x)
-  const ZONE_SPOTS = {
-    'doors:fl':    [[30,52],[48,54],[45,53],[32,50],[22,52]],
-    'doors:fr':    [[70,52],[78,50],[55,53],[74,50],[78,52]],
-    'doors:rl':    [[29,47],[61,52],[60,53],[40,50],[22,52]],
-    'doors:rr':    [[71,47],[80,47],[65,53],[75,50],[78,52]],
-    'doors:trunk': [[50,24],[85,41],[85,47],[64,48],[50,48]],
-    'windows:fl':  [[34,35],[50,37],[46,37],[35,36],[26,35]],
-    'windows:fr':  [[66,35],[74,36],[54,37],[70,36],[74,35]],
-    'windows:rl':  [[33,34],[61,36],[59,37],[42,36],[26,35]],
-    'windows:rr':  [[67,34],[78,36],[63,37],[72,36],[74,35]],
-    'windows:sunroof': [[50,21],[50,24],[52,25],[48,24],[50,21]],
-    'tyres:fl':    [[25,68],[35,68],[28,67],[25,60],[27,68]],
-    'tyres:fr':    [[75,68],[72,62],[30,67],[76,62],[73,68]],
-    'tyres:rl':    [[27,66],[67,65],[72,67],[42,67],[26,68]],
-    'tyres:rr':    [[73,66],[78,62],[74,67],[72,64],[74,68]],
-    'belts:fl':    [[38,37],[50,38],[46,38],[38,38],[35,37]],
-    'belts:fr':    [[62,37],[69,38],[54,38],[66,38],[65,37]],
-    'belts:rl':    [[39,36],[60,38],[58,38],[44,38],[36,37]],
-    'belts:rr':    [[61,36],[72,38],[62,38],[68,38],[64,37]],
+  // Exact (x%, y%) anchor table calibrated to original front studio render (car.png 640x450)
+  const FRONT_ZONE_SPOTS = {
+    'doors:fl':        [21.5, 45.5],
+    'doors:fr':        [78.5, 45.5],
+    'doors:rl':        [19.5, 39.5],
+    'doors:rr':        [80.5, 39.5],
+    'doors:trunk':     [50.0, 11.2],
+    'windows:fl':      [30.5, 20.8],
+    'windows:fr':      [69.5, 20.8],
+    'windows:rl':      [29.5, 17.5],
+    'windows:rr':      [70.5, 17.5],
+    'windows:sunroof': [50.0, 10.6],
+    'tyres:fl':        [24.0, 68.5],
+    'tyres:fr':        [76.0, 68.5],
+    'tyres:rl':        [24.0, 66.0],
+    'tyres:rr':        [76.0, 66.0],
+    'belts:fl':        [40.0, 19.5],
+    'belts:fr':        [60.0, 19.5],
+    'belts:rl':        [42.0, 17.2],
+    'belts:rr':        [58.0, 17.2],
   };
 
-  function getZonePos(group, key, angleIdx) {
-    const base = angleIdx <= 4 ? angleIdx : 8 - angleIdx;
-    const row = ZONE_SPOTS[`${group}:${key}`] || [[50, 50],[50, 50],[50, 50],[50, 50],[50, 50]];
-    const [x0, y0] = row[base];
-    return { x: angleIdx > 4 ? 100 - x0 : x0, y: y0 };
+  function getFrontZonePos(group, key) {
+    const pt = FRONT_ZONE_SPOTS[`${group}:${key}`] || [50, 50];
+    return { x: pt[0], y: pt[1] };
   }
   let calibrated = true;
   let androidOn = false;
@@ -425,8 +420,6 @@
     const c = getCity();
     const alerts = getActiveCarAlerts();
     const payload = {
-      carModel: prefs.carModel,
-      carPaint: prefs.carPaint,
       rangeKm: externalRangeKm,
       avgKmL: externalAvgKmL,
       placeName: c.name,
@@ -462,8 +455,8 @@
       appId: CLOUD_APP_ID,
       channel: CLOUD_CHANNEL,
       proof: computeCloudProof(deviceId),
-      version: '2.1.0',
-      label: `${(getModelList()[prefs.carModel] || { name: 'XC90' }).name} Web`,
+      version: '2.1.1',
+      label: 'Volvo Sensus Web',
     });
     for (const base of cloudBases()) {
       try {
@@ -479,6 +472,7 @@
             cloudState.pairCode = d.pairCode;
             cloudFetchFuel();
             cloudPushSnapshot();
+            cloudPullCommands();
             if (page === 'cloud' || page === 'fuel') renderViewport();
             return;
           }
@@ -523,8 +517,6 @@
     const c = getCity();
     const alerts = getActiveCarAlerts();
     const snap = {
-      carModel: prefs.carModel,
-      carPaint: prefs.carPaint,
       rangeKm: externalRangeKm,
       avgKmL: externalAvgKmL,
       placeName: c.name,
@@ -533,7 +525,7 @@
       zones: JSON.parse(JSON.stringify(carZones)),
       openList: alerts.map(a => a.label),
       allShut: alerts.length === 0,
-      version: '2.1.0',
+      version: '2.1.1',
     };
     if (cloudBc) {
       try {
@@ -577,7 +569,7 @@
       const r = await fetch(`${cloudState.base}/profile/backup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-SP-Token': cloudState.deviceToken },
-        body: JSON.stringify({ profile, version: '2.1.0' }),
+        body: JSON.stringify({ profile, version: '2.1.1' }),
       });
       if (r.ok) {
         const d = await r.json();
@@ -602,10 +594,6 @@
           if (d.ok && d.profile) {
             Object.assign(prefs, d.profile);
             savePrefs();
-            if (window.VolvoCar3D) {
-              window.VolvoCar3D.setModelAndPaint(prefs.carModel, prefs.carPaint);
-              window.VolvoCar3D.setDayMode(prefs.theme === 'day');
-            }
             showToast(`1초 복원 완료 (${norm})`);
             syncScreens(); renderViewport();
             return;
@@ -624,6 +612,90 @@
       }
     } catch {}
     showToast(`백업 없음 (${norm}) — 먼저 [현재 설정 백업]을 눌러 주십시오.`);
+  }
+
+  function applyRemoteCommand(cmd) {
+    if (!cmd || !cmd.type) return;
+    const p = cmd.payload || {};
+    if (cmd.type === 'nav' && p.name) {
+      routeState = {
+        key: 'remote',
+        name: String(p.name).slice(0, 32),
+        addr: String(p.addr || '리모트 전송 목적지').slice(0, 48),
+        distKm: Number(p.distKm || 6.4),
+        etaMin: Number(p.etaMin || 14),
+        turnDist: '250m',
+        turnName: `${String(p.name).slice(0, 20)} 방면 우회전`,
+        nextDist: '1.1km',
+        arrow: 'right',
+        limit: 60,
+        speed: 54,
+      };
+      syncScreens();
+      renderViewport();
+      showToast(`리모트 목적지 수신: ${routeState.name}`);
+      return;
+    }
+    if (cmd.type === 'prefs') {
+      let changed = false;
+      if (typeof p.toggleDimMap === 'boolean' && p.toggleDimMap) {
+        prefs.dimMapOn = !prefs.dimMapOn;
+        changed = true;
+      } else if (typeof p.dimMapOn === 'boolean') {
+        prefs.dimMapOn = p.dimMapOn;
+        changed = true;
+      }
+      if (p.toggleTheme) {
+        prefs.theme = prefs.theme === 'day' ? 'night' : 'day';
+        prefs.lookMode = prefs.theme === 'day' ? 1 : 2;
+        changed = true;
+      } else if (p.theme === 'day' || p.theme === 'night') {
+        prefs.theme = p.theme;
+        prefs.lookMode = p.theme === 'day' ? 1 : 2;
+        changed = true;
+      }
+      if (p.toggleClickVol) {
+        prefs.clickVol = prefs.clickVol > 0 ? 0 : 2;
+        changed = true;
+      } else if (typeof p.clickVol === 'number') {
+        prefs.clickVol = Math.max(0, Math.min(3, Math.round(p.clickVol)));
+        changed = true;
+      }
+      if (changed) {
+        savePrefs();
+        syncScreens();
+        renderViewport();
+        cloudPushSnapshot();
+        showToast('리모트 원격 설정이 적용되었습니다.');
+      }
+    }
+  }
+
+  async function cloudPullCommands() {
+    if (!cloudState.connected || !cloudState.deviceToken) return;
+    try {
+      const r = await fetch(`${cloudState.base}/command/pull`, {
+        headers: { 'X-SP-Token': cloudState.deviceToken },
+        cache: 'no-store',
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.ok && Array.isArray(d.commands) && d.commands.length) {
+          d.commands.forEach(applyRemoteCommand);
+        }
+      }
+    } catch {}
+  }
+
+  if (cloudBc) {
+    cloudBc.onmessage = (ev) => {
+      const msg = ev.data;
+      if (!msg || msg.type !== 'command') return;
+      const myPair = cloudState.pairCode || fallbackPairCode(getOrCreateDeviceId());
+      if (!msg.pairCode || msg.pairCode === myPair) {
+        applyRemoteCommand(msg.command);
+      }
+    };
   }
 
   // Lights Off 5x5 grid
@@ -676,71 +748,36 @@
     return Object.entries(carZones.systems).filter(([, v]) => v).map(([k]) => names[k]);
   }
 
-  function getModelList() {
-    return (window.VolvoCar3D && window.VolvoCar3D.MODELS) || [
-      { id: 'xc90', name: 'XC90' }, { id: 'xc60', name: 'XC60' }, { id: 's90', name: 'S90' },
-      { id: 'v90cc', name: 'V90 CC' }, { id: 'xc40', name: 'XC40' },
-    ];
-  }
-  function getPaintList() {
-    return (window.VolvoCar3D && window.VolvoCar3D.PAINTS) || [
-      { id: 'onyx', name: '오닉스 블랙', hex: '#141923' }, { id: 'white', name: '크리스탈 화이트', hex: '#eef2f6' },
-      { id: 'denim', name: '데님 블루', hex: '#1c3e66' }, { id: 'thunder', name: '썬더 그레이', hex: '#596370' },
-      { id: 'fusion', name: '퓨전 레드', hex: '#9a1b27' }, { id: 'silver', name: '실버 던', hex: '#b9c3cf' },
-    ];
-  }
-
-  // Real-time 60fps 3D Volvo turntable placeholder (WebGL canvas mounts smoothly inside .lv-car3d-host)
-  function renderVehicleHtml(isDay, lightsOn, interactive360 = false) {
-    if (!interactive360) {
-      const mList = getModelList();
-      const curM = mList[prefs.carModel] || mList[0];
-      const carSrc = `./assets/${isDay ? 'car-day.png' : 'car.png'}`;
-      return `<span class="lv-car-frame">
-        <img class="lv-car-img" src="${carSrc}" alt="Volvo ${esc(curM.name)}" draggable="false" />
-        <img class="lv-lamps-img ${lightsOn ? 'lit' : ''}" src="./assets/lamps.png" alt="" aria-hidden="true" draggable="false" />
+  // Original Volvo front studio render (car.png / car-day.png + lamps.png + calibrated live FX & zone beacons)
+  function renderVehicleHtml(isDay, lightsOn, showBeacons = true) {
+    const carSrc = `./assets/${isDay ? 'car-day.png' : 'car.png'}`;
+    const forceLights = !!carZones.systems.headlights;
+    const hazardsOn = !!carZones.systems.hazards;
+    const wipersOn = !!carZones.systems.wipers;
+    const interiorOn = !!carZones.systems.interior;
+    const lampCls = forceLights ? 'lit full-beam' : (lightsOn ? 'lit' : '');
+    const alerts = showBeacons ? getActiveCarAlerts() : [];
+    const beaconsHtml = alerts.length ? `<span class="lv-beacon-layer" aria-hidden="true">${alerts.map(a => {
+      const pt = getFrontZonePos(a.group, a.key);
+      return `<span class="lv-zone-beacon" style="left:${pt.x.toFixed(1)}%;top:${pt.y.toFixed(1)}%;--zcol:${a.col};">
+        <i class="lv-zb-ring"></i><i class="lv-zb-dot"></i>
+        <em class="lv-zb-tag">${esc(a.label)}</em>
       </span>`;
-    }
-    return `<span class="lv-car-frame lv-car360 lv-car3d-host" data-angle="${Math.round(carAngle)}">
-      <span class="lv-beacon-layer" aria-hidden="true"></span>
+    }).join('')}</span>` : '';
+    const fxHtml = `<span class="lv-front-fx" aria-hidden="true">
+      ${interiorOn ? '<span class="lv-fx-cabin"></span>' : ''}
+      ${hazardsOn ? `<span class="lv-fx-hazard hl"></span><span class="lv-fx-hazard hr"></span><span class="lv-fx-hazard ml"></span><span class="lv-fx-hazard mr"></span>` : ''}
+      ${wipersOn ? `<svg class="lv-fx-wipers" viewBox="0 0 640 450" preserveAspectRatio="xMidYMid meet">
+        <g class="lv-wiper-arm l"><line x1="215" y1="118" x2="308" y2="115" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/></g>
+        <g class="lv-wiper-arm r"><line x1="330" y1="118" x2="418" y2="115" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/></g>
+      </svg>` : ''}
     </span>`;
-  }
-
-  function updateCar3DBeacons(hostEl) {
-    if (!hostEl || !window.VolvoCar3D) return;
-    const layer = hostEl.querySelector('.lv-beacon-layer');
-    if (!layer) return;
-    const alerts = getActiveCarAlerts();
-    const projected = window.VolvoCar3D.getProjectedBeacons(alerts);
-    layer.innerHTML = projected.map(a => `<span class="lv-zone-beacon" style="left:${a.x.toFixed(1)}%;top:${a.y.toFixed(1)}%;--zcol:${a.col};">
-      <i class="lv-zb-ring"></i><i class="lv-zb-dot"></i>
-      <em class="lv-zb-tag">${esc(a.label)}</em>
-    </span>`).join('');
-  }
-
-  function mountActiveCar3D(vp) {
-    const host = vp && vp.querySelector('.lv-car3d-host');
-    if (!host || !window.VolvoCar3D) return;
-    const isDay = prefs.theme === 'day';
-    const stage = host.closest('#carPageStage, #homeCarStage');
-    window.VolvoCar3D.mount(host, {
-      modelIdx: prefs.carModel,
-      paintIdx: prefs.carPaint,
-      isDay,
-      vehicleState: { ...carZones, welcomeLights: prefs.welcomeLights },
-      onFrame: () => {
-        const deg = window.VolvoCar3D.getAngleDeg();
-        carAngle = deg;
-        host.dataset.angle = String(deg);
-        if (stage) {
-          const lbl = stage.querySelector('.lv-car360-deg');
-          if (lbl) lbl.textContent = `↔ ${deg}° · 드래그 회전`;
-        }
-        updateCar3DBeacons(host);
-      },
-    });
-    window.VolvoCar3D.setTargetAngleDeg(carAngle, true);
-    updateCar3DBeacons(host);
+    return `<span class="lv-car-frame lv-front-studio">
+      <img class="lv-car-img" src="${carSrc}" alt="Volvo Sensus 정면" draggable="false" />
+      <img class="lv-lamps-img ${lampCls}" src="./assets/lamps.png" alt="" aria-hidden="true" draggable="false" />
+      ${fxHtml}
+      ${beaconsHtml}
+    </span>`;
   }
   function renderWallHtml(isDay) {
     const wallSrc = `./assets/${isDay ? 'wall-day.png' : 'wall.png'}`;
@@ -1701,9 +1738,9 @@
         ${prefs.wantFuel && cheapest ? `<button class="lv-pill" data-go-page="fuel">${ICONS.fuel}<span>${esc(fuelLabel)} ${fmtWon(cheapest.price)}</span></button>` : ''}
       </div>` : ''}
 
-      <div class="lv-car-stage" id="homeCarStage" role="button" tabindex="0" aria-label="내 차 상태 보기 (드래그 360도 회전)">
+      <div class="lv-car-stage" id="homeCarStage" role="button" tabindex="0" data-go-page="car" aria-label="내 차 상태 보기">
         ${renderVehicleHtml(isDay, prefs.welcomeLights, true)}
-        ${noteText ? `<span class="lv-car-note">${esc(noteText)}</span>` : `<span class="lv-drag-hint">↔ 드래그 360°</span>`}
+        ${noteText ? `<span class="lv-car-note">${esc(noteText)}</span>` : ''}
       </div>
 
       <div class="lv-dual-row">
@@ -1834,7 +1871,7 @@
       </div>
       <div class="lv-panel lv-cloud-panel">
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>클라우드 설정 백업</strong><span>${cloudState.backupAt ? `저장됨 · ${esc(cloudState.backupAt)}` : '차종·색상·테마·바로가기 1초 백업'}</span></div>
+          <div class="lv-row-info"><strong>클라우드 설정 백업</strong><span>${cloudState.backupAt ? `저장됨 · ${esc(cloudState.backupAt)}` : '테마·바로가기·계기판 설정 1초 백업'}</span></div>
           <button class="lv-btn-sm primary" data-act="cloud-backup">현재 설정 백업</button>
         </div>
         <div class="lv-row">
@@ -1849,12 +1886,9 @@
   }
 
   function renderCar() {
-    const deg = ((Math.round(carAngle) % 360) + 360) % 360;
     const alerts = getActiveCarAlerts();
     const sysOn = getActiveSystemsSummary();
-    const models = getModelList();
-    const paints = getPaintList();
-    const curPaint = paints[prefs.carPaint] || paints[0];
+    const hasAnyActive = alerts.length > 0 || sysOn.length > 0;
     const chipDefs = [
       { id: 'doors:fl',           lbl: '운전석 문',  on: carZones.doors.fl },
       { id: 'doors:fr',           lbl: '조수석 문',  on: carZones.doors.fr },
@@ -1875,25 +1909,12 @@
     const statusCls = alerts.length ? 'warn' : sysOn.length ? 'info' : 'good';
     return `<div class="lv-subpage lv-car-page">
       ${subHead('내 차 상태')}
-      <div class="lv-car-model-bar">
-        <div class="lv-model-pills">
-          ${models.map((m, i) => `<button class="lv-model-pill ${prefs.carModel === i ? 'on' : ''}" data-car-model="${i}">${esc(m.name)}</button>`).join('')}
-        </div>
-        <div class="lv-paint-dots" title="차량 색상: ${esc(curPaint.name)}">
-          ${paints.map((pt, i) => `<button class="lv-paint-dot ${prefs.carPaint === i ? 'on' : ''}" data-car-paint="${i}" aria-label="${esc(pt.name)}" style="--pcol:${pt.hex};"></button>`).join('')}
-        </div>
-      </div>
-      <div class="lv-car360-stage" id="carPageStage">
+      <div class="lv-car360-stage lv-front-stage" id="carPageStage">
         ${renderWallHtml(prefs.theme === 'day')}
         ${renderVehicleHtml(prefs.theme === 'day', prefs.welcomeLights, true)}
-        <span class="lv-car360-deg">↔ ${deg}° · 드래그 회전</span>
+        <span class="lv-car360-deg">실시간 정면 진단</span>
         ${carZones.systems.hazards ? `<span class="lv-hazard-pill" aria-live="polite">▲ 비상등</span>` : ''}
-        <div class="lv-angle-pills">
-          <button class="${deg < 25 || deg > 335 ? 'on' : ''}" data-car-angle="0">전면</button>
-          <button class="${deg >= 65 && deg <= 115 ? 'on' : ''}" data-car-angle="90">측면</button>
-          <button class="${deg >= 155 && deg <= 205 ? 'on' : ''}" data-car-angle="180">후면</button>
-          <button data-act="clear-zones">초기화</button>
-        </div>
+        ${hasAnyActive ? `<button class="lv-stage-reset-btn" data-act="clear-zones">초기화</button>` : ''}
       </div>
       <div class="lv-zone-grid">
         ${chipDefs.map(z => `<button class="lv-zone-chip ${z.sys ? 'sys' : ''} ${z.on ? 'on' : ''}" data-toggle-zone="${z.id}">${esc(z.lbl)}</button>`).join('')}
@@ -2119,24 +2140,10 @@
       <p class="lv-note-text">계기판 지도 설정은 상단 12.3인치 계기판 시뮬레이터에 즉시 반영됩니다.</p>`;
     } else {
       const c = getCity();
-      const models = getModelList();
-      const paints = getPaintList();
-      const curPaint = paints[prefs.carPaint] || paints[0];
       body = `<div class="lv-panel">
-        <div class="lv-row">
-          <div class="lv-row-title">차종 선택</div>
-          <div class="lv-seg lv-seg-models">
-            ${models.map((m, i) => `<button class="${prefs.carModel === i ? 'active' : ''}" data-car-model="${i}">${esc(m.name)}</button>`).join('')}
-          </div>
-        </div>
-        <div class="lv-row">
-          <div class="lv-row-title">차량 색상 <small>${esc(curPaint.name)}</small></div>
-          <div class="lv-paint-swatches">
-            ${paints.map((pt, i) => `<button class="lv-paint-sw ${prefs.carPaint === i ? 'active' : ''}" data-car-paint="${i}">
-              <span class="lv-sw-ring"><i class="lv-sw-dot" style="background:${pt.hex};"></i></span>
-              <span>${esc(pt.name.split(' ')[0])}</span>
-            </button>`).join('')}
-          </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>차량 외관 이미지</strong><span>순정 정면 스튜디오 · USB(SensusPlay/car.png) 커스텀 지원</span></div>
+          <span class="lv-status-badge">정면</span>
         </div>
         <div class="lv-row lv-row-inline">
           <div class="lv-row-info"><strong>도어 · 창문 · 타이어 기준점</strong><span>${calibrated ? '정상 저장됨' : '재설정 필요'}</span></div>
@@ -2147,11 +2154,11 @@
           <button class="lv-btn-sm" data-go-page="weather">변경</button>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>스마트폰 QR · 클라우드 백업</strong><span>${esc(cloudState.pairCode || '페어링 준비됨')} · 원격 스냅샷</span></div>
+          <div class="lv-row-info"><strong>스마트폰 QR · 클라우드 백업</strong><span>${esc(cloudState.pairCode || '페어링 준비됨')} · 원격 명령·스냅샷</span></div>
           <button class="lv-btn-sm primary" data-go-page="cloud">열기</button>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.1.0</span></div>
+          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.1.1</span></div>
           <span class="lv-status-badge">공식</span>
         </div>
       </div>`;
@@ -2558,7 +2565,6 @@
     else if (page === 'waiting') vp.innerHTML = renderWaiting();
     else vp.innerHTML = renderHome();
     bindViewport(vp);
-    mountActiveCar3D(vp);
   }
 
   function bindViewport(vp) {
@@ -2608,11 +2614,7 @@
           repeatOn = !repeatOn;
         } else if (act === 'clear-zones') {
           for (const g of Object.keys(carZones)) for (const k of Object.keys(carZones[g])) carZones[g][k] = false;
-          carAngle = 0;
-          if (window.VolvoCar3D) {
-            window.VolvoCar3D.setVehicleState({ ...carZones, welcomeLights: prefs.welcomeLights });
-            window.VolvoCar3D.setTargetAngleDeg(0, false);
-          }
+          cloudPushSnapshot();
           showToast('모든 차량 상태가 정상으로 복원되었습니다.');
         } else if (act === 'calibrate-car') {
           calibrated = true;
@@ -2654,87 +2656,14 @@
     vp.querySelectorAll('[data-click-vol]').forEach(el => {
       el.onclick = () => { prefs.clickVol = Number(el.dataset.clickVol); savePrefs(); playTactileClick(); renderViewport(); };
     });
-    vp.querySelectorAll('[data-car-model]').forEach(el => {
-      el.onclick = () => {
-        prefs.carModel = Number(el.dataset.carModel);
-        savePrefs();
-        if (window.VolvoCar3D) window.VolvoCar3D.setModelAndPaint(prefs.carModel, prefs.carPaint);
-        cloudPushSnapshot();
-        syncScreens(); renderViewport();
-      };
-    });
-    vp.querySelectorAll('[data-car-paint]').forEach(el => {
-      el.onclick = () => {
-        prefs.carPaint = Number(el.dataset.carPaint);
-        savePrefs();
-        if (window.VolvoCar3D) window.VolvoCar3D.setModelAndPaint(prefs.carModel, prefs.carPaint);
-        cloudPushSnapshot();
-        syncScreens(); renderViewport();
-      };
-    });
-    vp.querySelectorAll('[data-car-angle]').forEach(el => {
-      el.onclick = () => {
-        const target = Number(el.dataset.carAngle) % 360;
-        carAngle = target;
-        if (window.VolvoCar3D) window.VolvoCar3D.setTargetAngleDeg(target, false);
-        vp.querySelectorAll('[data-car-angle]').forEach(b => b.classList.toggle('on', Number(b.dataset.carAngle) === target));
-      };
-    });
     vp.querySelectorAll('[data-toggle-zone]').forEach(el => {
       el.onclick = () => {
         const [grp, key] = el.dataset.toggleZone.split(':');
         if (!carZones[grp]) return;
         carZones[grp][key] = !carZones[grp][key];
-        if (carZones[grp][key]) {
-          // Smoothly orbit 3D Volvo to the clearest showcase angle for this zone/system
-          let dest = carAngle;
-          if (key === 'trunk') dest = 148;
-          else if (key === 'fl' || key === 'rl') dest = grp === 'tyres' ? 76 : 44;
-          else if (key === 'fr' || key === 'rr') dest = grp === 'tyres' ? 284 : 316;
-          else if (key === 'sunroof') dest = 36;
-          else if (key === 'headlights' || key === 'wipers') dest = 24;
-          else if (key === 'hazards') dest = 28;
-          else if (key === 'interior') dest = 38;
-          carAngle = dest;
-          if (window.VolvoCar3D) window.VolvoCar3D.setTargetAngleDeg(dest, false);
-        }
-        if (window.VolvoCar3D) window.VolvoCar3D.setVehicleState({ ...carZones, welcomeLights: prefs.welcomeLights });
         cloudPushSnapshot();
         syncScreens(); renderViewport();
       };
-    });
-    // Continuous 60fps 360° pointer drag rotation (0.00px pivot shift, 0.00% scale jump)
-    const dragTargets = vp.querySelectorAll('#homeCarStage, #carPageStage');
-    dragTargets.forEach(stage => {
-      let dragging = false, startX = 0, lastX = 0, moved = false;
-      stage.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
-        dragging = true; moved = false; startX = e.clientX; lastX = e.clientX;
-        if (window.VolvoCar3D) window.VolvoCar3D.setDragging(true);
-        try { stage.setPointerCapture(e.pointerId); } catch {}
-      });
-      stage.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - lastX;
-        lastX = e.clientX;
-        if (Math.abs(e.clientX - startX) >= 6) moved = true;
-        if (window.VolvoCar3D && Math.abs(dx) > 0) {
-          window.VolvoCar3D.nudgeDrag(dx);
-          carAngle = window.VolvoCar3D.getAngleDeg();
-        }
-      });
-      const endDrag = (e) => {
-        if (!dragging) return;
-        dragging = false;
-        if (window.VolvoCar3D) window.VolvoCar3D.setDragging(false);
-        if (!moved && stage.id === 'homeCarStage' && !e.target.closest('button')) {
-          playTactileClick();
-          vState = 'home'; page = 'car';
-          syncScreens(); renderViewport();
-        }
-      };
-      stage.addEventListener('pointerup', endDrag);
-      stage.addEventListener('pointercancel', endDrag);
     });
     vp.querySelectorAll('[data-look]').forEach(el => {
       el.onclick = () => {
@@ -3100,15 +3029,7 @@
         phoneMode = 'iphone';
         showToast('iPhone 연결됨 — 메인 카드가 CarPlay로 전환됩니다.');
       }
-      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
-    document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
-      if (!btn) return;
-      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
-      playTactileClick();
-    }, true);
-
-    syncScreens(); renderViewport();
+      syncScreens(); renderViewport();
     });
 
     // Physical Volvo Sensus home button simulation
@@ -3121,15 +3042,7 @@
       } else {
         vState = 'home'; page = 'home';
       }
-      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
-    document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
-      if (!btn) return;
-      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
-      playTactileClick();
-    }, true);
-
-    syncScreens(); renderViewport();
+      syncScreens(); renderViewport();
     });
 
     const tick = () => {
@@ -3155,6 +3068,7 @@
     setInterval(tick, 1000);
     fetchLiveWeather();
     cloudRegister();
+    setInterval(cloudPullCommands, 10000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
