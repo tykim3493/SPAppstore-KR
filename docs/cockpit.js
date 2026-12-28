@@ -448,7 +448,7 @@
       appId: CLOUD_APP_ID,
       channel: CLOUD_CHANNEL,
       proof: computeCloudProof(deviceId),
-      version: '2.1.3',
+      version: '2.1.4',
       label: 'Volvo Sensus Web',
     });
     for (const base of cloudBases()) {
@@ -518,7 +518,7 @@
       zones: JSON.parse(JSON.stringify(carZones)),
       openList: alerts.map(a => a.label),
       allShut: alerts.length === 0,
-      version: '2.1.3',
+      version: '2.1.4',
     };
     if (cloudBc) {
       try {
@@ -562,7 +562,7 @@
       const r = await fetch(`${cloudState.base}/profile/backup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-SP-Token': cloudState.deviceToken },
-        body: JSON.stringify({ profile, version: '2.1.3' }),
+        body: JSON.stringify({ profile, version: '2.1.4' }),
       });
       if (r.ok) {
         const d = await r.json();
