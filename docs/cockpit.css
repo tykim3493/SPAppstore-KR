@@ -15,18 +15,19 @@
 
 .cockpit-toast {
   position: absolute;
-  top: 44px;
+  top: 76px;
   left: 50%;
   transform: translateX(-50%) translateY(-4px);
   z-index: 40;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.92);
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   color: #f8fafc;
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.55);
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.72);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -1169,7 +1170,7 @@
   position: relative;
 }
 .cp-canvas.cp-dash { padding: 8px; }
-.cp-canvas.cp-nav, .cp-canvas.cp-music, .cp-canvas.cp-apps { padding: 0; }
+.cp-canvas.cp-nav, .cp-canvas.cp-music, .cp-canvas.cp-phone, .cp-canvas.cp-msg, .cp-canvas.cp-apps { padding: 0; }
 
 /* Authentic iOS CarPlay Portrait Split Dashboard */
 .cp-dash-wrap {
@@ -1615,6 +1616,258 @@
 .cp-eq i:nth-child(2) { height: 12px; animation-delay: 0.2s; }
 .cp-eq i:nth-child(3) { height: 8px; animation-delay: 0.4s; }
 @keyframes cpEq { from { transform: scaleY(0.45); } to { transform: scaleY(1); } }
+
+/* Authentic iOS CarPlay Phone & Messages */
+.cp-phone-wrap, .cp-msg-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 9px 12px 10px;
+  gap: 8px;
+  background:
+    radial-gradient(100% 60% at 50% 0%, rgba(16, 185, 129, 0.18), transparent 65%),
+    linear-gradient(180deg, #0b141a 0%, #070b12 100%);
+  overflow: hidden;
+}
+.cp-msg-wrap {
+  background:
+    radial-gradient(100% 60% at 50% 0%, rgba(59, 130, 246, 0.2), transparent 65%),
+    linear-gradient(180deg, #0c1322 0%, #070b12 100%);
+}
+.cp-phone-tabbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+.cp-phone-tab {
+  height: 27px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.cp-phone-tab.active { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.cp-phone-list, .cp-msg-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+.cp-call-row, .cp-msg-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.cp-call-row:hover, .cp-msg-row:hover { background: rgba(255, 255, 255, 0.12); }
+.cp-call-av {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(48, 209, 88, 0.2);
+  color: #86efac;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.cp-call-av.missed { background: rgba(255, 69, 58, 0.2); color: #fca5a5; }
+.cp-call-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cp-call-meta strong { font-size: 13px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-call-meta strong.missed { color: #ff6961; }
+.cp-call-meta small { font-size: 10.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.cp-call-right { font-size: 10px; color: #94a3b8; white-space: nowrap; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.cp-call-mini {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #30d158;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cp-call-mini svg { width: 14px; height: 14px; }
+
+/* Keypad (compact fit for 416px canvas) */
+.cp-keypad-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cp-dial-bar {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cp-dial-num { font-size: 18px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-dial-num.empty { color: rgba(148, 163, 184, 0.65); font-size: 13px; }
+.cp-dial-back { width: 30px; height: 28px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #e2e8f0; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+.cp-key-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.cp-key-btn {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+  line-height: 1;
+}
+.cp-key-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.cp-key-btn strong { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cp-key-btn small { font-size: 8px; font-weight: 700; color: rgba(203, 213, 225, 0.65); letter-spacing: 0.08em; margin-top: 2px; }
+.cp-dial-foot { display: flex; justify-content: center; flex-shrink: 0; }
+.cp-dial-go {
+  height: 38px;
+  padding: 0 26px;
+  border-radius: 999px;
+  border: 0;
+  background: #30d158;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.cp-dial-go svg { width: 15px; height: 15px; }
+
+/* Active Voice Call Screen */
+.cp-call-live {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 18px 14px;
+  background:
+    radial-gradient(90% 60% at 50% 28%, rgba(48, 209, 88, 0.24), transparent 65%),
+    linear-gradient(180deg, #0b1f17 0%, #070b10 100%);
+  text-align: center;
+}
+.cp-call-head { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cp-call-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.cp-call-name { font-size: 21px; font-weight: 800; color: #fff; letter-spacing: -0.025em; }
+.cp-call-sub { font-size: 11.5px; color: #cbd5e1; font-weight: 500; }
+.cp-call-timer { font-size: 15px; font-weight: 700; color: #4ade80; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.cp-call-ctrls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 340px; }
+.cp-call-act {
+  border: 0;
+  background: transparent;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+}
+.cp-call-act small { font-size: 10px; font-weight: 600; white-space: nowrap; }
+.cp-call-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.cp-call-ico svg { width: 21px; height: 21px; }
+.cp-call-act.on .cp-call-ico { background: #fff; color: #0f172a; }
+.cp-call-act.end .cp-call-ico { background: #ff3b30; border-color: transparent; color: #fff; }
+
+/* Messages & Siri Sheet */
+.cp-msg-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 4px; flex-shrink: 0; }
+.cp-msg-head strong { font-size: 16px; font-weight: 800; color: #fff; }
+.cp-msg-new { height: 26px; padding: 0 10px; border-radius: 999px; border: 0; background: rgba(59, 130, 246, 0.28); color: #bfdbfe; font-size: 10.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.cp-msg-dot { width: 7px; height: 7px; border-radius: 999px; background: transparent; flex-shrink: 0; }
+.cp-msg-dot.on { background: #3b82f6; }
+.cp-msg-time { font-size: 10px; color: #94a3b8; white-space: nowrap; flex-shrink: 0; }
+.cp-siri-sheet {
+  flex: 1;
+  min-height: 0;
+  border-radius: 18px;
+  padding: 18px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(22px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 10px;
+}
+.cp-siri-top { display: flex; align-items: center; gap: 11px; }
+.cp-siri-orb { width: 38px; height: 38px; flex-shrink: 0; }
+.cp-siri-title strong { display: block; font-size: 15px; font-weight: 800; color: #fff; }
+.cp-siri-title span { display: block; font-size: 11px; color: #93c5fd; font-weight: 600; margin-top: 1px; }
+.cp-siri-text { margin: 0; font-size: 15px; font-weight: 600; color: #f8fafc; line-height: 1.5; word-break: keep-all; }
+.cp-siri-btns { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.cp-siri-btn { height: 38px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.1); color: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.cp-siri-btn.primary { background: #3b82f6; border-color: transparent; color: #fff; }
+.cp-dock-sq.calling { box-shadow: 0 0 0 2px #30d158, 0 0 12px rgba(48, 209, 88, 0.65); }
 
 /* Authentic iOS CarPlay App Grid */
 .cp-apps-wrap {

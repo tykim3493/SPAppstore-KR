@@ -37,7 +37,35 @@
     ytmusic: { label: 'YT Music', short: 'YTMusic', accent: '#ff0033', text: '#ffffff', tag: 'YouTube Music' },
     spotify: { label: 'Spotify',  short: 'Spotify', accent: '#1db954', text: '#052010', tag: 'Spotify Lossless' },
     apple:   { label: 'Music',    short: 'Music',   accent: '#fa2d48', text: '#ffffff', tag: 'Apple Music' },
+    podcast: { label: '팟캐스트', short: '팟캐스트', accent: '#a855f7', text: '#ffffff', tag: 'Apple Podcasts' },
   };
+
+  const PHONE_RECENTS = [
+    { name: '김서연', label: '휴대전화', dir: '발신', time: '오후 8:40', num: '010-4821-9034', fav: true },
+    { name: '볼보 성수 서비스센터', label: '대표번호', dir: '수신', time: '오후 4:12', num: '02-463-7700', fav: true },
+    { name: '박준호 이사', label: '직장 · 부재중', dir: '부재중', time: '오후 1:30', num: '010-9102-3318', missed: true, fav: true },
+    { name: '우리집', label: '자택', dir: '발신', time: '어제', num: '02-534-8820', fav: true },
+  ];
+
+  const CARPLAY_MESSAGES = [
+    { sender: '김서연', time: '방금', text: '조심히 운전해서 와! 도착 10분 전에 연락줘.', unread: true },
+    { sender: '박준호 이사', time: '오후 7:20', text: '내일 오전 10시 성수 오피스 미팅 확정입니다.', unread: false },
+    { sender: '볼보 성수 서비스센터', time: '오후 2:00', text: 'XC90 정기점검 예약이 완료되었습니다.', unread: false },
+  ];
+
+  function fmtDial(raw) {
+    const d = String(raw || '').replace(/[^0-9*#]/g, '');
+    if (!d) return '';
+    if (d.startsWith('02')) {
+      if (d.length <= 2) return d;
+      if (d.length <= 5) return `${d.slice(0, 2)}-${d.slice(2)}`;
+      if (d.length <= 9) return `${d.slice(0, 2)}-${d.slice(2, 5)}-${d.slice(5)}`;
+      return `${d.slice(0, 2)}-${d.slice(2, 6)}-${d.slice(6, 10)}`;
+    }
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return `${d.slice(0, 3)}-${d.slice(3)}`;
+    return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7, 11)}`;
+  }
 
   const ROUTES = {
     office: { name: '성수 오피스',    label: '성수 오피스',    dist: '350m', turnLabel: '우회전', nextDist: '1.2km', nextRoad: '영동대교 남단', road: '성수 연무장길', etaMin: 18, etaKm: '8.6km', eta: '18분 · 8.6km', limit: 60, speed: 58, camDist: '420m', arrow: '↱', nextArrow: '↑' },
@@ -212,8 +240,12 @@
   let vState = 'home';          // 'home' (Sensus Play full) | 'carplay' (748x856 full CarPlay) | 'tile' (OEM 4-tile)
   let page = 'home';            // 'home' | 'weather' | 'fuel' | 'car' | 'web' | 'android' | 'aa' | 'setup' | 'game' | 'waiting'
   let setupTab = 0;             // 0: 테마, 1: 홈, 2: 연결, 3: 계기판, 4: 차량
-  let cpView = 'cp-dash';       // 'cp-dash' | 'cp-nav' | 'cp-music' | 'cp-apps'
+  let cpView = 'cp-dash';       // 'cp-dash' | 'cp-nav' | 'cp-music' | 'cp-phone' | 'cp-msg' | 'cp-apps'
   let melonTab = 'now';         // 'now' | 'library' | 'top100' | 'rec'
+  let phoneTab = 'recents';     // 'favorites' | 'recents' | 'contacts' | 'keypad'
+  let dialNumber = '010';
+  let activeCall = null;        // null | { name, sub, sec, muted, speaker }
+  let activeSiriMsg = null;     // null | { idx, sender, text, replied }
   let navMuted = false;
   let likedTracks = { 0: true };
   let shuffleOn = false;
@@ -1766,18 +1798,138 @@
         </div>
         ${body}
       </div>`;
+    } else if (cpView === 'cp-phone') {
+      if (activeCall) {
+        const isNum = /^[0-9*#]/.test(activeCall.name);
+        const avInner = isNum
+          ? '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M20 15.5c-1.2 0-2.4-.2-3.5-.6-.4-.1-.8 0-1 .2l-2.2 2.2a15 15 0 0 1-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.4-1.1-.6-2.3-.6-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z"/></svg>'
+          : esc(activeCall.name.slice(0, 1));
+        canvas = `<div class="cp-call-live">
+          <div class="cp-call-head">
+            <div class="cp-call-avatar">${avInner}</div>
+            <strong class="cp-call-name">${esc(activeCall.name)}</strong>
+            <span class="cp-call-sub">${esc(activeCall.sub)} · CarPlay 핸즈프리</span>
+            <span class="cp-call-timer js-call-timer">${activeCall.sec < 1 ? '연결 중...' : fmtTime(activeCall.sec)}</span>
+          </div>
+          <div class="cp-call-ctrls">
+            <button class="cp-call-act ${activeCall.muted ? 'on' : ''}" data-phone-act="mute" aria-label="소리 끔">
+              <span class="cp-call-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>${activeCall.muted ? '<line x1="3" y1="3" x2="21" y2="21"/>' : ''}</svg></span>
+              <small>${activeCall.muted ? '음소거됨' : '소리 끔'}</small>
+            </button>
+            <button class="cp-call-act" data-phone-act="to-keypad" aria-label="키패드">
+              <span class="cp-call-ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="5.5" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="18" cy="5.5" r="1.8"/><circle cx="6" cy="11.5" r="1.8"/><circle cx="12" cy="11.5" r="1.8"/><circle cx="18" cy="11.5" r="1.8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="12" cy="17.5" r="1.8"/><circle cx="18" cy="17.5" r="1.8"/></svg></span>
+              <small>키패드</small>
+            </button>
+            <button class="cp-call-act ${activeCall.speaker ? 'on' : ''}" data-phone-act="speaker" aria-label="오디오 출력">
+              <span class="cp-call-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></span>
+              <small>${activeCall.speaker ? '차량 스피커' : 'iPhone'}</small>
+            </button>
+            <button class="cp-call-act end" data-phone-act="hangup" aria-label="통화 종료">
+              <span class="cp-call-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5c-2.6-2.2-5.7-3.5-9-3.5s-6.4 1.3-9 3.5a1.5 1.5 0 0 0-.2 2.2l1.6 1.7a1.5 1.5 0 0 0 2 .2l2.3-1.6a1.5 1.5 0 0 0 .6-1.2v-2.1a14 14 0 0 1 5.4 0v2.1c0 .5.2.9.6 1.2l2.3 1.6a1.5 1.5 0 0 0 2-.2l1.6-1.7a1.5 1.5 0 0 0-.2-2.2z"/></svg></span>
+              <small>종료</small>
+            </button>
+          </div>
+        </div>`;
+      } else {
+        const pTabs = [
+          { id: 'favorites', label: '즐겨찾기' },
+          { id: 'recents', label: '최근 통화' },
+          { id: 'contacts', label: '연락처' },
+          { id: 'keypad', label: '키패드' },
+        ];
+        let pBody = '';
+        if (phoneTab === 'keypad') {
+          const keys = [
+            ['1', ''], ['2', 'ABC'], ['3', 'DEF'],
+            ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'],
+            ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'],
+            ['*', ''], ['0', '+'], ['#', ''],
+          ];
+          pBody = `<div class="cp-keypad-wrap">
+            <div class="cp-dial-bar">
+              <span class="cp-dial-num ${dialNumber ? '' : 'empty'}">${esc(dialNumber ? fmtDial(dialNumber) : '번호 입력')}</span>
+              <button class="cp-dial-back" data-dial-key="back" aria-label="지우기">⌫</button>
+            </div>
+            <div class="cp-key-grid">
+              ${keys.map(([k, sub]) => `<button class="cp-key-btn" data-dial-key="${k}"><strong>${k}</strong><small>${sub || '&nbsp;'}</small></button>`).join('')}
+            </div>
+            <div class="cp-dial-foot">
+              <button class="cp-dial-go" data-phone-act="dial-call" aria-label="전화 걸기">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 15.5c-1.2 0-2.4-.2-3.5-.6-.4-.1-.8 0-1 .2l-2.2 2.2a15 15 0 0 1-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.4-1.1-.6-2.3-.6-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z"/></svg>
+                <span>통화 걸기</span>
+              </button>
+            </div>
+          </div>`;
+        } else {
+          const list = phoneTab === 'favorites'
+            ? PHONE_RECENTS.filter(r => r.fav)
+            : phoneTab === 'contacts'
+              ? [...PHONE_RECENTS].sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+              : PHONE_RECENTS;
+          pBody = `<div class="cp-phone-list">
+            ${list.map((r) => {
+              const rIdx = PHONE_RECENTS.indexOf(r);
+              return `<button class="cp-call-row" data-call-idx="${rIdx}">
+                <span class="cp-call-av ${r.missed && phoneTab === 'recents' ? 'missed' : ''}">${esc(r.name.slice(0, 1))}</span>
+                <span class="cp-call-meta">
+                  <strong class="${r.missed && phoneTab === 'recents' ? 'missed' : ''}">${esc(r.name)}</strong>
+                  <small>${phoneTab === 'recents' ? esc(`${r.dir} · ${r.num}`) : esc(`${r.label} · ${r.num}`)}</small>
+                </span>
+                <span class="cp-call-right">
+                  ${phoneTab === 'recents' ? `<span>${esc(r.time)}</span>` : `<span class="cp-call-mini"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 15.5c-1.2 0-2.4-.2-3.5-.6-.4-.1-.8 0-1 .2l-2.2 2.2a15 15 0 0 1-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.4-1.1-.6-2.3-.6-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z"/></svg></span>`}
+                </span>
+              </button>`;
+            }).join('')}
+          </div>`;
+        }
+        canvas = `<div class="cp-phone-wrap">
+          <div class="cp-phone-tabbar">
+            ${pTabs.map(tb => `<button class="cp-phone-tab ${phoneTab === tb.id ? 'active' : ''}" data-phone-tab="${tb.id}">${esc(tb.label)}</button>`).join('')}
+          </div>
+          ${pBody}
+        </div>`;
+      }
+    } else if (cpView === 'cp-msg') {
+      const siriOrb = `<svg class="cp-siri-orb" viewBox="0 0 36 36" aria-hidden="true"><defs><radialGradient id="sr1" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="50%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ec4899"/></radialGradient></defs><circle cx="18" cy="18" r="16" fill="url(#sr1)" opacity="0.92"/><ellipse cx="18" cy="18" rx="12" ry="6" fill="none" stroke="#fff" stroke-width="1.6" opacity="0.8"/><ellipse cx="18" cy="18" rx="6" ry="12" fill="none" stroke="#67e8f9" stroke-width="1.4" opacity="0.75"/></svg>`;
+      canvas = `<div class="cp-msg-wrap">
+        <div class="cp-msg-head">
+          <strong>메시지</strong>
+          <button class="cp-msg-new" data-msg-act="new">새 메시지</button>
+        </div>
+        ${activeSiriMsg ? `<div class="cp-siri-sheet">
+          <div class="cp-siri-top">
+            ${siriOrb}
+            <div class="cp-siri-title"><strong>${esc(activeSiriMsg.sender)}</strong><span>Siri 음성 안내 중</span></div>
+          </div>
+          <p class="cp-siri-text">"${esc(activeSiriMsg.text)}"</p>
+          <div class="cp-siri-btns">
+            <button class="cp-siri-btn primary" data-msg-act="reply">${activeSiriMsg.replied ? '답장 전송됨' : '운전 중 답장'}</button>
+            <button class="cp-siri-btn" data-msg-act="close">닫기</button>
+          </div>
+        </div>` : `<div class="cp-msg-list">
+          ${CARPLAY_MESSAGES.map((m, idx) => `<button class="cp-msg-row" data-msg-idx="${idx}">
+            <span class="cp-msg-dot ${m.unread ? 'on' : ''}"></span>
+            <span class="cp-call-av">${esc(m.sender.slice(0, 1))}</span>
+            <span class="cp-call-meta">
+              <strong>${esc(m.sender)}</strong>
+              <small>${esc(m.text)}</small>
+            </span>
+            <span class="cp-msg-time">${esc(m.time)}</span>
+          </button>`).join('')}
+        </div>`}
+      </div>`;
     } else {
       const items = [
         { lbl: 'TMAP',        sq: 'tmap',    act: 'nav:tmap' },
         { lbl: '멜론',        sq: 'melon',   act: 'mus:melon' },
-        { lbl: '전화',        sq: 'phone',   act: 'toast:최근 통화 목록을 표시합니다.' },
-        { lbl: '메시지',      sq: 'msg',     act: 'toast:메시지는 Siri 음성 안내로 지원됩니다.' },
+        { lbl: '전화',        sq: 'phone',   act: 'view:cp-phone' },
+        { lbl: '메시지',      sq: 'msg',     act: 'view:cp-msg' },
         { lbl: '카카오내비',  sq: 'kakao',   act: 'nav:kakao' },
         { lbl: '네이버지도',  sq: 'naver',   act: 'nav:naver' },
         { lbl: 'YT Music',    sq: 'ytmusic', act: 'mus:ytmusic' },
         { lbl: 'Spotify',     sq: 'spotify', act: 'mus:spotify' },
         { lbl: 'Apple Music', sq: 'apple',   act: 'mus:apple' },
-        { lbl: '팟캐스트',    sq: 'podcast', act: 'toast:팟캐스트 보관함을 불러옵니다.' },
+        { lbl: '팟캐스트',    sq: 'podcast', act: 'podcast:open' },
         { lbl: 'Volvo',       sq: 'volvo',   act: 'tile:oem' },
         { lbl: 'Sensus Play', sq: 'sensus',  act: 'go:home' },
       ];
@@ -1791,7 +1943,7 @@
     }
 
     const navSqId = prefs.navProvider === 'kakao' ? 'kakao' : prefs.navProvider === 'naver' ? 'naver' : 'tmap';
-    const musSqId = prefs.musicProvider === 'ytmusic' ? 'ytmusic' : prefs.musicProvider === 'spotify' ? 'spotify' : prefs.musicProvider === 'apple' ? 'apple' : 'melon';
+    const musSqId = prefs.musicProvider === 'ytmusic' ? 'ytmusic' : prefs.musicProvider === 'spotify' ? 'spotify' : prefs.musicProvider === 'apple' ? 'apple' : prefs.musicProvider === 'podcast' ? 'podcast' : 'melon';
 
     return `<div class="cp-shell">
       <div class="cp-canvas ${cpView}">${canvas}</div>
@@ -1806,7 +1958,7 @@
         <div class="cp-dock-apps">
           <button class="cp-dock-sq ${cpView === 'cp-nav' ? 'active' : ''}" data-cp-view="cp-nav" aria-label="내비게이션">${renderBrandSquircle(navSqId)}</button>
           <button class="cp-dock-sq ${cpView === 'cp-music' ? 'active' : ''}" data-cp-view="cp-music" aria-label="음악">${renderBrandSquircle(musSqId)}</button>
-          <button class="cp-dock-sq" data-cp-app="toast:최근 통화 목록을 표시합니다." aria-label="전화">${renderBrandSquircle('phone')}</button>
+          <button class="cp-dock-sq ${cpView === 'cp-phone' ? 'active' : ''} ${activeCall ? 'calling' : ''}" data-cp-view="cp-phone" aria-label="전화">${renderBrandSquircle('phone')}</button>
         </div>
         <div class="cp-dock-right">
           ${prefs.homePill !== false ? `<button class="cp-sp-home-pill" data-act="back-to-sp" aria-label="Sensus Play 홈으로 이동">
@@ -2083,12 +2235,75 @@
     vp.querySelectorAll('[data-melon-tab]').forEach(el => {
       el.onclick = () => { melonTab = el.dataset.melonTab; renderViewport(); };
     });
+    vp.querySelectorAll('[data-phone-tab]').forEach(el => {
+      el.onclick = () => { phoneTab = el.dataset.phoneTab; renderViewport(); };
+    });
+    vp.querySelectorAll('[data-call-idx]').forEach(el => {
+      el.onclick = () => {
+        const r = PHONE_RECENTS[Number(el.dataset.callIdx)];
+        if (!r) return;
+        activeCall = { name: r.name, sub: r.num, sec: 1, muted: false, speaker: true };
+        renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-dial-key]').forEach(el => {
+      el.onclick = () => {
+        const k = el.dataset.dialKey;
+        if (k === 'back') dialNumber = dialNumber.slice(0, -1);
+        else if (dialNumber.length < 13) dialNumber += k;
+        renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-phone-act]').forEach(el => {
+      el.onclick = () => {
+        const a = el.dataset.phoneAct;
+        if (a === 'dial-call') {
+          if (!dialNumber) { showToast('전화번호를 입력해 주세요.'); return; }
+          activeCall = { name: fmtDial(dialNumber), sub: '휴대전화', sec: 1, muted: false, speaker: true };
+        } else if (a === 'mute' && activeCall) {
+          activeCall.muted = !activeCall.muted;
+        } else if (a === 'speaker' && activeCall) {
+          activeCall.speaker = !activeCall.speaker;
+        } else if (a === 'to-keypad') {
+          activeCall = null; phoneTab = 'keypad';
+        } else if (a === 'hangup') {
+          activeCall = null;
+          showToast('통화를 종료했습니다.');
+        }
+        renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-msg-idx]').forEach(el => {
+      el.onclick = () => {
+        const idx = Number(el.dataset.msgIdx);
+        const m = CARPLAY_MESSAGES[idx];
+        if (!m) return;
+        m.unread = false;
+        activeSiriMsg = { idx, sender: m.sender, text: m.text, replied: false };
+        renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-msg-act]').forEach(el => {
+      el.onclick = () => {
+        const a = el.dataset.msgAct;
+        if (a === 'new') {
+          activeSiriMsg = { idx: -1, sender: 'Siri', text: '누구에게 어떤 메시지를 보낼까요?', replied: false };
+        } else if (a === 'reply' && activeSiriMsg) {
+          activeSiriMsg.replied = true;
+          showToast('"운전 중이라 도착 후 연락드리겠습니다." 전송됨');
+        } else if (a === 'close') {
+          activeSiriMsg = null;
+        }
+        renderViewport();
+      };
+    });
     vp.querySelectorAll('[data-cp-app]').forEach(el => {
       el.onclick = () => {
         const [kind, val] = el.dataset.cpApp.split(':');
         if (kind === 'nav') { prefs.navProvider = val; savePrefs(); cpView = 'cp-nav'; }
         else if (kind === 'mus') { prefs.musicProvider = val; savePrefs(); melonTab = 'now'; cpView = 'cp-music'; }
-        else if (kind === 'view') { cpView = val; }
+        else if (kind === 'podcast') { prefs.musicProvider = 'podcast'; savePrefs(); melonTab = 'now'; cpView = 'cp-music'; }
+        else if (kind === 'view') { cpView = val; if (val === 'cp-msg') activeSiriMsg = null; }
         else if (kind === 'tile') { vState = 'tile'; }
         else if (kind === 'go') { vState = 'home'; page = val; }
         else if (kind === 'toast') { showToast(val); return; }
@@ -2239,6 +2454,10 @@
       const sc = document.getElementById('simClock');
       if (sc) sc.textContent = t;
       document.querySelectorAll('.js-lv-clock').forEach(el => { el.textContent = t; });
+      if (activeCall) {
+        activeCall.sec++;
+        document.querySelectorAll('.js-call-timer').forEach(el => { el.textContent = fmtTime(activeCall.sec); });
+      }
       if (playing) {
         const tr = TRACKS[trackIdx];
         mediaSec = (mediaSec + 1) % tr.dur;
