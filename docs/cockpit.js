@@ -41,10 +41,10 @@
   };
 
   const PHONE_RECENTS = [
-    { name: '김서연', label: '휴대전화', dir: '발신', time: '오후 8:40', num: '010-4821-9034', fav: true },
-    { name: '볼보 성수 서비스센터', label: '대표번호', dir: '수신', time: '오후 4:12', num: '02-463-7700', fav: true },
-    { name: '박준호 이사', label: '직장 · 부재중', dir: '부재중', time: '오후 1:30', num: '010-9102-3318', missed: true, fav: true },
-    { name: '우리집', label: '자택', dir: '발신', time: '어제', num: '02-534-8820', fav: true },
+    { name: '김서연', label: '휴대전화', dir: '발신', time: '오후 8:40', num: '010-****-0101', fav: true },
+    { name: '볼보 성수 서비스센터', label: '대표번호', dir: '수신', time: '오후 4:12', num: '02-****-0700', fav: true },
+    { name: '박준호 이사', label: '직장 · 부재중', dir: '부재중', time: '오후 1:30', num: '010-****-0304', missed: true, fav: true },
+    { name: '우리집', label: '자택', dir: '발신', time: '어제', num: '02-****-0800', fav: true },
   ];
 
   const CARPLAY_MESSAGES = [
@@ -65,6 +65,16 @@
     if (d.length <= 3) return d;
     if (d.length <= 7) return `${d.slice(0, 3)}-${d.slice(3)}`;
     return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7, 11)}`;
+  }
+
+  function maskDialForCall(raw) {
+    const d = String(raw || '').replace(/[^0-9*#]/g, '');
+    if (!d) return '010-****-0000';
+    if (d.startsWith('02')) {
+      return d.length >= 6 ? `02-****-${d.slice(-4)}` : `02-****`;
+    }
+    if (d.length <= 4) return `${d.slice(0, 3)}****`;
+    return `${d.slice(0, 3)}-****-${d.slice(-4)}`;
   }
 
   const ROUTES = {
@@ -213,6 +223,7 @@
         autoBoot: r.autoBoot !== false,
         autoCarplay: r.autoCarplay !== false,
         homePill: r.homePill !== false,
+        clickVol: [0, 1, 2, 3].includes(r.clickVol) ? r.clickVol : 2,
         dimMapOn: r.dimMapOn !== false,
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
         dimFit: r.dimFit === 1 ? 1 : 0, // 0: inward text/safeArea on 100% full map (default), 1: shrink whole frame
@@ -228,7 +239,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -243,7 +254,7 @@
   let cpView = 'cp-dash';       // 'cp-dash' | 'cp-nav' | 'cp-music' | 'cp-phone' | 'cp-msg' | 'cp-apps'
   let melonTab = 'now';         // 'now' | 'library' | 'top100' | 'rec'
   let phoneTab = 'recents';     // 'favorites' | 'recents' | 'contacts' | 'keypad'
-  let dialNumber = '010';
+  let dialNumber = '';
   let activeCall = null;        // null | { name, sub, sec, muted, speaker }
   let activeSiriMsg = null;     // null | { idx, sender, text, replied }
   let navMuted = false;
@@ -253,7 +264,81 @@
   const climateState = { leftTemp: 21.0, rightTemp: 21.0, leftSeat: 2, rightSeat: 0, auto: true, fan: 3 };
   let phoneMode = 'iphone';     // 'iphone' | 'android' | 'none'
   let offlineMode = false;
-  let doorWarning = false;
+  let carAngle = 0;             // 0..7 (0=0°, 1=45°, 2=90°, 3=135°, 4=180°, 5=225°, 6=270°, 7=315°)
+  const carZones = {
+    doors:   { fl: false, fr: false, rl: false, rr: false, trunk: false },
+    windows: { fl: false, fr: false, rl: false, rr: false, sunroof: false },
+    tyres:   { fl: false, fr: false, rl: false, rr: false },
+    belts:   { fl: false, fr: false, rl: false, rr: false },
+  };
+  let audioCtx = null;
+
+  function playTactileClick() {
+    const level = prefs.clickVol;
+    if (!level) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const gainScale = [0, 0.08, 0.18, 0.34][level] || 0.18;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1420, now);
+      osc.frequency.exponentialRampToValueAtTime(480, now + 0.011);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainScale, now + 0.0012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.013);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.016);
+    } catch {}
+  }
+
+  function getActiveCarAlerts() {
+    const list = [];
+    const doorNames = { fl: '운전석 문', fr: '조수석 문', rl: '2열 좌측 문', rr: '2열 우측 문', trunk: '트렁크' };
+    const winNames  = { fl: '운전석 창문', fr: '조수석 창문', rl: '2열 좌 창문', rr: '2열 우 창문', sunroof: '선루프' };
+    const tyreNames = { fl: '전방 좌 타이어', fr: '전방 우 타이어', rl: '후방 좌 타이어', rr: '후방 우 타이어' };
+    const beltNames = { fl: '운전석 벨트', fr: '조수석 벨트', rl: '2열 좌 벨트', rr: '2열 우 벨트' };
+    for (const [k, v] of Object.entries(carZones.doors))   if (v) list.push({ group: 'doors', key: k, label: `${doorNames[k]} 열림`, col: '#f59e0b' });
+    for (const [k, v] of Object.entries(carZones.windows)) if (v) list.push({ group: 'windows', key: k, label: `${winNames[k]} 열림`, col: '#38bdf8' });
+    for (const [k, v] of Object.entries(carZones.tyres))   if (v) list.push({ group: 'tyres', key: k, label: `${tyreNames[k]} 점검`, col: '#ef4444' });
+    for (const [k, v] of Object.entries(carZones.belts))   if (v) list.push({ group: 'belts', key: k, label: `${beltNames[k]} 미착용`, col: '#fb7185' });
+    return list;
+  }
+
+  // Exact (x%, y%) anchor table for 8-angle studio turntable (0..4 defined; 5..7 auto-mirrored x -> 100-x)
+  const ZONE_SPOTS = {
+    'doors:fl':    [[30,52],[48,54],[45,53],[32,50],[22,52]],
+    'doors:fr':    [[70,52],[78,50],[55,53],[74,50],[78,52]],
+    'doors:rl':    [[29,47],[61,52],[60,53],[40,50],[22,52]],
+    'doors:rr':    [[71,47],[80,47],[65,53],[75,50],[78,52]],
+    'doors:trunk': [[50,24],[85,41],[85,47],[64,48],[50,48]],
+    'windows:fl':  [[34,35],[50,37],[46,37],[35,36],[26,35]],
+    'windows:fr':  [[66,35],[74,36],[54,37],[70,36],[74,35]],
+    'windows:rl':  [[33,34],[61,36],[59,37],[42,36],[26,35]],
+    'windows:rr':  [[67,34],[78,36],[63,37],[72,36],[74,35]],
+    'windows:sunroof': [[50,21],[50,24],[52,25],[48,24],[50,21]],
+    'tyres:fl':    [[25,68],[35,68],[28,67],[25,60],[27,68]],
+    'tyres:fr':    [[75,68],[72,62],[30,67],[76,62],[73,68]],
+    'tyres:rl':    [[27,66],[67,65],[72,67],[42,67],[26,68]],
+    'tyres:rr':    [[73,66],[78,62],[74,67],[72,64],[74,68]],
+    'belts:fl':    [[38,37],[50,38],[46,38],[38,38],[35,37]],
+    'belts:fr':    [[62,37],[69,38],[54,38],[66,38],[65,37]],
+    'belts:rl':    [[39,36],[60,38],[58,38],[44,38],[36,37]],
+    'belts:rr':    [[61,36],[72,38],[62,38],[68,38],[64,37]],
+  };
+
+  function getZonePos(group, key, angleIdx) {
+    const base = angleIdx <= 4 ? angleIdx : 8 - angleIdx;
+    const row = ZONE_SPOTS[`${group}:${key}`] || [[50, 50],[50, 50],[50, 50],[50, 50],[50, 50]];
+    const [x0, y0] = row[base];
+    return { x: angleIdx > 4 ? 100 - x0 : x0, y: y0 };
+  }
   let calibrated = true;
   let androidOn = false;
   let androidDimMap = true;
@@ -310,12 +395,29 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  // Real GPL-2.0 Lysview 2.0.2 vehicle + Thor's Hammer lamps overlay (640x450 aspect locked)
-  function renderVehicleHtml(isDay, lightsOn) {
-    const carSrc = `./assets/${isDay ? 'car-day.png' : 'car.png'}`;
-    return `<span class="lv-car-frame">
-      <img class="lv-car-img" src="${carSrc}" alt="Volvo" draggable="false" />
-      <img class="lv-lamps-img ${lightsOn ? 'lit' : ''}" src="./assets/lamps.png" alt="" aria-hidden="true" draggable="false" />
+  // 8-angle photorealistic Volvo XC90 studio turntable + live zone beacons
+  function renderVehicleHtml(isDay, lightsOn, interactive360 = false) {
+    const angle = ((carAngle % 8) + 8) % 8;
+    const stripSrc = `./assets/${isDay ? 'car360-day.webp' : 'car360-night.webp'}`;
+    const alerts = interactive360 ? getActiveCarAlerts() : [];
+    const beaconsHtml = alerts.map(a => {
+      const pt = getZonePos(a.group, a.key, angle);
+      return `<span class="lv-zone-beacon" style="left:${pt.x}%;top:${pt.y}%;--zcol:${a.col};">
+        <i class="lv-zb-ring"></i><i class="lv-zb-dot"></i>
+        <em class="lv-zb-tag">${esc(a.label)}</em>
+      </span>`;
+    }).join('');
+    if (!interactive360) {
+      const carSrc = `./assets/${isDay ? 'car-day.png' : 'car.png'}`;
+      return `<span class="lv-car-frame">
+        <img class="lv-car-img" src="${carSrc}" alt="Volvo" draggable="false" />
+        <img class="lv-lamps-img ${lightsOn ? 'lit' : ''}" src="./assets/lamps.png" alt="" aria-hidden="true" draggable="false" />
+      </span>`;
+    }
+    return `<span class="lv-car-frame lv-car360" data-angle="${angle}">
+      <span class="lv-car360-sprite" style="background-image:url('${stripSrc}');background-position:${(angle * 100) / 7}% 0%;"></span>
+      <img class="lv-lamps-img ${lightsOn && angle === 0 ? 'lit' : ''}" src="./assets/lamps.png" alt="" aria-hidden="true" draggable="false" />
+      ${beaconsHtml}
     </span>`;
   }
   function renderWallHtml(isDay) {
@@ -1255,15 +1357,19 @@
         ? 'Android 연결됨 · 전체화면'
         : '스마트폰 연결 대기';
 
+    const alerts = getActiveCarAlerts();
+    const hasAlert = alerts.length > 0;
+    const statusText = !hasAlert ? '모든 도어 닫힘' : alerts.length === 1 ? alerts[0].label : `${alerts.length}곳 확인 필요`;
+
     return `<div class="lv-home">
       ${renderWallHtml(isDay)}
-      ${doorWarning ? `<button class="lv-alarm" data-go-page="car"><span class="lv-alarm-dot"></span><span>운전석 도어 열림 · 탭하여 확인</span>${ICONS.fwd}</button>` : ''}
+      ${hasAlert ? `<button class="lv-alarm" data-go-page="car"><span class="lv-alarm-dot"></span><span>${esc(statusText)} · 탭하여 확인</span>${ICONS.fwd}</button>` : ''}
 
       <div class="lv-top-row">
         <span class="lv-clock js-lv-clock" id="spHomeClock">${kstTime()}</span>
         <button class="lv-status-btn" data-go-page="car">
-          <span class="lv-status-dot ${doorWarning ? 'warn' : ''}"></span>
-          <span>${doorWarning ? '도어 열림' : '모든 도어 닫힘'}</span>
+          <span class="lv-status-dot ${hasAlert ? 'warn' : ''}"></span>
+          <span>${esc(statusText)}</span>
         </button>
         <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정">${ICONS.gear}</button>
       </div>
@@ -1273,10 +1379,10 @@
         ${prefs.wantFuel && cheapest ? `<button class="lv-pill" data-go-page="fuel">${ICONS.fuel}<span>${esc(fuelLabel)} ${fmtWon(cheapest.price)}</span></button>` : ''}
       </div>` : ''}
 
-      <button class="lv-car-stage" data-go-page="car" aria-label="내 차 상태 보기">
-        ${renderVehicleHtml(isDay, prefs.welcomeLights)}
-        ${noteText ? `<span class="lv-car-note">${esc(noteText)}</span>` : ''}
-      </button>
+      <div class="lv-car-stage" id="homeCarStage" role="button" tabindex="0" aria-label="내 차 상태 보기 (드래그 360도 회전)">
+        ${renderVehicleHtml(isDay, prefs.welcomeLights, true)}
+        ${noteText ? `<span class="lv-car-note">${esc(noteText)}</span>` : `<span class="lv-drag-hint">↔ 드래그 360°</span>`}
+      </div>
 
       <div class="lv-dual-row">
         <button class="lv-cta-card primary" data-act="open-carplay">
@@ -1381,21 +1487,37 @@
   }
 
   function renderCar() {
-    return `<div class="lv-subpage">
+    const deg = ((carAngle % 8) + 8) % 8 * 45;
+    const alerts = getActiveCarAlerts();
+    const chipDefs = [
+      { id: 'doors:fl',        lbl: '운전석 문',  on: carZones.doors.fl },
+      { id: 'doors:fr',        lbl: '조수석 문',  on: carZones.doors.fr },
+      { id: 'doors:rl',        lbl: '2열 문',     on: carZones.doors.rl },
+      { id: 'doors:trunk',     lbl: '트렁크',     on: carZones.doors.trunk },
+      { id: 'windows:fl',      lbl: '창문',       on: carZones.windows.fl },
+      { id: 'windows:sunroof', lbl: '선루프',     on: carZones.windows.sunroof },
+      { id: 'tyres:fl',        lbl: '타이어',     on: carZones.tyres.fl },
+      { id: 'belts:fr',        lbl: '안전벨트',   on: carZones.belts.fr },
+    ];
+    return `<div class="lv-subpage lv-car-page">
       ${subHead('내 차 상태')}
-      <div class="lv-sub-scroll">
-        <div class="lv-car-hero-sm">${renderWallHtml(prefs.theme === 'day')}${renderVehicleHtml(prefs.theme === 'day', prefs.welcomeLights)}</div>
-        <div class="lv-kpi-grid">
-          <div class="lv-kpi-card"><span>주행 가능 거리</span><strong>${externalRangeKm} km</strong></div>
-          <div class="lv-kpi-card"><span>평균 연비</span><strong>${externalAvgKmL.toFixed(1)} km/L</strong></div>
-          <div class="lv-kpi-card"><span>도어 · 트렁크</span><strong class="${doorWarning ? 'warn' : 'good'}">${doorWarning ? '운전석 열림' : '5개 모두 닫힘'}</strong></div>
-          <div class="lv-kpi-card"><span>타이어 · 창문</span><strong class="good">${calibrated ? '정상' : '기준점 필요'}</strong></div>
+      <div class="lv-car360-stage" id="carPageStage">
+        ${renderWallHtml(prefs.theme === 'day')}
+        ${renderVehicleHtml(prefs.theme === 'day', prefs.welcomeLights, true)}
+        <span class="lv-car360-deg">↔ ${deg}° · 드래그 회전</span>
+        <div class="lv-angle-pills">
+          <button class="${carAngle === 0 ? 'on' : ''}" data-car-angle="0">전면</button>
+          <button class="${carAngle === 2 ? 'on' : ''}" data-car-angle="2">측면</button>
+          <button class="${carAngle === 4 ? 'on' : ''}" data-car-angle="4">후면</button>
+          <button data-act="clear-zones">초기화</button>
         </div>
-        <div class="lv-btn-pair">
-          <button class="lv-btn-sm ${doorWarning ? 'primary' : ''}" data-act="toggle-door">${doorWarning ? '도어 닫힘 복원' : '도어 알림 테스트'}</button>
-          <button class="lv-btn-sm" data-act="calibrate-car">기준점 저장</button>
-        </div>
-        <p class="lv-note-text">차량 상태 정보는 센서스 메모리에서 읽기 전용으로 수신하며 차량 제어 시스템에 영향을 주지 않습니다.</p>
+      </div>
+      <div class="lv-zone-grid">
+        ${chipDefs.map(z => `<button class="lv-zone-chip ${z.on ? 'on' : ''}" data-toggle-zone="${z.id}">${esc(z.lbl)}</button>`).join('')}
+      </div>
+      <div class="lv-car-summary-bar">
+        <span>주행 가능 <strong>${externalRangeKm} km</strong> · 평균 <strong>${externalAvgKmL.toFixed(1)} km/L</strong></span>
+        <em class="${alerts.length ? 'warn' : 'good'}">${alerts.length ? `${alerts.length}곳 감지` : '전체 정상'}</em>
       </div>
     </div>`;
   }
@@ -1506,6 +1628,12 @@
               <span class="lv-sw-ring"><i class="lv-sw-dot" style="background:${isDay ? a.day : a.night};"></i></span>
               <span>${a.name}</span>
             </button>`).join('')}
+          </div>
+        </div>
+        <div class="lv-row">
+          <div class="lv-row-title">버튼 터치음</div>
+          <div class="lv-seg">
+            ${['꺼짐', '작게', '보통', '크게'].map((lbl, i) => `<button class="${prefs.clickVol === i ? 'active' : ''}" data-click-vol="${i}">${lbl}</button>`).join('')}
           </div>
         </div>
         <div class="lv-row lv-row-inline">
@@ -2029,7 +2157,15 @@
         if (el.dataset.setupTab !== undefined) setupTab = Number(el.dataset.setupTab);
         vState = 'home';
         page = el.dataset.goPage;
-        syncScreens();
+        // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens();
         renderViewport();
       };
     });
@@ -2068,12 +2204,13 @@
           shuffleOn = !shuffleOn;
         } else if (act === 'toggle-repeat') {
           repeatOn = !repeatOn;
-        } else if (act === 'toggle-door') {
-          doorWarning = !doorWarning;
-          showToast(doorWarning ? '운전석 도어 열림 알림이 활성화되었습니다.' : '모든 도어가 닫힘 상태로 복원되었습니다.');
+        } else if (act === 'clear-zones') {
+          for (const g of Object.keys(carZones)) for (const k of Object.keys(carZones[g])) carZones[g][k] = false;
+          carAngle = 0;
+          showToast('모든 도어·창문·벨트 상태가 정상으로 복원되었습니다.');
         } else if (act === 'calibrate-car') {
           calibrated = true;
-          doorWarning = false;
+          for (const g of Object.keys(carZones)) for (const k of Object.keys(carZones[g])) carZones[g][k] = false;
           showToast('도어·창문·타이어 기준점이 저장되었습니다.');
         } else if (act === 'toggle-aa') {
           androidOn = !androidOn;
@@ -2082,7 +2219,15 @@
         } else if (act === 'reset-game') {
           resetLights();
         }
-        syncScreens();
+        // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens();
         renderViewport();
       };
     });
@@ -2094,12 +2239,93 @@
         else if (id === 'naver') { webSite = 'naver'; webQuery = ''; page = 'web'; }
         else if (id === 'news') { webSite = 'news'; webQuery = ''; page = 'web'; }
         else page = id;
-        syncScreens();
+        // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens();
         renderViewport();
       };
     });
     vp.querySelectorAll('.lv-tabs [data-setup-tab]').forEach(el => {
       el.onclick = () => { setupTab = Number(el.dataset.setupTab); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-click-vol]').forEach(el => {
+      el.onclick = () => { prefs.clickVol = Number(el.dataset.clickVol); savePrefs(); playTactileClick(); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-car-angle]').forEach(el => {
+      el.onclick = () => { carAngle = Number(el.dataset.carAngle) % 8; renderViewport(); };
+    });
+    vp.querySelectorAll('[data-toggle-zone]').forEach(el => {
+      el.onclick = () => {
+        const [grp, key] = el.dataset.toggleZone.split(':');
+        if (!carZones[grp]) return;
+        carZones[grp][key] = !carZones[grp][key];
+        if (carZones[grp][key]) {
+          // Auto-rotate 360° XC90 to the clearest showcase angle for this zone
+          if (key === 'trunk') carAngle = 3;
+          else if (key === 'fr' || key === 'rr') carAngle = 7;
+          else if (key === 'sunroof') carAngle = 1;
+          else if (grp === 'tyres') carAngle = 2;
+          else carAngle = 1;
+        }
+        syncScreens(); renderViewport();
+      };
+    });
+    // 360° pointer drag rotation on Home & Car status stage
+    const dragTargets = vp.querySelectorAll('#homeCarStage, #carPageStage');
+    dragTargets.forEach(stage => {
+      let dragging = false, startX = 0, lastX = 0, moved = false;
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true; moved = false; startX = e.clientX; lastX = e.clientX;
+        try { stage.setPointerCapture(e.pointerId); } catch {}
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        if (Math.abs(e.clientX - startX) >= 8) moved = true;
+        if (Math.abs(dx) >= 26) {
+          carAngle = (carAngle + (dx > 0 ? 7 : 1)) % 8;
+          lastX = e.clientX;
+          const isDay = prefs.theme === 'day';
+          const sp = stage.querySelector('.lv-car360-sprite');
+          if (sp) sp.style.backgroundPosition = `${(carAngle * 100) / 7}% 0%`;
+          const lbl = stage.querySelector('.lv-car360-deg');
+          if (lbl) lbl.textContent = `↔ ${carAngle * 45}° · 드래그 회전`;
+          const frame = stage.querySelector('.lv-car360');
+          if (frame) {
+            frame.dataset.angle = String(carAngle);
+            frame.querySelectorAll('.lv-zone-beacon').forEach(b => b.remove());
+            const alerts = getActiveCarAlerts();
+            alerts.forEach(a => {
+              const pt = getZonePos(a.group, a.key, carAngle);
+              const s = document.createElement('span');
+              s.className = 'lv-zone-beacon';
+              s.style.cssText = `left:${pt.x}%;top:${pt.y}%;--zcol:${a.col};`;
+              s.innerHTML = `<i class="lv-zb-ring"></i><i class="lv-zb-dot"></i><em class="lv-zb-tag">${esc(a.label)}</em>`;
+              frame.appendChild(s);
+            });
+          }
+          const lamps = stage.querySelector('.lv-lamps-img');
+          if (lamps) lamps.classList.toggle('lit', prefs.welcomeLights && carAngle === 0);
+        }
+      });
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved && stage.id === 'homeCarStage' && !e.target.closest('button')) {
+          playTactileClick();
+          vState = 'home'; page = 'car';
+          syncScreens(); renderViewport();
+        }
+      };
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
     });
     vp.querySelectorAll('[data-look]').forEach(el => {
       el.onclick = () => {
@@ -2174,7 +2400,15 @@
           eta: `${mins}분 · ${kmStr}`,
           limit: 60, speed: 48, arrow: '↱', nextArrow: '↱',
         };
-        syncScreens();
+        // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens();
         showToast(`${s.name} 경로를 계기판에 반영했습니다.`);
       };
     });
@@ -2217,7 +2451,15 @@
         } else if (ROUTES[d]) {
           routeState = { ...ROUTES[d], key: d };
         }
-        syncScreens(); renderViewport();
+        // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens(); renderViewport();
       };
     });
     vp.querySelectorAll('[data-m-act]').forEach(el => {
@@ -2259,7 +2501,7 @@
         const a = el.dataset.phoneAct;
         if (a === 'dial-call') {
           if (!dialNumber) { showToast('전화번호를 입력해 주세요.'); return; }
-          activeCall = { name: fmtDial(dialNumber), sub: '휴대전화', sec: 1, muted: false, speaker: true };
+          activeCall = { name: maskDialForCall(dialNumber), sub: '가상 통화 체험 · 실제 발신 안 됨', sec: 1, muted: false, speaker: true };
         } else if (a === 'mute' && activeCall) {
           activeCall.muted = !activeCall.muted;
         } else if (a === 'speaker' && activeCall) {
@@ -2307,7 +2549,15 @@
         else if (kind === 'tile') { vState = 'tile'; }
         else if (kind === 'go') { vState = 'home'; page = val; }
         else if (kind === 'toast') { showToast(val); return; }
-        syncScreens(); renderViewport();
+        // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens(); renderViewport();
       };
     });
   }
@@ -2355,7 +2605,15 @@
       if (patch.page) page = patch.page;
       if (patch.phoneMode && ['iphone', 'android', 'none'].includes(patch.phoneMode)) phoneMode = patch.phoneMode;
       if (typeof patch.offlineMode === 'boolean') offlineMode = patch.offlineMode;
-      syncScreens();
+      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens();
       renderViewport();
     },
     getState() { return { vState, page, setupTab, cpView, phoneMode, offlineMode, prefs: { ...prefs } }; },
@@ -2391,7 +2649,15 @@
       }
       if (typeof data.rangeKm === 'number') externalRangeKm = data.rangeKm;
       if (typeof data.avgKmL === 'number') externalAvgKmL = data.avgKmL;
-      syncScreens();
+      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens();
       if (vState === 'home' && (page === 'home' || page === 'weather' || page === 'fuel' || page === 'car')) renderViewport();
     },
   };
@@ -2407,7 +2673,15 @@
         if (next === 'home') page = 'home';
         if (next === 'carplay' && phoneMode === 'iphone') cpView = 'cp-dash';
       }
-      syncScreens();
+      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens();
       renderViewport();
     }));
 
@@ -2433,7 +2707,15 @@
         phoneMode = 'iphone';
         showToast('iPhone 연결됨 — 메인 카드가 CarPlay로 전환됩니다.');
       }
-      syncScreens(); renderViewport();
+      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens(); renderViewport();
     });
 
     // Physical Volvo Sensus home button simulation
@@ -2446,7 +2728,15 @@
       } else {
         vState = 'home'; page = 'home';
       }
-      syncScreens(); renderViewport();
+      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
+    syncScreens(); renderViewport();
     });
 
     const tick = () => {
@@ -2466,6 +2756,14 @@
         document.querySelectorAll('.js-cp-rem').forEach(el => { el.textContent = `-${fmtTime(Math.max(0, tr.dur - mediaSec))}`; });
       }
     };
+    // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
+      if (!btn) return;
+      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
+      playTactileClick();
+    }, true);
+
     syncScreens();
     renderViewport();
     tick();
