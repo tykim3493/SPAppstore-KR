@@ -333,74 +333,685 @@
       connBadge.textContent = offlineMode ? '오프라인' : (phoneMode === 'iphone' ? '카링킷 · LTE' : phoneMode === 'android' ? 'Android · USB' : '연결 대기 · LTE');
     }
 
-    // 12.3" DIM
-    const speedNum = Number(routeState.speed) || 58;
-    const rpmVal = (1.1 + speedNum * 0.013).toFixed(1);
-    const dimSpeed = document.getElementById('dimSpeed');
-    if (dimSpeed) dimSpeed.textContent = speedNum;
-    const speedArc = document.querySelector('.gauge-fill.blue');
-    if (speedArc) speedArc.style.strokeDashoffset = String(Math.max(40, Math.round(264 - (speedNum / 220) * 264)));
-    const rpmEl = document.getElementById('dimRpm');
-    if (rpmEl) rpmEl.textContent = rpmVal;
-    const rpmArc = document.getElementById('dimRpmArc');
-    if (rpmArc) rpmArc.style.strokeDashoffset = String(Math.max(44, Math.round(264 - (Number(rpmVal) / 7) * 264)));
+    // 12.3" DIM Hardware-Accurate Canvas Compositor (Sharp LQ123B5RW01 1440×540 / DU1 640×480)
+    renderDimCluster();
+  }
 
-    const dimMap = document.getElementById('dimMapArea');
-    if (dimMap) {
-      dimMap.classList.toggle('fit-safe', prefs.dimFit === 0);
-      dimMap.classList.toggle('fit-shrink', prefs.dimFit === 1);
-      const svg = dimMap.querySelector('svg');
-      const turnPill = document.getElementById('dimTurnPill');
-      const eta = document.getElementById('dimEta');
-      const gaugeCard = document.getElementById('dimGaugeCard');
-      const offMsg = document.getElementById('dimOffMsg');
-      const stops = document.querySelectorAll('#dimRouteGrad stop');
-      if (stops.length === 2) {
-        stops[0].setAttribute('stop-color', getNav().route[0]);
-        stops[1].setAttribute('stop-color', getNav().route[2]);
+  // --- 1:1 Volvo SPA 12.3" DIM Hardware Calibration & Renderer ---
+  const DIM_PANEL_W = 1440;
+  const DIM_PANEL_H = 540;
+  const DIM_DU_W = 640;
+  const DIM_DU_H = 480;
+  const DIM_DU_X = 360;            // central 720x540 region inside 1440x540 (scale 1.125x)
+  const DIM_DU_SCALE = 1.125;      // 720 / 640 == 540 / 480
+  const DIM_DIAL_EDGE_L = 88.5;    // 640 - 463 = 177 -> 88.5px each side (463 visible DU1 dots at midline)
+  const DIM_DIAL_EDGE_R = 551.5;
+  const DIM_TOP_BAR = 40;
+  const DIM_BOT_BAR = 440;
+
+  const dimCal = {
+    gaugeLeft: 148,
+    safeX: 136,
+    safeY: 32,
+    duTop: 46,
+    shrinkBx: 116,
+    gradSide: 44,
+    gradTop: 38,
+    previewMode: 'auto',           // 'auto' | 'tmap-safe' | 'tmap-full' | 'gauge' | 'v200-bug'
+    showGuides: false,
+  };
+
+  let dimFrameCanvas = null;
+  let dimDuCanvas = null;
+  const dimAssets = {
+    wall: null,
+    car: null,
+    fontMeta: null,
+    spriteWhite: null,
+    spriteGrey: null,
+    started: false,
+  };
+
+  function makeTintedSprite(img, rgb) {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const id = g.getImageData(0, 0, c.width, c.height);
+    const d = id.data;
+    const [r, gr, b] = rgb;
+    for (let i = 0; i < d.length; i += 4) {
+      const a = d[i];
+      d[i] = r; d[i + 1] = gr; d[i + 2] = b; d[i + 3] = a;
+    }
+    g.putImageData(id, 0, 0);
+    return c;
+  }
+
+  function ensureDimAssets() {
+    if (dimAssets.started) return;
+    dimAssets.started = true;
+    const loadImg = (src, cb) => {
+      const im = new Image();
+      im.onload = () => { cb(im); renderDimCluster(); };
+      im.src = src;
+    };
+    loadImg('./assets/wall.png', im => { dimAssets.wall = im; });
+    loadImg('./assets/car.png', im => { dimAssets.car = im; });
+    loadImg('./assets/gauge.png', im => {
+      dimAssets.spriteWhite = makeTintedSprite(im, [255, 255, 255]);
+      dimAssets.spriteGrey = makeTintedSprite(im, [180, 187, 197]);
+    });
+    fetch('./assets/gauge_font.json')
+      .then(r => r.ok ? r.json() : null)
+      .then(meta => { if (meta) { dimAssets.fontMeta = meta; renderDimCluster(); } })
+      .catch(() => {});
+  }
+
+  function gaugeTextWidth(sizeIdx, str) {
+    const meta = dimAssets.fontMeta;
+    if (!meta || !meta.fonts[sizeIdx]) return str.length * (sizeIdx === 0 ? 46 : sizeIdx === 1 ? 32 : 12);
+    const cells = meta.fonts[sizeIdx].cells;
+    let w = 0;
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      const idx = code < 32 || code > 126 ? 0 : code - 32;
+      w += cells[idx][2];
+    }
+    return w;
+  }
+
+  function drawGaugeText(ctx, sizeIdx, x, y, str, isGrey) {
+    const meta = dimAssets.fontMeta;
+    const sprite = isGrey ? dimAssets.spriteGrey : dimAssets.spriteWhite;
+    if (!meta || !sprite || !meta.fonts[sizeIdx]) {
+      ctx.save();
+      ctx.fillStyle = isGrey ? '#b4bbc5' : '#ffffff';
+      const px = sizeIdx === 0 ? 74 : sizeIdx === 1 ? 54 : sizeIdx === 2 ? 32 : 21;
+      ctx.font = `${sizeIdx < 2 ? '300' : '500'} ${px}px Inter, -apple-system, sans-serif`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(str, x, y + 6);
+      ctx.restore();
+      return;
+    }
+    const f = meta.fonts[sizeIdx];
+    const h = f.high;
+    let cx = x;
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      const idx = code < 32 || code > 126 ? 0 : code - 32;
+      const [gx, gy, step] = f.cells[idx];
+      if (step > 0) {
+        const sw = step + 4;
+        ctx.drawImage(sprite, gx, gy, sw, h, cx - 2, y, sw, h);
+        cx += step;
       }
-      document.getElementById('dimTurnArrow').textContent = routeState.arrow;
-      document.getElementById('dimTurnDist').textContent = routeState.dist.split(' ')[0];
-      document.getElementById('dimTurnRoad').textContent = routeState.name;
-      eta.textContent = routeState.eta;
-      turnPill.classList.remove('turn-only');
+    }
+  }
 
-      if (prefs.dimMapOn) {
-        if (gaugeCard) gaugeCard.style.display = 'none';
-        offMsg.style.display = 'none';
-        if (prefs.dimKind === 0) {
-          svg.style.opacity = '1';
-          turnPill.style.display = 'inline-flex';
-          eta.style.display = 'block';
-        } else if (prefs.dimKind === 1) {
-          svg.style.opacity = '1';
-          turnPill.style.display = 'none';
-          eta.style.display = 'none';
-        } else {
-          svg.style.opacity = '0.08';
-          turnPill.style.display = 'inline-flex';
-          turnPill.classList.add('turn-only');
-          eta.style.display = 'none';
-        }
-      } else if (prefs.dimGauge) {
-        svg.style.opacity = '0';
-        turnPill.style.display = 'none';
-        eta.style.display = 'none';
-        offMsg.style.display = 'none';
-        if (gaugeCard) {
-          gaugeCard.style.display = 'flex';
-          const gr = document.getElementById('dimGcRange');
-          const ge = document.getElementById('dimGcEcon');
-          if (gr) gr.innerHTML = `${externalRangeKm}<small>km</small>`;
-          if (ge) ge.innerHTML = `${externalAvgKmL.toFixed(1)}<small>km/L</small>`;
-        }
+  function resolveDimActive() {
+    const m = dimCal.previewMode;
+    const isV200 = m === 'v200-bug';
+    const isGauge = m === 'gauge' || m === 'v200-bug' || (m === 'auto' && !prefs.dimMapOn && prefs.dimGauge);
+    const isMap = !isGauge && (m !== 'auto' || prefs.dimMapOn);
+    const isFitShrink = !isV200 && m !== 'auto' ? (prefs.dimFit === 1) : (prefs.dimFit === 1 && !isV200);
+    const top = isV200 ? 40 : dimCal.duTop;
+    const L = isV200 ? 96 : dimCal.gaugeLeft;
+    const sx = isV200 ? 96 : (m === 'tmap-full' ? 14 : dimCal.safeX);
+    const sy = isV200 ? 16 : (m === 'tmap-full' ? 10 : dimCal.safeY);
+    const sw = 640 - 2 * sx;
+    const sh = Math.min(384 - sy - 10, Math.max(328, 372 - sy));
+    return { m, isV200, isGauge, isMap, isFitShrink, top, L, R: 640 - L, sx, sy, sw, sh };
+  }
+
+  function computeDimClearance() {
+    const s = resolveDimActive();
+    const safeMinX = DIM_DIAL_EDGE_L + dimCal.gradSide;     // clear of left dial + feather
+    const safeMaxX = DIM_DIAL_EDGE_R - dimCal.gradSide;     // clear of right dial + feather
+    const safeMinY = DIM_TOP_BAR + dimCal.gradTop;          // clear of top bar + feather
+    const safeMaxY = DIM_BOT_BAR - 26;
+
+    if (!s.isGauge && !s.isMap) {
+      return { active: false, isClear: true, leftClearPx: 0, rightClearPx: 0, topClearPx: 0, modeLabel: '꺼짐' };
+    }
+
+    let x0, x1, y0, y1, modeLabel;
+    if (s.isGauge) {
+      const rangeStr = String(externalRangeKm);
+      const econStr = externalAvgKmL.toFixed(1);
+      const numSize = rangeStr.length > 3 || econStr.length > 3 ? 1 : 0;
+      const numY = s.isV200 ? (numSize === 0 ? 58 : 76) : (numSize === 0 ? 70 : 86);
+      if (s.isFitShrink) {
+        const bx = dimCal.shrinkBx, bw = 640 - 2 * bx, bh = 288, by = 84;
+        const dh = Math.round(bw * 384 / 640);
+        const dt = by + Math.floor((bh - dh) / 3);
+        const sc = bw / 640;
+        x0 = bx + s.L * sc;
+        x1 = bx + s.R * sc;
+        y0 = dt + numY * sc;
+        y1 = dt + 308 * sc;
       } else {
-        svg.style.opacity = '0.06';
-        turnPill.style.display = 'none';
-        eta.style.display = 'none';
-        if (gaugeCard) gaugeCard.style.display = 'none';
-        offMsg.style.display = 'flex';
+        x0 = s.L;
+        x1 = s.R;
+        y0 = s.top + numY;
+        y1 = s.top + 308;
       }
+      modeLabel = s.isV200 ? '구버전 기본화면 (96px)' : '기본화면 (gauge.c)';
+    } else {
+      if (s.isFitShrink) {
+        const bx = dimCal.shrinkBx, bw = 640 - 2 * bx, bh = 288, by = 84;
+        const dh = Math.round(bw * 384 / 640);
+        const dt = by + Math.floor((bh - dh) / 3);
+        const sc = bw / 640;
+        x0 = bx + s.sx * sc;
+        x1 = bx + (s.sx + s.sw) * sc;
+        y0 = dt + s.sy * sc;
+        y1 = dt + (s.sy + s.sh) * sc;
+      } else {
+        x0 = s.sx;
+        x1 = s.sx + s.sw;
+        y0 = s.top + s.sy;
+        y1 = s.top + s.sy + s.sh;
+      }
+      modeLabel = s.m === 'tmap-full' ? '티맵 (풀폭 가정)' : (s.isV200 ? '구버전 지도 (96px)' : '티맵 (safeArea)');
+    }
+
+    const leftClearPx = Math.round(x0 - safeMinX);
+    const rightClearPx = Math.round(safeMaxX - x1);
+    const topClearPx = Math.round(y0 - safeMinY);
+    const hardClip = x0 < DIM_DIAL_EDGE_L || x1 > DIM_DIAL_EDGE_R || y0 < DIM_TOP_BAR;
+    const isClear = leftClearPx >= 0 && rightClearPx >= 0 && topClearPx >= 0 && !hardClip;
+    return { active: true, isClear, hardClip, leftClearPx, rightClearPx, topClearPx, box: { x0, x1, y0, y1 }, safe: { safeMinX, safeMaxX, safeMinY, safeMaxY }, modeLabel };
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawDial(ctx, cx, cy, R, value, maxVal, isSpeed, accentColor) {
+    const gradPx = dimCal.gradSide * DIM_DU_SCALE;
+    // Soft outer vignette shadow matching Volvo DIM bezel falloff
+    const outer = ctx.createRadialGradient(cx, cy, R - 8, cx, cy, R + gradPx);
+    outer.addColorStop(0, 'rgba(5, 8, 15, 1)');
+    outer.addColorStop(0.28, 'rgba(5, 8, 15, 0.92)');
+    outer.addColorStop(1, 'rgba(5, 8, 15, 0)');
+    ctx.fillStyle = outer;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + gradPx, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Metallic dark dial face
+    const face = ctx.createRadialGradient(cx, cy - R * 0.25, R * 0.1, cx, cy, R);
+    face.addColorStop(0, '#0f1829');
+    face.addColorStop(0.7, '#080e1a');
+    face.addColorStop(1, '#04070d');
+    ctx.fillStyle = face;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer chrome ring
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.34)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner subtle ring
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 18, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Scale geometry: 250° sweep (145° .. 395°)
+    const aStart = (145 * Math.PI) / 180;
+    const aSweep = (250 * Math.PI) / 180;
+    const frac = Math.max(0, Math.min(1, value / maxVal));
+
+    // Track arc
+    ctx.lineWidth = 12;
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 28, aStart, aStart + aSweep);
+    ctx.stroke();
+
+    // Active sweep arc
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 28, aStart, aStart + aSweep * frac);
+    ctx.stroke();
+
+    // Tick marks & numbers
+    const majorCount = isSpeed ? 12 : 8;
+    const minorPerMajor = isSpeed ? 2 : 5;
+    const total = majorCount * minorPerMajor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= total; i++) {
+      const a = aStart + (aSweep * i) / total;
+      const isMajor = i % minorPerMajor === 0;
+      const isRed = !isSpeed && (i / total) >= 0.78;
+      const r1 = R - 16;
+      const r2 = isMajor ? R - 38 : R - 27;
+      ctx.strokeStyle = isRed ? '#ef4444' : (isMajor ? 'rgba(241, 245, 249, 0.86)' : 'rgba(148, 163, 184, 0.44)');
+      ctx.lineWidth = isMajor ? 2.5 : 1.25;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      ctx.stroke();
+      if (isMajor && (isSpeed ? i % (minorPerMajor * 2) === 0 || i === 0 : true)) {
+        const lbl = isSpeed ? String(Math.round((i / total) * maxVal)) : String(Math.round((i / total) * maxVal));
+        const rl = R - 62;
+        ctx.fillStyle = isRed ? '#f87171' : 'rgba(226, 232, 240, 0.84)';
+        ctx.font = '600 18px Inter, -apple-system, sans-serif';
+        ctx.fillText(lbl, cx + Math.cos(a) * rl, cy + Math.sin(a) * rl);
+      }
+    }
+
+    // Speed limit badge inside speedometer dial
+    if (isSpeed) {
+      const lx = cx + 62, ly = cy - 68;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 21, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 18px Inter, -apple-system, sans-serif';
+      ctx.fillText(String(routeState.limit || 60), lx, ly + 1);
+    }
+
+    // Pointer needle (Volvo subtle tapered line)
+    const na = aStart + aSweep * frac;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(na);
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(R - 46, -3.5);
+    ctx.lineTo(R - 14, 0);
+    ctx.lineTo(R - 46, 3.5);
+    ctx.lineTo(R - 72, 2);
+    ctx.lineTo(R - 72, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Center digital readout
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 66px Inter, -apple-system, sans-serif';
+    ctx.fillText(isSpeed ? String(Math.round(value)) : value.toFixed(1), cx, cy - 2);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 18px Inter, -apple-system, sans-serif';
+    ctx.fillText(isSpeed ? 'km/h' : 'RPM ×1000', cx, cy + 44);
+    if (!isSpeed) {
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '800 28px Inter, -apple-system, sans-serif';
+      ctx.fillText('D', cx, cy + 106);
+    }
+  }
+
+  function renderDimCluster() {
+    const canvas = document.getElementById('dimCanvas');
+    if (!canvas) return;
+    ensureDimAssets();
+    if (!dimFrameCanvas) {
+      dimFrameCanvas = document.createElement('canvas');
+      dimFrameCanvas.width = 640;
+      dimFrameCanvas.height = 384;
+    }
+    if (!dimDuCanvas) {
+      dimDuCanvas = document.createElement('canvas');
+      dimDuCanvas.width = DIM_DU_W;
+      dimDuCanvas.height = DIM_DU_H;
+    }
+
+    const s = resolveDimActive();
+    const fctx = dimFrameCanvas.getContext('2d');
+    const dctx = dimDuCanvas.getContext('2d');
+    const ctx = canvas.getContext('2d');
+
+    // --- Step A: Render exact 640×384 frame (gauge.c OR CarPlay altScreen) ---
+    fctx.fillStyle = '#000000';
+    fctx.fillRect(0, 0, 640, 384);
+
+    if (s.isGauge) {
+      // Exact wall.png centered crop (wx = (w - 640) / 2, y = 150)
+      if (dimAssets.wall) {
+        const wx = Math.max(0, Math.floor((dimAssets.wall.width - 640) / 2));
+        fctx.drawImage(dimAssets.wall, wx, 150, 640, 384, 0, 0, 640, 384);
+      } else {
+        const bg = fctx.createRadialGradient(320, 175, 40, 320, 175, 340);
+        bg.addColorStop(0, '#1e293b');
+        bg.addColorStop(1, '#090b10');
+        fctx.fillStyle = bg;
+        fctx.fillRect(0, 0, 640, 384);
+      }
+      // Exact car.png placement
+      const carW = s.isV200 ? 240 : 228;
+      const carH = Math.round((carW * 450) / 640);
+      const carX = Math.floor((640 - carW) / 2);
+      const carY = s.isV200 ? 34 : 42;
+      if (dimAssets.car) fctx.drawImage(dimAssets.car, carX, carY, carW, carH);
+
+      // Exact gauge.c typography
+      const rangeStr = String(externalRangeKm);
+      const econStr = externalAvgKmL.toFixed(1);
+      const numSize = rangeStr.length > 3 || econStr.length > 3 ? 1 : 0;
+      const numY = s.isV200 ? (numSize === 0 ? 58 : 76) : (numSize === 0 ? 70 : 86);
+      const unitY = s.isV200 ? 166 : 176;
+      const meanY = s.isV200 ? 262 : 268;
+      let meanStr = `Average ${econStr} km/l at 45 km/h`;
+      if (!s.isV200 && gaugeTextWidth(3, meanStr) > s.R - s.L) {
+        meanStr = `Average ${econStr} km/l`;
+      }
+      drawGaugeText(fctx, numSize, s.L, numY, rangeStr, false);
+      drawGaugeText(fctx, 3, s.L + 4, unitY, 'km left', true);
+      drawGaugeText(fctx, numSize, s.R - gaugeTextWidth(numSize, econStr), numY, econStr, false);
+      drawGaugeText(fctx, 3, s.R - 4 - gaugeTextWidth(3, 'km/l'), unitY, 'km/l', true);
+      drawGaugeText(fctx, 3, Math.floor((640 - gaugeTextWidth(3, meanStr)) / 2), meanY, meanStr, true);
+    } else if (s.isMap) {
+      const [c1, c2, c3] = getNav().route;
+      if (prefs.dimKind !== 2) {
+        const bg = fctx.createLinearGradient(0, 0, 0, 384);
+        bg.addColorStop(0, '#091122');
+        bg.addColorStop(1, '#0d1a32');
+        fctx.fillStyle = bg;
+        fctx.fillRect(0, 0, 640, 384);
+
+        // Han River + parks + urban grid (edge-to-edge 640×384!)
+        fctx.fillStyle = 'rgba(18, 39, 74, 0.9)';
+        fctx.beginPath();
+        fctx.moveTo(0, 118);
+        fctx.bezierCurveTo(180, 74, 420, 148, 640, 108);
+        fctx.lineTo(640, 168);
+        fctx.bezierCurveTo(420, 206, 180, 134, 0, 178);
+        fctx.closePath();
+        fctx.fill();
+
+        fctx.fillStyle = 'rgba(15, 41, 40, 0.56)';
+        roundRectPath(fctx, 40, 206, 128, 86, 16); fctx.fill();
+        roundRectPath(fctx, 468, 214, 134, 96, 18); fctx.fill();
+
+        fctx.strokeStyle = '#1b2e4d';
+        fctx.lineWidth = 4;
+        for (const gy of [78, 198, 274, 336]) {
+          fctx.beginPath(); fctx.moveTo(0, gy); fctx.lineTo(640, gy - 8); fctx.stroke();
+        }
+        for (const gx of [96, 188, 320, 452, 548]) {
+          fctx.beginPath(); fctx.moveTo(gx, 0); fctx.lineTo(gx + 10, 384); fctx.stroke();
+        }
+
+        // Major arterial road
+        fctx.strokeStyle = '#2b446d';
+        fctx.lineWidth = 9;
+        fctx.beginPath(); fctx.moveTo(0, 210); fctx.lineTo(640, 196); fctx.stroke();
+        fctx.beginPath(); fctx.moveTo(316, 0); fctx.lineTo(324, 384); fctx.stroke();
+
+        // Active route polyline
+        const rg = fctx.createLinearGradient(320, 384, 500, 60);
+        rg.addColorStop(0, c1);
+        rg.addColorStop(0.55, c2);
+        rg.addColorStop(1, c3);
+        fctx.strokeStyle = rg;
+        fctx.lineWidth = 11;
+        fctx.lineCap = 'round';
+        fctx.lineJoin = 'round';
+        fctx.beginPath();
+        fctx.moveTo(322, 384);
+        fctx.lineTo(320, 214);
+        fctx.quadraticCurveTo(320, 198, 344, 198);
+        fctx.lineTo(486, 192);
+        fctx.quadraticCurveTo(506, 190, 502, 166);
+        fctx.lineTo(480, 64);
+        fctx.stroke();
+
+        fctx.strokeStyle = 'rgba(224, 242, 254, 0.8)';
+        fctx.lineWidth = 2.5;
+        fctx.setLineDash([7, 11]);
+        fctx.stroke();
+        fctx.setLineDash([]);
+
+        // Vehicle puck centered inside [sx .. sx+sw]
+        const px = 320, py = 266;
+        fctx.fillStyle = 'rgba(49, 130, 246, 0.25)';
+        fctx.beginPath(); fctx.arc(px, py, 22, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = c2;
+        fctx.strokeStyle = '#ffffff';
+        fctx.lineWidth = 3;
+        fctx.beginPath(); fctx.arc(px, py, 13, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+        fctx.fillStyle = getNav().text;
+        fctx.beginPath();
+        fctx.moveTo(px, py - 8); fctx.lineTo(px + 6, py + 6); fctx.lineTo(px, py + 3); fctx.lineTo(px - 6, py + 6);
+        fctx.closePath(); fctx.fill();
+      } else {
+        fctx.fillStyle = '#060a14';
+        fctx.fillRect(0, 0, 640, 384);
+      }
+
+      // CarPlay / TMAP Maneuver card inside [sx, sy, sw, sh]
+      if (prefs.dimKind !== 1) {
+        const cardH = prefs.dimKind === 2 ? 112 : 68;
+        const cardY = prefs.dimKind === 2 ? s.sy + Math.floor((s.sh - cardH) / 2) : s.sy;
+        const cardW = s.sw;
+        const cardX = s.sx;
+        fctx.fillStyle = 'rgba(10, 16, 30, 0.9)';
+        fctx.strokeStyle = 'rgba(96, 165, 250, 0.42)';
+        fctx.lineWidth = 2;
+        roundRectPath(fctx, cardX, cardY, cardW, cardH, 16);
+        fctx.fill();
+        fctx.stroke();
+
+        // Turn arrow badge
+        const ico = prefs.dimKind === 2 ? 64 : 44;
+        fctx.fillStyle = c2;
+        roundRectPath(fctx, cardX + 12, cardY + Math.floor((cardH - ico) / 2), ico, ico, 12);
+        fctx.fill();
+        fctx.fillStyle = getNav().text;
+        fctx.font = `800 ${prefs.dimKind === 2 ? 36 : 26}px Pretendard, sans-serif`;
+        fctx.textAlign = 'center';
+        fctx.textBaseline = 'middle';
+        fctx.fillText(routeState.arrow, cardX + 12 + ico / 2, cardY + cardH / 2 + 1);
+
+        // Distance + Road text
+        fctx.textAlign = 'left';
+        fctx.fillStyle = '#ffffff';
+        fctx.font = `800 ${prefs.dimKind === 2 ? 32 : 23}px Pretendard, -apple-system, sans-serif`;
+        fctx.fillText(routeState.dist.split(' ')[0], cardX + 12 + ico + 14, cardY + (prefs.dimKind === 2 ? 38 : 25));
+        fctx.fillStyle = '#bae6fd';
+        fctx.font = `600 ${prefs.dimKind === 2 ? 20 : 16}px Pretendard, -apple-system, sans-serif`;
+        const maxTw = cardW - ico - 38;
+        let roadTxt = routeState.name;
+        while (roadTxt.length > 2 && fctx.measureText(roadTxt).width > maxTw) roadTxt = roadTxt.slice(0, -1);
+        if (roadTxt !== routeState.name) roadTxt += '…';
+        fctx.fillText(roadTxt, cardX + 12 + ico + 14, cardY + (prefs.dimKind === 2 ? 76 : 49));
+      }
+
+      // ETA pill at bottom-right of safeArea
+      if (prefs.dimKind === 0) {
+        fctx.font = '700 15px Pretendard, -apple-system, sans-serif';
+        const etaTxt = routeState.eta;
+        const ew = Math.min(s.sw - 8, Math.ceil(fctx.measureText(etaTxt).width) + 22);
+        const ex = s.sx + s.sw - ew;
+        const ey = s.sy + s.sh - 34;
+        fctx.fillStyle = 'rgba(5, 9, 17, 0.88)';
+        fctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        fctx.lineWidth = 1.5;
+        roundRectPath(fctx, ex, ey, ew, 30, 15);
+        fctx.fill();
+        fctx.stroke();
+        fctx.fillStyle = '#e2e8f0';
+        fctx.textAlign = 'center';
+        fctx.textBaseline = 'middle';
+        fctx.fillText(etaTxt, ex + ew / 2, ey + 15.5);
+
+        // Speed badge at bottom-left of safeArea (tests left-edge clearance for TMAP)
+        const bx = s.sx;
+        const by = s.sy + s.sh - 34;
+        fctx.fillStyle = 'rgba(5, 9, 17, 0.88)';
+        fctx.strokeStyle = 'rgba(96, 165, 250, 0.34)';
+        roundRectPath(fctx, bx, by, 78, 30, 15);
+        fctx.fill();
+        fctx.stroke();
+        fctx.fillStyle = '#93c5fd';
+        fctx.font = '700 14px Pretendard, -apple-system, sans-serif';
+        fctx.fillText(`${getNav().label.slice(0, 3)}`, bx + 39, by + 15.5);
+      }
+    }
+
+    // --- Step B: display.c transform onto DU1 640×480 ---
+    dctx.fillStyle = '#000000';
+    dctx.fillRect(0, 0, DIM_DU_W, DIM_DU_H);
+    if (s.isGauge || s.isMap) {
+      if (s.isFitShrink) {
+        const bx = dimCal.shrinkBx, bw = 640 - 2 * bx, bh = 288, by = 84;
+        const dstH = Math.round(bw * 384 / 640);
+        const topY = by + Math.floor((bh - dstH) / 3);
+        dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, bx, topY, bw, dstH);
+      } else {
+        dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, 0, s.top, 640, 384);
+      }
+    }
+
+    // --- Step C: DIMManager.exe 1440×540 Hardware Composite ---
+    ctx.fillStyle = '#05080f';
+    ctx.fillRect(0, 0, DIM_PANEL_W, DIM_PANEL_H);
+    ctx.drawImage(dimDuCanvas, 0, 0, DIM_DU_W, DIM_DU_H, DIM_DU_X, 0, DIM_DU_W * DIM_DU_SCALE, DIM_PANEL_H);
+
+    // Exact Volvo vignette masks over DU1 region
+    const dxL = DIM_DU_X + DIM_DIAL_EDGE_L * DIM_DU_SCALE;
+    const dxR = DIM_DU_X + DIM_DIAL_EDGE_R * DIM_DU_SCALE;
+    const gSide = dimCal.gradSide * DIM_DU_SCALE;
+
+    ctx.fillStyle = '#05080f';
+    ctx.fillRect(0, 0, dxL, DIM_PANEL_H);
+    ctx.fillRect(dxR, 0, DIM_PANEL_W - dxR, DIM_PANEL_H);
+
+    const lg = ctx.createLinearGradient(dxL, 0, dxL + gSide, 0);
+    lg.addColorStop(0, 'rgba(5,8,15,1)');
+    lg.addColorStop(0.55, 'rgba(5,8,15,0.45)');
+    lg.addColorStop(1, 'rgba(5,8,15,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(dxL, 0, gSide, DIM_PANEL_H);
+
+    const rg = ctx.createLinearGradient(dxR - gSide, 0, dxR, 0);
+    rg.addColorStop(0, 'rgba(5,8,15,0)');
+    rg.addColorStop(0.45, 'rgba(5,8,15,0.45)');
+    rg.addColorStop(1, 'rgba(5,8,15,1)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(dxR - gSide, 0, gSide, DIM_PANEL_H);
+
+    // Top bar & top feather
+    const tyBar = DIM_TOP_BAR * DIM_DU_SCALE;
+    const gTop = dimCal.gradTop * DIM_DU_SCALE;
+    ctx.fillStyle = 'rgba(5,8,15,1)';
+    ctx.fillRect(0, 0, DIM_PANEL_W, tyBar);
+    const tg = ctx.createLinearGradient(0, tyBar - 2, 0, tyBar + gTop);
+    tg.addColorStop(0, 'rgba(5,8,15,1)');
+    tg.addColorStop(0.5, 'rgba(5,8,15,0.42)');
+    tg.addColorStop(1, 'rgba(5,8,15,0)');
+    ctx.fillStyle = tg;
+    ctx.fillRect(0, tyBar - 2, DIM_PANEL_W, gTop + 2);
+
+    // Bottom bar & bottom feather
+    const byBar = DIM_BOT_BAR * DIM_DU_SCALE;
+    ctx.fillStyle = 'rgba(5,8,15,1)';
+    ctx.fillRect(0, byBar, DIM_PANEL_W, DIM_PANEL_H - byBar);
+    const bg = ctx.createLinearGradient(0, byBar - 30, 0, byBar + 2);
+    bg.addColorStop(0, 'rgba(5,8,15,0)');
+    bg.addColorStop(1, 'rgba(5,8,15,1)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, byBar - 30, DIM_PANEL_W, 32);
+
+    // Off message
+    if (!s.isGauge && !s.isMap) {
+      ctx.fillStyle = 'rgba(100, 116, 139, 0.85)';
+      ctx.font = '600 22px Pretendard, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('표시 꺼짐', DIM_PANEL_W / 2, DIM_PANEL_H / 2);
+    }
+
+    // Volvo top status bar & bottom odometer bar
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.94)';
+    ctx.font = '600 22px Inter, -apple-system, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillText('2.0°C', 474, 24);
+    ctx.textAlign = 'right';
+    ctx.fillText(kstTime(), 966, 24);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.92)';
+    ctx.fillText('T1  248.4 km', 474, 516);
+    ctx.textAlign = 'right';
+    ctx.fillText('64,820 km', 966, 516);
+
+    // Full-size left speedometer & right tachometer (exact 463 DU1 dots clear gap)
+    const speedNum = Number(routeState.speed) || 58;
+    const rpmVal = 1.1 + speedNum * 0.013;
+    drawDial(ctx, 232, 270, 228, speedNum, 240, true, '#38bdf8');
+    drawDial(ctx, 1208, 270, 228, rpmVal, 8, false, '#cbd5e1');
+
+    // --- Step D: Diagnostic Guide Overlay (console calibrator toggle) ---
+    if (dimCal.showGuides) {
+      const clr = computeDimClearance();
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.lineWidth = 2;
+
+      // Red: hard dial bezel boundary (463 DU1 px)
+      ctx.strokeStyle = 'rgba(248, 113, 113, 0.92)';
+      ctx.beginPath(); ctx.moveTo(dxL, 0); ctx.lineTo(dxL, DIM_PANEL_H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(dxR, 0); ctx.lineTo(dxR, DIM_PANEL_H); ctx.stroke();
+
+      // Amber: inner feather-free rectangle
+      const sx1 = DIM_DU_X + clr.safe.safeMinX * DIM_DU_SCALE;
+      const sx2 = DIM_DU_X + clr.safe.safeMaxX * DIM_DU_SCALE;
+      const sy1 = clr.safe.safeMinY * DIM_DU_SCALE;
+      const sy2 = clr.safe.safeMaxY * DIM_DU_SCALE;
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
+      ctx.strokeRect(sx1, sy1, sx2 - sx1, sy2 - sy1);
+
+      // Green/Red: active text/UI zone
+      if (clr.active && clr.box) {
+        const bx1 = DIM_DU_X + clr.box.x0 * DIM_DU_SCALE;
+        const bx2 = DIM_DU_X + clr.box.x1 * DIM_DU_SCALE;
+        const by1 = clr.box.y0 * DIM_DU_SCALE;
+        const by2 = clr.box.y1 * DIM_DU_SCALE;
+        ctx.setLineDash([]);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = clr.isClear ? '#10b981' : '#ef4444';
+        ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
+
+        // Label badge
+        const tag = clr.isClear
+          ? `SAFE · 좌 +${clr.leftClearPx}px · 상 +${clr.topClearPx}px`
+          : `CLIP · 좌 ${clr.leftClearPx}px · 상 ${clr.topClearPx}px`;
+        ctx.font = '700 16px Pretendard, -apple-system, sans-serif';
+        const tw = Math.ceil(ctx.measureText(tag).width) + 20;
+        ctx.fillStyle = clr.isClear ? 'rgba(5, 150, 105, 0.92)' : 'rgba(220, 38, 38, 0.92)';
+        roundRectPath(ctx, (DIM_PANEL_W - tw) / 2, 462, tw, 28, 14);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tag, DIM_PANEL_W / 2, 476.5);
+      }
+      ctx.restore();
     }
   }
 
@@ -1191,6 +1802,19 @@
       renderViewport();
     },
     getState() { return { vState, page, setupTab, cpView, phoneMode, offlineMode, prefs: { ...prefs } }; },
+    getDimCalibration() { return { ...dimCal, clearance: computeDimClearance() }; },
+    setDimCalibration(patch = {}) {
+      for (const k of ['gaugeLeft', 'safeX', 'safeY', 'duTop', 'shrinkBx', 'gradSide', 'gradTop']) {
+        if (typeof patch[k] === 'number' && Number.isFinite(patch[k])) dimCal[k] = Math.round(patch[k]);
+      }
+      if (typeof patch.previewMode === 'string') dimCal.previewMode = patch.previewMode;
+      if (typeof patch.showGuides === 'boolean') dimCal.showGuides = patch.showGuides;
+      if (patch.dimFit === 0 || patch.dimFit === 1) { prefs.dimFit = patch.dimFit; savePrefs(); }
+      renderDimCluster();
+      if (vState === 'home' && page === 'setup' && setupTab === 3) renderViewport();
+      return { ...dimCal, clearance: computeDimClearance() };
+    },
+    computeDimClearance,
     updateExternalData(data = {}) {
       if (data.weather && typeof data.weather.temp === 'number') {
         const seoul = CITIES[0];

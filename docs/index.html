@@ -318,64 +318,9 @@
         <div class="cockpit-stage" aria-label="Sensus Play 디지털 콕핏 시뮬레이터">
           <div class="cockpit-toast" id="cockpitToast" role="status"></div>
 
-          <div class="dim-bezel" aria-label="12.3인치 계기판">
+          <div class="dim-bezel" aria-label="12.3인치 볼보 계기판">
             <div class="dim-screen">
-              <div class="dim-gauge">
-                <svg viewBox="0 0 100 100" class="gauge-svg">
-                  <circle cx="50" cy="50" r="42" class="gauge-track"/>
-                  <circle cx="50" cy="50" r="42" class="gauge-fill blue"/>
-                </svg>
-                <div class="gauge-center">
-                  <strong id="dimSpeed">58</strong>
-                  <span>km/h</span>
-                </div>
-              </div>
-
-              <div class="dim-map-area" id="dimMapArea">
-                <svg class="dim-map-svg" viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice">
-                  <defs>
-                    <linearGradient id="dimRouteGrad" x1="0" y1="1" x2="1" y2="0">
-                      <stop offset="0%" stop-color="#3182F6"/>
-                      <stop offset="100%" stop-color="#60A5FA"/>
-                    </linearGradient>
-                  </defs>
-                  <rect width="260" height="110" fill="#060A14"/>
-                  <g stroke="#16233A" stroke-width="2">
-                    <path d="M0 24 L260 20"/>
-                    <path d="M0 62 L260 66"/>
-                    <path d="M0 94 L260 88"/>
-                    <path d="M52 0 L42 110"/>
-                    <path d="M130 0 L138 110"/>
-                    <path d="M210 0 L198 110"/>
-                  </g>
-                  <path d="M126 112 L130 62 Q132 46 154 44 L244 38" fill="none" stroke="url(#dimRouteGrad)" stroke-width="5" stroke-linecap="round"/>
-                  <polygon points="128,84 121,98 128,94 135,98" fill="#FFFFFF"/>
-                </svg>
-                <div class="dim-turn-pill" id="dimTurnPill">
-                  <span id="dimTurnArrow">↱</span>
-                  <strong id="dimTurnDist">350m</strong>
-                  <span id="dimTurnRoad">성수 연무장길</span>
-                </div>
-                <div class="dim-eta" id="dimEta">13:18 · 8.6km</div>
-                <div class="dim-gauge-card" id="dimGaugeCard">
-                  <div class="dim-gc-col"><strong id="dimGcRange">482<small>km</small></strong><span>주행 가능</span></div>
-                  <div class="dim-gc-div"></div>
-                  <div class="dim-gc-col"><strong id="dimGcEcon">11.4<small>km/L</small></strong><span>평균 연비</span></div>
-                </div>
-                <div class="dim-off-msg" id="dimOffMsg">표시 꺼짐</div>
-              </div>
-
-              <div class="dim-gauge right-gauge">
-                <svg viewBox="0 0 100 100" class="gauge-svg">
-                  <circle cx="50" cy="50" r="42" class="gauge-track"/>
-                  <circle cx="50" cy="50" r="42" class="gauge-fill rpm" id="dimRpmArc"/>
-                </svg>
-                <div class="gauge-center">
-                  <strong id="dimRpm">1.9</strong>
-                  <span>RPM ×1000</span>
-                  <em class="dim-gear" id="dimGear">D</em>
-                </div>
-              </div>
+              <canvas id="dimCanvas" class="dim-canvas" width="1440" height="540" aria-label="12.3인치 볼보 계기판 1440×540 실측 시뮬레이터"></canvas>
             </div>
           </div>
 
