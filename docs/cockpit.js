@@ -350,11 +350,11 @@
   const DIM_BOT_BAR = 440;
 
   const dimCal = {
-    gaugeLeft: 148,
-    safeX: 136,
-    safeY: 32,
-    duTop: 46,
-    shrinkBx: 116,
+    gaugeLeft: 138,
+    safeX: 131,
+    safeY: 33,
+    duTop: 44,
+    shrinkBx: 128,
     gradSide: 44,
     gradTop: 38,
     previewMode: 'auto',           // 'auto' | 'tmap-safe' | 'tmap-full' | 'gauge' | 'v200-bug'
@@ -480,8 +480,8 @@
     if (s.isGauge) {
       const rangeStr = String(externalRangeKm);
       const econStr = externalAvgKmL.toFixed(1);
-      const numSize = rangeStr.length > 3 || econStr.length > 3 ? 1 : 0;
-      const numY = s.isV200 ? (numSize === 0 ? 58 : 76) : (numSize === 0 ? 70 : 86);
+      const numSize = s.isV200 ? (rangeStr.length > 3 || econStr.length > 3 ? 1 : 0) : 1;
+      const numY = s.isV200 ? (numSize === 0 ? 58 : 76) : 82;
       if (s.isFitShrink) {
         const bx = dimCal.shrinkBx, bw = 640 - 2 * bx, bh = 288, by = 84;
         const dh = Math.round(bw * 384 / 640);
@@ -701,27 +701,27 @@
         fctx.fillRect(0, 0, 640, 384);
       }
       // Exact car.png placement
-      const carW = s.isV200 ? 240 : 228;
+      const carW = s.isV200 ? 240 : 176;
       const carH = Math.round((carW * 450) / 640);
       const carX = Math.floor((640 - carW) / 2);
-      const carY = s.isV200 ? 34 : 42;
+      const carY = s.isV200 ? 34 : 54;
       if (dimAssets.car) fctx.drawImage(dimAssets.car, carX, carY, carW, carH);
 
       // Exact gauge.c typography
       const rangeStr = String(externalRangeKm);
       const econStr = externalAvgKmL.toFixed(1);
-      const numSize = rangeStr.length > 3 || econStr.length > 3 ? 1 : 0;
-      const numY = s.isV200 ? (numSize === 0 ? 58 : 76) : (numSize === 0 ? 70 : 86);
-      const unitY = s.isV200 ? 166 : 176;
+      const numSize = s.isV200 ? (rangeStr.length > 3 || econStr.length > 3 ? 1 : 0) : 1;
+      const numY = s.isV200 ? (numSize === 0 ? 58 : 76) : 82;
+      const unitY = 166;
       const meanY = s.isV200 ? 262 : 268;
       let meanStr = `Average ${econStr} km/l at 45 km/h`;
       if (!s.isV200 && gaugeTextWidth(3, meanStr) > s.R - s.L) {
         meanStr = `Average ${econStr} km/l`;
       }
       drawGaugeText(fctx, numSize, s.L, numY, rangeStr, false);
-      drawGaugeText(fctx, 3, s.L + 4, unitY, 'km left', true);
+      drawGaugeText(fctx, 3, s.L + (s.isV200 ? 4 : 2), unitY, 'km left', true);
       drawGaugeText(fctx, numSize, s.R - gaugeTextWidth(numSize, econStr), numY, econStr, false);
-      drawGaugeText(fctx, 3, s.R - 4 - gaugeTextWidth(3, 'km/l'), unitY, 'km/l', true);
+      drawGaugeText(fctx, 3, s.R - (s.isV200 ? 4 : 2) - gaugeTextWidth(3, 'km/l'), unitY, 'km/l', true);
       drawGaugeText(fctx, 3, Math.floor((640 - gaugeTextWidth(3, meanStr)) / 2), meanY, meanStr, true);
     } else if (s.isMap) {
       const [c1, c2, c3] = getNav().route;
