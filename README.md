@@ -1,34 +1,34 @@
-# OpenIHU Korea (`tykim3493/SPAppstore-KR`)
+# Sensus Play (`tykim3493/SPAppstore-KR`)
 
-볼보 SPA/CMA 센서스(Sensus, IHU 3.0 / 3.1 / 3.2)를 위한 **한국 전용 Homebrew 저장소 및 무인 자동 업데이트 배포판**입니다.
+볼보 SPA/CMA Sensus(IHU 3.0 / 3.1 / 3.2) 인포테인먼트 환경을 지원하는 한국어 Homebrew(`SPAppstore`) 소프트웨어 저장소입니다.
 
-> [!CAUTION]
-> 비공식 커뮤니티 오픈소스 소프트웨어입니다. 볼보자동차·Apple·Google과 무관하며, 순정 펌웨어나 OEM 바이너리는 일체 포함·배포하지 않습니다. 모든 설치 및 사용 책임은 사용자 본인에게 있으며, 차량 조작은 반드시 정차 상태에서 진행하세요.
+> [!NOTE]
+> 본 저장소는 볼보자동차·Apple·Google과 제휴 관계가 없는 독립 오픈소스 프로젝트이며, 순정 펌웨어 및 OEM 바이너리를 포함하거나 배포하지 않습니다. 설치 및 운용에 관한 책임은 사용자에게 있으며, 차량 조작은 정차 상태에서 수행해 주십시오.
 
-## 웹 가이드 & 브라우저 VBF 무결성 검사기
-- **3분 USB 설치 가이드 & IHU 판별기**: https://tykim3493.github.io/SPAppstore-KR/
-- **최신 릴리즈 다운로드**: https://github.com/tykim3493/SPAppstore-KR/releases/latest
+## 안내 페이지 및 배포 패키지
+- **설치 안내 및 지원 차량 조회**: https://tykim3493.github.io/SPAppstore-KR/
+- **최신 릴리즈**: https://github.com/tykim3493/SPAppstore-KR/releases/latest
 
-## 포함 사항
-1. **`Korea Drive` (`0x000000EC`, `v1.0.0`)** — 한국형 올인원 플래그십 앱
-   - 실시간 날씨 · 초미세먼지(PM2.5/PM10) · 결빙(블랙아이스) 경고 · 세차 지수 (무키 Open-Meteo HTTPS)
-   - 한국 주유소(고급유/보통유/경유) · EV 충전소 검색 (오피넷 실시간 유가 키 연동 + 무키 OpenStreetMap 폴백) 및 볼보 순정 내비 목적지 전송
-   - 차량 IHU 진단 & 한국 정발 CarPlay 바이너리(`DiPO.exe`) 읽기 전용 호환성 판별 + USB 리포트 내보내기
-   - 인터넷 연결 시 백그라운드 SHA-256 검증 자동 업데이트 & 3회 실패 시 자동 롤백
+## 구성 요소
+1. **`Sensus Play` (`0x000000EC`, `v1.0.1`)**
+   - 실시간 날씨·미세먼지·결빙 정보·세차 지수 제공 (Open-Meteo HTTPS 연동)
+   - 주변 주유소(고급유/보통유/경유) 및 EV 충전소 조회 (오피넷 API 연동 / OpenStreetMap 대체 지원)
+   - 차량 IHU 사양 및 CarPlay 호환성 읽기 전용 점검
+   - 네트워크 연결 시 SHA-256 검증 기반 자동 업데이트 및 실패 시 롤백
    - 경량 서브셋 한글 폰트(`KoreaDriveKR.ttf`, NanumGothic SIL OFL) 내장
-2. **`Homebrew KR` (`v1.2.0` Release 에셋)**
-   - `tykim3493/SPAppstore-KR` + `aaayd/SPAppstore-Repo` 기본 탑재
-   - 차량 인터넷 연결 시 설치된 모든 앱을 자동으로 순차 업데이트(`autoUpdate` 기본 ON, Settings에서 해제 가능)
-   - `update-repo.txt`가 `SPAppstore-KR/releases/latest`를 가리켜 스토어 자체도 자동 유지보수
-3. **해외 검증 오픈소스 자동 미러링 (`tools/sync_upstream.py`)**
-   - GitHub Actions(`.github/workflows/upstream-sync.yml`)가 6시간마다 업스트림(`aaayd/SPAppstore-Repo`, `klusekP/CarPlayFull`)의 최신 검증 패키지를 SHA-256 대조 후 자동 반영합니다.
-   - `discoverable: true` 설정으로 순정 `Homebrew`의 **Discover** 탭에서도 바로 검색·추가할 수 있습니다.
+2. **`Homebrew KR` (`v1.2.0` Release)**
+   - `tykim3493/SPAppstore-KR` 및 `aaayd/SPAppstore-Repo` 기본 저장소 등록
+   - 차량 네트워크 연결 시 설치된 애플리케이션 자동 업데이트 (`Settings`에서 해제 가능)
+   - `SPAppstore-KR/releases/latest` 기반 스토어 본체 버전 확인 및 갱신
+3. **업스트림 패키지 동기화 (`tools/sync_upstream.py`)**
+   - GitHub Actions(`.github/workflows/upstream-sync.yml`)에서 검증된 업스트림(`aaayd/SPAppstore-Repo`, `Zephyre195/lysviewv2.0`, `klusekP/CarPlayFull`) 패키지의 SHA-256 해시를 대조한 뒤 반영합니다.
+   - `discoverable: true` 설정으로 순정 `Homebrew`의 Discover 탭에서 검색·등록할 수 있습니다.
 
-## 주의사항 (충돌 방지)
-- **`CarPlay Full` (`0x000000DB`)** 과 **`Lysview` (`0x000000B9`)** 는 같은 CarPlay 메모리 영역을 사용하므로 **둘 중 하나만 설치**하세요.
+## 유의 사항
+- **`CarPlay Full` (`0x000000DB`)** 과 **`Lysview` (`0x000000B9`)** 는 동일한 CarPlay 메모리 영역을 사용하므로 중복 설치하지 마십시오.
 
 ## 라이선스 및 출처
-- `Homebrew KR` / `Korea Drive`: **PolyForm Noncommercial License 1.0.0** (`LICENSE.md`, `licenses/koreadrive.txt`)
+- `Homebrew KR` / `Sensus Play`: **PolyForm Noncommercial License 1.0.0** (`LICENSE.md`, `licenses/koreadrive.txt`)
   - Required Notice: Copyright (c) 2026 aaayd (https://github.com/aaayd)
   - Required Notice: Copyright (c) 2026 nis057489
   - Required Notice: Copyright (c) 2026 tykim3493
@@ -41,4 +41,4 @@
 ---
 
 ### English Summary
-**OpenIHU Korea (`tykim3493/SPAppstore-KR`)** is a non-commercial, auto-synced community Homebrew (`SPAppstore`) repository for Volvo SPA/CMA Sensus head units (IHU 3.0/3.1/3.2). Add `tykim3493/SPAppstore-KR` in Homebrew → Repositories (or find it in Discover).
+**Sensus Play (`tykim3493/SPAppstore-KR`)** is a non-commercial Homebrew (`SPAppstore`) repository providing Korean localization and automated upstream mirroring for Volvo SPA/CMA Sensus head units (IHU 3.0/3.1/3.2). Add `tykim3493/SPAppstore-KR` under Homebrew → Repositories or locate it in Discover.

@@ -300,7 +300,7 @@
       background: rgba(255, 255, 255, 0.88);
     }
     .drop-panel input { display: none; }
-    .drop-panel strong { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .drop-panel strong { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); text-wrap: balance; }
     .drop-panel span { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
     .drop-result { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hairline); text-align: left; }
 
@@ -335,7 +335,7 @@
       section { padding: 34px 0; }
       .gnb { flex-wrap: wrap; padding: 10px 0 8px; gap: 6px; }
       nav { width: 100%; justify-content: space-between; gap: 2px; }
-      nav a { padding: 5px 7px; font-size: 12px; }
+      nav a { padding: 5px 6px; font-size: 11.5px; }
       .compat-grid { grid-template-columns: 1fr; }
       .pane-row { padding: 22px 20px; }
       th, td { padding: 13px 14px; }
@@ -350,11 +350,11 @@
     <div class="container gnb">
       <a class="brand" href="#">Sensus Play</a>
       <nav aria-label="주요 메뉴">
-        <a href="#preview">미리보기</a>
-        <a href="#compat">호환 확인</a>
-        <a href="#install">설치</a>
-        <a href="#verifier">파일 검사</a>
-        <a href="#catalog">수록 앱</a>
+        <a href="#preview">화면 구성</a>
+        <a href="#compat">지원 차량</a>
+        <a href="#install">설치 안내</a>
+        <a href="#verifier">무결성 검증</a>
+        <a href="#catalog">지원 앱</a>
         <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -365,13 +365,13 @@
     <section class="hero" id="preview">
       <div class="container hero-grid">
         <div>
-          <h1>볼보 Sensus 9인치,<br />빈틈없는 전체화면으로.</h1>
+          <h1>볼보 Sensus 9인치<br />전체화면 디스플레이</h1>
           <p class="hero-desc">
-            반쪽 화면에 머물던 카플레이와 안드로이드&nbsp;오토를 9인치 중앙 화면과 12.3인치 계기판 전체로&nbsp;넓힙니다.
+            9인치 중앙 디스플레이 전체화면 CarPlay·Android&nbsp;Auto와 12.3인치 계기판 지도 연동을 지원합니다. 최초 USB 설치 이후 네트워크 연결 시 최신 버전이 자동&nbsp;적용됩니다.
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="#install">설치 USB 만들기</a>
-            <a class="btn btn-glass" href="#compat">호환 차량 확인</a>
+            <a class="btn btn-primary" href="#install">설치 파일 준비</a>
+            <a class="btn btn-glass" href="#compat">지원 차량 조회</a>
           </div>
         </div>
 
@@ -411,13 +411,13 @@
     <section id="compat">
       <div class="container">
         <div class="sec-head">
-          <h2>호환 차량 확인</h2>
+          <h2>지원 차량 조회</h2>
         </div>
         <div class="glass-card">
           <div class="pane-row">
             <div class="compat-grid">
               <label class="field">
-                모델
+                차종
                 <select id="selModel">
                   <option value="xc90" selected>XC90 (2세대)</option>
                   <option value="s90">S90 / V90 CC</option>
@@ -445,8 +445,8 @@
             <div id="compatResult" class="status-line" role="status">
               <span class="status-dot" aria-hidden="true"></span>
               <div>
-                <strong>IHU 3.2 — 전체 기능 권장 호환</strong>
-                <p>Homebrew KR, Sensus Play, 전체화면 CarPlay와 Android Auto+를 그대로 사용할 수 있습니다.</p>
+                <strong>IHU 3.2 — 전체 기능 지원</strong>
+                <p>Sensus Play, 전체화면 CarPlay·Android Auto 및 계기판 지도 연동을 모두 지원합니다.</p>
               </div>
             </div>
           </div>
@@ -458,17 +458,17 @@
     <section id="install">
       <div class="container">
         <div class="sec-head">
-          <h2>설치 USB 만들기</h2>
+          <h2>설치 안내</h2>
         </div>
         <div class="glass-card">
           <div class="pane-row pane-split">
             <div class="pane-info">
-              <h3>Homebrew_KR_install.vbf</h3>
-              <p>USB 폴더를 선택하면 파일 복사와 맥 숨김파일 정리가 함께&nbsp;끝납니다.</p>
+              <h3>통합 설치 패키지 (Homebrew_KR_install.vbf)</h3>
+              <p>연결된 USB 드라이브를 지정하면 파일 전송, macOS 숨김파일 정리 및 체크섬 검증을 자동으로&nbsp;수행합니다.</p>
             </div>
             <div class="pane-acts">
-              <button class="btn btn-primary" id="btnDirectUsb">USB에 바로 넣기</button>
-              <a class="btn btn-glass" href="./downloads/Homebrew_KR_install.vbf" download>파일 다운로드</a>
+              <button class="btn btn-primary" id="btnDirectUsb">USB 드라이브에 설치</button>
+              <a class="btn btn-glass" href="./downloads/Homebrew_KR_install.vbf" download>설치 파일 다운로드</a>
             </div>
           </div>
 
@@ -478,8 +478,8 @@
 
           <div class="pane-row">
             <div class="pane-info">
-              <h3>맥북 자동 포맷 · 복사</h3>
-              <p>FAT32·MBR 포맷부터 숨김파일 제거까지 한 번에&nbsp;처리합니다.</p>
+              <h3>macOS 자동 포맷 및 설치</h3>
+              <p>터미널에서 실행 시 FAT32(MBR) 포맷, 파일 전송 및 숨김파일 정리를 일괄&nbsp;수행합니다.</p>
             </div>
             <div class="cmd-bar">
               <code id="macCmd">curl -fsSL https://tykim3493.github.io/SPAppstore-KR/downloads/make-usb-mac.sh | bash</code>
@@ -490,24 +490,24 @@
           <div class="pane-row">
             <div class="steps-row">
               <div class="step-item">
-                <strong>흰색 테두리 포트</strong>
-                <p>콘솔 안 2개 USB 포트 중 흰색 테두리 포트에 꽂으면 업데이트 알림이&nbsp;뜹니다.</p>
+                <strong>USB 포트 연결</strong>
+                <p>센터 콘솔 내부의 흰색 테두리 USB 포트에 드라이브를 연결하면 화면에 업데이트 안내가&nbsp;표시됩니다.</p>
               </div>
               <div class="step-item">
-                <strong>설치 후 5분 대기</strong>
-                <p>업데이트가 끝나면 USB를 꽂은 채 시동을 끄고 5분 뒤 다시&nbsp;시동을 겁니다.</p>
+                <strong>설치 후 전원 재시작</strong>
+                <p>설치 완료 안내가 표시되면 시동을 끄고 차량을 잠근 상태로 약 5분간 대기한 뒤&nbsp;재시동합니다.</p>
               </div>
               <div class="step-item">
-                <strong>스토어에서 앱 선택</strong>
-                <p>Homebrew에서 원하는 앱을 설치하면 인터넷 연결 시 새 버전을&nbsp;받습니다.</p>
+                <strong>앱 설치 및 자동 업데이트</strong>
+                <p>재시동 후 Homebrew에서 사용할 앱을 선택해 설치합니다. 이후 네트워크 연결 시 최신 버전이 자동&nbsp;적용됩니다.</p>
               </div>
             </div>
           </div>
 
           <div class="pane-row files-row">
-            <span class="files-label">추가 파일</span>
+            <span class="files-label">개별 패키지</span>
             <div class="files-links">
-              <a href="./downloads/Homebrew_KR_rescue.vbf" download>비상 복구<span>rescue.vbf</span></a>
+              <a href="./downloads/Homebrew_KR_rescue.vbf" download>초기화 · 복구<span>rescue.vbf</span></a>
               <a href="./downloads/Homebrew_KR_update.vbf" download>스토어 업데이트<span>update.vbf</span></a>
               <a href="./downloads/SensusPlay_latest.vbf" download>Sensus Play 단독<span>.vbf</span></a>
             </div>
@@ -520,12 +520,12 @@
     <section id="verifier">
       <div class="container">
         <div class="sec-head">
-          <h2>파일 무결성 검사</h2>
+          <h2>파일 무결성 검증</h2>
         </div>
         <label class="glass-card drop-panel" id="dropzone" for="vbfInput">
           <input type="file" id="vbfInput" accept=".vbf" />
-          <strong>.vbf 파일을 끌어다 놓거나 클릭해 선택하세요</strong>
-          <span>CRC-32 체크섬 일치 여부를 바로 확인합니다.</span>
+          <strong>검증할 .vbf 파일을 끌어다 놓거나 선택해 주십시오</strong>
+          <span>헤더 구조 및 CRC-32 체크섬 일치 여부를 즉시 확인합니다.</span>
           <div id="vbfStatus" class="drop-result" style="display:none;" role="status">
             <div class="status-line" id="vbfLine">
               <span class="status-dot" aria-hidden="true"></span>
@@ -543,18 +543,18 @@
     <section id="catalog">
       <div class="container">
         <div class="sec-head">
-          <h2>수록 앱</h2>
+          <h2>지원 앱 목록</h2>
           <span class="sec-meta" id="syncBadge"></span>
         </div>
         <div class="glass-card table-wrap">
           <table>
             <thead>
               <tr>
-                <th>앱</th>
+                <th>애플리케이션</th>
                 <th>버전</th>
-                <th>지원 IHU</th>
+                <th>지원 사양</th>
                 <th>용량</th>
-                <th>설명</th>
+                <th>주요 기능</th>
               </tr>
             </thead>
             <tbody id="catalogBody">
@@ -654,27 +654,27 @@
       let cls = '', title = '', desc = '';
       if (y >= 2023 || (m === 'xc60' && y >= 2022) || (m === 'v60' && y >= 2022) || (m === 's90' && y >= 2022)) {
         if (m === 'xc90' && y === 2022) {
-          title = 'IHU 3.2 — 전체 기능 호환';
-          desc = 'MY22 XC90은 Sensus IHU 3.2가 탑재되어 Homebrew KR, Sensus Play, 전체화면 CarPlay를 사용할 수 있습니다.';
+          title = 'IHU 3.2 — 전체 기능 지원';
+          desc = 'MY22 XC90(Sensus IHU 3.2)은 전체화면 CarPlay·Android Auto 및 계기판 지도 연동을 모두 지원합니다.';
         } else {
           cls = 'bad';
-          title = 'Google AAOS — 설치 대상 아님';
-          desc = '2022년식 이후 구글 탑재 차량은 Sensus가 아니므로 이 파일을 설치하지 않습니다.';
+          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
+          desc = 'Google 내장형 인포테인먼트 탑재 차량은 Sensus 기반 소프트웨어를 지원하지 않습니다.';
         }
       } else if (m === 'xc40') {
-        title = 'IHU 3.2 (CMA Sensus) — 호환 대상';
-        desc = 'Sensus 탑재 XC40은 전체화면 CarPlay와 Sensus Play 설치가 가능합니다.';
+        title = 'IHU 3.2 (CMA) — 전체 기능 지원';
+        desc = 'Sensus 탑재 XC40은 Sensus Play 및 전체화면 CarPlay·Android Auto를 지원합니다.';
       } else if (y >= 2019) {
-        title = 'IHU 3.2 — 전체 기능 권장 호환';
-        desc = 'Homebrew KR, Sensus Play, 전체화면 CarPlay와 Android Auto+를 그대로 사용할 수 있습니다.';
+        title = 'IHU 3.2 — 전체 기능 지원';
+        desc = 'Sensus Play, 전체화면 CarPlay·Android Auto 및 계기판 지도 연동을 모두 지원합니다.';
       } else if (y === 2018) {
         cls = 'warn';
-        title = 'IHU 3.1 / 3.2 혼재 연식';
-        desc = 'MY18 후기형은 버전이 섞여 있습니다. 구버전 대신 최신 Homebrew KR만 설치하세요.';
+        title = 'IHU 3.1 / 3.2 혼재 연식 — 통합 패키지 설치 권장';
+        desc = '생산 시점에 따라 하드웨어 사양이 상이합니다. 통합 설치 패키지(Homebrew_KR_install.vbf) 사용을 권장합니다.';
       } else {
         cls = 'warn';
-        title = 'IHU 3.0 구형 하드웨어';
-        desc = 'Sensus Play 등 기본 앱은 지원되지만 CarPlay Full·Lysview는 IHU 3.2 전용입니다. 비상 복구 USB를 함께 준비하세요.';
+        title = 'IHU 3.0 — 기본 애플리케이션 지원';
+        desc = 'Sensus Play 및 기본 앱 설치가 가능합니다. 전체화면 CarPlay는 IHU 3.2 전용 기능입니다.';
       }
       compatResult.className = 'status-line' + (cls ? ' ' + cls : '');
       compatResult.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>${title}</strong><p>${desc}</p></div>`;
@@ -718,13 +718,13 @@
       wrap.style.display = 'block';
       if (!window.showDirectoryPicker) {
         box.className = 'status-line warn';
-        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>Chrome 또는 Edge를 사용해 주세요</strong><p>Safari는 폴더 직접 쓰기를 지원하지 않습니다. [파일 다운로드] 또는 맥북 자동 명령어를 이용해 주세요.</p></div>';
+        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>브라우저 제한 안내</strong><p>현재 브라우저는 USB 폴더 직접 접근을 지원하지 않습니다. Chrome·Edge 브라우저를 이용하거나 설치 파일을 직접 다운로드해 주십시오.</p></div>';
         return;
       }
       try {
         const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
         box.className = 'status-line';
-        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>설치 파일 검증 중</strong><p>잠시만 기다려 주세요.</p></div>';
+        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>설치 파일 검증 중</strong><p>패키지 무결성을 확인하고 있습니다.</p></div>';
         const resp = await fetch('./downloads/Homebrew_KR_install.vbf');
         if (!resp.ok) throw new Error('다운로드 실패');
         const buf = await resp.arrayBuffer();
@@ -745,11 +745,11 @@
         if (!back.ok || back.size !== ck.size) throw new Error('USB 검증 실패');
 
         box.className = 'status-line';
-        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 준비 완료</strong><p>'${dir.name}'에 Homebrew_KR_install.vbf (${(ck.size/1024).toFixed(1)} KB) 복사·검증을 마쳤습니다. 숨김·중복 파일 ${cleaned}개를 정리했습니다.</p></div>`;
+        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 설치 미디어 준비 완료</strong><p>'${dir.name}' 드라이브에 Homebrew_KR_install.vbf (${(ck.size/1024).toFixed(1)} KB) 전송 및 검증이 완료되었습니다.</p></div>`;
       } catch (e) {
         if (e && e.name === 'AbortError') { wrap.style.display = 'none'; return; }
         box.className = 'status-line bad';
-        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 쓰기 실패</strong><p>${e.message} — FAT32 포맷이 아닐 수 있습니다. 위 맥북 자동 명령어를 사용하세요.</p></div>`;
+        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 기록 오류</strong><p>${e.message} — FAT32(MBR) 형식으로 포맷된 드라이브인지 확인해 주십시오.</p></div>`;
       }
     });
 
@@ -770,10 +770,10 @@
       const line = document.getElementById('vbfLine');
       box.style.display = 'block';
       line.className = 'status-line' + (r.ok ? '' : ' bad');
-      document.getElementById('vbfTitle').textContent = r.ok ? '정상 파일 (CRC-32 일치)' : '파일 손상 감지';
+      document.getElementById('vbfTitle').textContent = r.ok ? '무결성 검증 통과 (CRC-32 일치)' : '파일 손상 또는 체크섬 불일치';
       document.getElementById('vbfDesc').textContent = r.ok
         ? `${f.name} · ${(r.size/1024).toFixed(1)} KB · ${r.actual}`
-        : (r.reason || `체크섬 불일치 (기대 ${r.expected} / 실제 ${r.actual}). 다시 다운로드해 주세요.`);
+        : (r.reason || `체크섬 불일치 (기대 ${r.expected} / 실제 ${r.actual}). 다시 다운로드해 주십시오.`);
     }
     vbfInput.addEventListener('change', e => runVerify(e.target.files && e.target.files[0]));
     ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
@@ -798,7 +798,7 @@
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">카탈로그를 불러오지 못했습니다.</td></tr>';
         return;
       }
-      meta.textContent = `${data.apps.length}개 앱`;
+      meta.textContent = `총 ${data.apps.length}종`;
       tbody.innerHTML = data.apps.map(a => `
         <tr>
           <td><span class="app-name">${esc(a.name)}</span></td>
