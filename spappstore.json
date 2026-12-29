@@ -14,8 +14,6 @@
       "size": 2892745,
       "sha256": "b662b9800f4678004d56f8298162f3269961754f059deb8bc68c0d7c3052ae7f",
       "ihu": [
-        "3.0",
-        "3.1",
         "3.2"
       ],
       "icon": "images/korea-drive.png"
@@ -112,6 +110,21 @@
         "3.1",
         "3.2"
       ]
+    },
+    {
+      "id": "0x4F4900EC",
+      "name": "Sensus Play (IHU 3.0)",
+      "version": "0.2.0",
+      "versionCode": 1,
+      "summary": "IHU 3.0(2016~2018년식) 전용 9인치 전체화면 CarPlay(748×856) 및 한국어 대시보드·브라우저 (베타)",
+      "author": "tykim3493 / OpenIHU-KR",
+      "url": "packages/0x4F4900EC-0.2.0.zip",
+      "size": 1164568,
+      "sha256": "185748c3fe4744fa578affbeb9ac31892b8d34e6d9150a9415c4ba286c098de1",
+      "ihu": [
+        "3.0"
+      ],
+      "icon": "images/korea-drive.png"
     },
     {
       "id": "0x000000E0",

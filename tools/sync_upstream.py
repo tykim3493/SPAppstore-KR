@@ -31,6 +31,7 @@ UA = "SPAppstore-KR-Sync/1.0 (+https://github.com/tykim3493/SPAppstore-KR)"
 
 KR_SUMMARIES = {
     "0X000000EC": "9인치 전체화면 CarPlay(60fps) · Android Auto · 계기판 실시간 지도 및 한국형 대시보드",
+    "0X4F4900EC": "IHU 3.0(2016~2018년식) 전용 9인치 전체화면 CarPlay(748×856) 및 한국어 대시보드·브라우저 (베타)",
     "0X000000B9": "9인치 전체화면 CarPlay(60fps) 및 계기판 실시간 지도 연동",
     "0X000000DA": "유·무선 전체화면 Android Auto 및 계기판 실시간 지도 연동",
     "0X000000DB": "9인치 단독 전체화면 CarPlay (748×856)",
@@ -193,12 +194,48 @@ def ensure_local_korea_drive(index):
         "url": f"packages/{pkg_name}",
         "size": size,
         "sha256": digest,
-        "ihu": ["3.0", "3.1", "3.2"],
+        "ihu": ["3.2"],
     }
     if os.path.isfile(os.path.join(IMGS_DIR, "korea-drive.png")):
         entry["icon"] = "images/korea-drive.png"
-    apps = [a for a in index.get("apps", []) if normalize_id(a.get("id")) != "0X000000EC"]
+    apps = [a for a in index.get("apps", []) if normalize_id(a.get("id")) not in ("0X000000EC", "0X4F4900EC")]
     apps.insert(0, entry)
+
+    # Also register Sensus Play (IHU 3.0) if built and packaged
+    cands30 = sorted(f for f in os.listdir(PKGS_DIR) if f.startswith("0x4F4900EC-") and f.endswith(".zip"))
+    if cands30:
+        pkg30 = cands30[-1]
+        ver30 = pkg30[len("0x4F4900EC-"):-len(".zip")]
+        conf30_path = os.path.join(os.path.dirname(REPO), "apps", "korea-drive", "ihu30", "app.conf")
+        code30, name30 = 1, "Sensus Play (IHU 3.0)"
+        if os.path.isfile(conf30_path):
+            with open(conf30_path, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    s = line.split(";", 1)[0].strip()
+                    if "=" not in s:
+                        continue
+                    k, v = [p.strip() for p in s.split("=", 1)]
+                    if k == "Version" and v.isdigit():
+                        code30 = int(v)
+                    elif k == "ApplicationName" and v:
+                        name30 = v
+        p30 = os.path.join(PKGS_DIR, pkg30)
+        entry30 = {
+            "id": "0x4F4900EC",
+            "name": name30,
+            "version": ver30,
+            "versionCode": code30,
+            "summary": KR_SUMMARIES["0X4F4900EC"],
+            "author": "tykim3493 / OpenIHU-KR",
+            "url": f"packages/{pkg30}",
+            "size": os.path.getsize(p30),
+            "sha256": sha256_file(p30),
+            "ihu": ["3.0"],
+        }
+        if os.path.isfile(os.path.join(IMGS_DIR, "korea-drive.png")):
+            entry30["icon"] = "images/korea-drive.png"
+        apps.insert(1, entry30)
+
     index["apps"] = apps
     return True
 
@@ -221,7 +258,7 @@ def sync_source(index, src_cfg, disabled_ids=None):
 
     for up_app in up.get("apps", []):
         aid = normalize_id(up_app.get("id"))
-        if not aid or aid == "0X000000EC":
+        if not aid or aid in ("0X000000EC", "0X4F4900EC"):
             continue
         if aid == "0X000000C1":  # Never mirror Homebrew Store itself into app list
             continue
