@@ -2271,16 +2271,16 @@
         <p class="lv-note-text">계기판에 순정 지도를 띄워 둔 상태에서 켜 주십시오. 화면 맞춤 · 배경 탭에서 크기를 직접 조절할 수 있습니다.</p>`;
       } else {
         const offTxt = (prefs.dimOffsetY > 0 ? '+' : '') + prefs.dimOffsetY + 'px';
-        body = `${subBar}<div class="lv-panel">
-          <div class="lv-row">
-            <div class="lv-row-title">화면 크기 (전체 공통) <small>기본화면 · 모든 내비 동시</small></div>
+        body = `${subBar}<div class="lv-panel lv-panel-compact">
+          <div class="lv-row" style="padding:7px 12px;gap:5px">
+            <div class="lv-row-title">화면 크기 (전체 공통) <small>기본 · 모든 내비 동시</small></div>
             <div class="lv-stepper">
               <button type="button" data-dim-scale-step="-2" ${prefs.dimScale <= 72 ? 'disabled' : ''}>−</button>
               <strong class="tabular-nums">${prefs.dimScale}%</strong>
               <button type="button" data-dim-scale-step="2" ${prefs.dimScale >= 100 ? 'disabled' : ''}>+</button>
             </div>
           </div>
-          <div class="lv-row">
+          <div class="lv-row" style="padding:7px 12px;gap:5px">
             <div class="lv-row-title">상하 위치 (전체 공통) <small>즉시 이동</small></div>
             <div class="lv-stepper">
               <button type="button" data-dim-oy-step="-4" ${prefs.dimOffsetY <= -32 ? 'disabled' : ''}>위로</button>
@@ -2288,7 +2288,7 @@
               <button type="button" data-dim-oy-step="4" ${prefs.dimOffsetY >= 40 ? 'disabled' : ''}>아래로</button>
             </div>
           </div>
-          <div class="lv-row">
+          <div class="lv-row" style="padding:7px 12px;gap:5px">
             <div class="lv-row-title">기본화면 차량 크기 <small>즉시 적용</small></div>
             <div class="lv-seg">
               <button class="${prefs.dimCarSize === 0 ? 'active' : ''}" data-dim-car="0">작게</button>
@@ -2296,7 +2296,7 @@
               <button class="${prefs.dimCarSize === 2 ? 'active' : ''}" data-dim-car="2">크게</button>
             </div>
           </div>
-          <div class="lv-row">
+          <div class="lv-row" style="padding:7px 12px;gap:5px">
             <div class="lv-row-title">계기판 배경 <small>즉시 적용</small></div>
             <div class="lv-seg">
               <button class="${prefs.dimBg === 0 ? 'active' : ''}" data-dim-bg="0">기본</button>
@@ -2306,12 +2306,12 @@
               <button class="${prefs.dimBg === 4 ? 'active' : ''}" data-dim-bg="4">이미지</button>
             </div>
           </div>
-          <div class="lv-row lv-row-inline">
-            <div class="lv-row-info"><strong>권장값 초기화</strong><span>크기 100% · 위치 0px · 기본 배경 복원</span></div>
+          <div class="lv-row lv-row-inline" style="padding:7px 12px">
+            <div class="lv-row-info"><strong>권장값 초기화</strong><span>크기 100% · 위치 0px · 기본 배경</span></div>
             <button type="button" class="lv-btn-sm" data-act="dim-tune-reset">초기화</button>
           </div>
         </div>
-        <p class="lv-note-text">기본화면과 티맵·카카오·네이버·안드로이드 내비에 공통 적용됩니다. USB SensusPlay/dim_bg.png는 이미지 배경에 자동 반영됩니다.</p>`;
+        <p class="lv-note-text" style="margin-top:6px">USB SensusPlay/dim_bg.png 파일은 이미지 배경에 자동 반영됩니다.</p>`;
       }
     } else {
       const c = getCity();

@@ -1199,19 +1199,19 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
-  padding: 3px;
-  margin-bottom: 10px;
+  padding: 2px;
+  margin-bottom: 6px;
   background: rgba(128, 128, 128, 0.14);
   border: 1px solid var(--sp-border);
-  border-radius: 14px;
+  border-radius: 13px;
 }
 .lv-subtabs button {
-  height: 30px;
+  height: 27px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: var(--sp-text2);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -1225,20 +1225,20 @@
 
 .lv-stepper {
   display: grid;
-  grid-template-columns: minmax(64px, 1fr) minmax(72px, auto) minmax(64px, 1fr);
+  grid-template-columns: minmax(58px, 1fr) minmax(66px, auto) minmax(58px, 1fr);
   align-items: center;
   gap: 6px;
-  padding: 3px;
+  padding: 2px;
   background: rgba(128, 128, 128, 0.14);
-  border-radius: 12px;
+  border-radius: 11px;
 }
 .lv-stepper button {
-  height: 30px;
+  height: 26px;
   border: 1px solid var(--sp-border);
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--sp-card);
   color: var(--sp-text);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
@@ -1250,7 +1250,7 @@
 }
 .lv-stepper strong {
   text-align: center;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   color: var(--sp-text);
   white-space: nowrap;
