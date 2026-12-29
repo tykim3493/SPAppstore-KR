@@ -448,7 +448,7 @@
       appId: CLOUD_APP_ID,
       channel: CLOUD_CHANNEL,
       proof: computeCloudProof(deviceId),
-      version: '2.1.4',
+      version: '2.1.5',
       label: 'Volvo Sensus Web',
     });
     for (const base of cloudBases()) {
@@ -518,7 +518,7 @@
       zones: JSON.parse(JSON.stringify(carZones)),
       openList: alerts.map(a => a.label),
       allShut: alerts.length === 0,
-      version: '2.1.4',
+      version: '2.1.5',
     };
     if (cloudBc) {
       try {
@@ -562,7 +562,7 @@
       const r = await fetch(`${cloudState.base}/profile/backup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-SP-Token': cloudState.deviceToken },
-        body: JSON.stringify({ profile, version: '2.1.4' }),
+        body: JSON.stringify({ profile, version: '2.1.5' }),
       });
       if (r.ok) {
         const d = await r.json();
@@ -1003,15 +1003,26 @@
   const DIM_BOT_BAR = 440;
 
   const dimCal = {
-    gaugeLeft: 138,
+    gaugeLeft: 134,
+    carW: 184,
+    carY: 96,
+    bgMode: 1,                     // 0 solid, 1 gradient, 2 custom image
+    bgStyle: 0,                    // 0 radial, 1 vertical, 2 horizontal
+    bgC1: '#16243d',
+    bgC2: '#05080f',
+    bgFade: 48,
     safeX: 131,
     safeY: 33,
     duTop: 44,
-    shrinkBx: 128,
+    shrinkBx: 72,
+    shrinkBy: 48,
+    shrinkBh: 376,
     gradSide: 44,
     gradTop: 38,
-    previewMode: 'auto',           // 'auto' | 'tmap-safe' | 'tmap-full' | 'gauge' | 'v200-bug'
-    showGuides: false,
+    doorPreview: false,
+    previewMode: 'gauge-large',    // 'auto' | 'gauge-large' | 'gauge-small' | 'tmap-large' | 'tmap-small' | 'tmap-safe' | 'tmap-full' | 'gauge' | 'v200-bug'
+    showGuides: true,
+    customBgUrl: '',
   };
 
   let dimFrameCanvas = null;
@@ -1019,6 +1030,7 @@
   const dimAssets = {
     wall: null,
     car: null,
+    customBg: null,
     fontMeta: null,
     spriteWhite: null,
     spriteGrey: null,
@@ -1106,9 +1118,12 @@
   function resolveDimActive() {
     const m = dimCal.previewMode;
     const isV200 = m === 'v200-bug';
-    const isGauge = m === 'gauge' || m === 'v200-bug' || (m === 'auto' && !prefs.dimMapOn && prefs.dimGauge);
+    const isGauge = m === 'gauge' || m === 'gauge-large' || m === 'gauge-small' || m === 'v200-bug' || (m === 'auto' && !prefs.dimMapOn && prefs.dimGauge);
     const isMap = !isGauge && (m !== 'auto' || prefs.dimMapOn);
-    const isFitShrink = !isV200 && m !== 'auto' ? (prefs.dimFit === 1) : (prefs.dimFit === 1 && !isV200);
+    const isFitShrink = isV200 ? false
+      : (m === 'gauge-small' || m === 'tmap-small') ? true
+      : (m === 'gauge-large' || m === 'tmap-large') ? false
+      : (prefs.dimFit === 1);
     const top = isV200 ? 40 : dimCal.duTop;
     const L = isV200 ? 96 : dimCal.gaugeLeft;
     const sx = isV200 ? 96 : (m === 'tmap-full' ? 14 : dimCal.safeX);
@@ -1116,6 +1131,19 @@
     const sw = 640 - 2 * sx;
     const sh = Math.min(384 - sy - 10, Math.max(328, 372 - sy));
     return { m, isV200, isGauge, isMap, isFitShrink, top, L, R: 640 - L, sx, sy, sw, sh };
+  }
+
+  function dimShrinkBox() {
+    const bx = dimCal.shrinkBx;
+    const bw = Math.max(16, 640 - 2 * bx);
+    const by = dimCal.shrinkBy;
+    const bh = dimCal.shrinkBh;
+    let dstW = bw;
+    let dstH = Math.round((bw * 384) / 640);
+    if (dstH > bh) { dstH = bh; dstW = Math.round((bh * 640) / 384); }
+    const left = bx + Math.floor((bw - dstW) / 2);
+    const top = by + Math.floor((bh - dstH) / 2);
+    return { bx, bw, by, bh, left, top, dstW, dstH, sc: dstW / 640 };
   }
 
   function computeDimClearance() {
@@ -1131,43 +1159,37 @@
 
     let x0, x1, y0, y1, modeLabel;
     if (s.isGauge) {
-      const rangeStr = String(externalRangeKm);
-      const econStr = externalAvgKmL.toFixed(1);
-      const numSize = s.isV200 ? (rangeStr.length > 3 || econStr.length > 3 ? 1 : 0) : 1;
-      const numY = s.isV200 ? (numSize === 0 ? 58 : 76) : 82;
+      const carH = Math.round((dimCal.carW * 450) / 640);
+      const cy = dimCal.carY + carH / 2;
+      const numY = Math.max(36, Math.round(cy - 48));
+      const meanY = Math.min(300, dimCal.carY + carH + 26);
       if (s.isFitShrink) {
-        const bx = dimCal.shrinkBx, bw = 640 - 2 * bx, bh = 288, by = 84;
-        const dh = Math.round(bw * 384 / 640);
-        const dt = by + Math.floor((bh - dh) / 3);
-        const sc = bw / 640;
-        x0 = bx + s.L * sc;
-        x1 = bx + s.R * sc;
-        y0 = dt + numY * sc;
-        y1 = dt + 308 * sc;
+        const sb = dimShrinkBox();
+        x0 = sb.left + s.L * sb.sc;
+        x1 = sb.left + s.R * sb.sc;
+        y0 = sb.top + numY * sb.sc;
+        y1 = sb.top + (meanY + 26) * sb.sc;
       } else {
         x0 = s.L;
         x1 = s.R;
         y0 = s.top + numY;
-        y1 = s.top + 308;
+        y1 = s.top + meanY + 26;
       }
-      modeLabel = s.isV200 ? '구버전 기본화면 (96px)' : '기본화면 (gauge.c)';
+      modeLabel = s.isFitShrink ? '기본화면 · 작은 버전' : '기본화면 · 큰 버전';
     } else {
       if (s.isFitShrink) {
-        const bx = dimCal.shrinkBx, bw = 640 - 2 * bx, bh = 288, by = 84;
-        const dh = Math.round(bw * 384 / 640);
-        const dt = by + Math.floor((bh - dh) / 3);
-        const sc = bw / 640;
-        x0 = bx + s.sx * sc;
-        x1 = bx + (s.sx + s.sw) * sc;
-        y0 = dt + s.sy * sc;
-        y1 = dt + (s.sy + s.sh) * sc;
+        const sb = dimShrinkBox();
+        x0 = sb.left + s.sx * sb.sc;
+        x1 = sb.left + (s.sx + s.sw) * sb.sc;
+        y0 = sb.top + s.sy * sb.sc;
+        y1 = sb.top + (s.sy + s.sh) * sb.sc;
       } else {
         x0 = s.sx;
         x1 = s.sx + s.sw;
         y0 = s.top + s.sy;
         y1 = s.top + s.sy + s.sh;
       }
-      modeLabel = s.m === 'tmap-full' ? '티맵 (풀폭 가정)' : (s.isV200 ? '구버전 지도 (96px)' : '티맵 (safeArea)');
+      modeLabel = s.isFitShrink ? '티맵 · 작은 버전' : '티맵 · 큰 버전';
     }
 
     const leftClearPx = Math.round(x0 - safeMinX);
@@ -1342,40 +1364,133 @@
     fctx.fillRect(0, 0, 640, 384);
 
     if (s.isGauge) {
-      // Exact wall.png centered crop (wx = (w - 640) / 2, y = 150)
-      if (dimAssets.wall) {
-        const wx = Math.max(0, Math.floor((dimAssets.wall.width - 640) / 2));
-        fctx.drawImage(dimAssets.wall, wx, 150, 640, 384, 0, 0, 640, 384);
-      } else {
-        const bg = fctx.createRadialGradient(320, 175, 40, 320, 175, 340);
-        bg.addColorStop(0, '#1e293b');
-        bg.addColorStop(1, '#090b10');
-        fctx.fillStyle = bg;
-        fctx.fillRect(0, 0, 640, 384);
+      // Exact gauge.c custom background (solid / gradient / custom image + soft black vignette)
+      const mode = dimCal.bgMode;
+      const c1 = dimCal.bgC1 || '#16243d';
+      const c2 = dimCal.bgC2 || '#05080f';
+      let drewImg = false;
+      if (mode === 2) {
+        const img = dimAssets.customBg || dimAssets.wall;
+        if (img && img.width && img.height) {
+          const ir = img.width / img.height, tr = 640 / 384;
+          let sw = img.width, sh = img.height, ox = 0, oy = 0;
+          if (ir > tr) { sw = Math.round(img.height * tr); ox = Math.floor((img.width - sw) / 2); }
+          else { sh = Math.round(img.width / tr); oy = Math.floor((img.height - sh) / 2); }
+          fctx.drawImage(img, ox, oy, sw, sh, 0, 0, 640, 384);
+          drewImg = true;
+        }
       }
-      // Exact car.png placement
-      const carW = s.isV200 ? 240 : 176;
+      if (!drewImg) {
+        if (mode === 0) {
+          fctx.fillStyle = c1;
+          fctx.fillRect(0, 0, 640, 384);
+        } else if (dimCal.bgStyle === 1) {
+          const bg = fctx.createLinearGradient(0, 0, 0, 384);
+          bg.addColorStop(0, c1); bg.addColorStop(1, c2);
+          fctx.fillStyle = bg; fctx.fillRect(0, 0, 640, 384);
+        } else if (dimCal.bgStyle === 2) {
+          const bg = fctx.createLinearGradient(0, 0, 640, 0);
+          bg.addColorStop(0, c1); bg.addColorStop(1, c2);
+          fctx.fillStyle = bg; fctx.fillRect(0, 0, 640, 384);
+        } else {
+          fctx.fillStyle = c2;
+          fctx.fillRect(0, 0, 640, 384);
+          fctx.save();
+          fctx.translate(320, 180);
+          fctx.scale(1, 0.625);
+          const bg = fctx.createRadialGradient(0, 0, 12, 0, 0, 320);
+          bg.addColorStop(0, c1); bg.addColorStop(1, c2);
+          fctx.fillStyle = bg;
+          fctx.fillRect(-340, -340, 680, 680);
+          fctx.restore();
+        }
+      }
+      // Soft quadratic edge vignette matching gauge.c apply_vignette(BG_FADE)
+      const fade = Math.max(0, Math.min(110, dimCal.bgFade || 0));
+      if (fade > 0) {
+        const gL = fctx.createLinearGradient(0, 0, fade, 0);
+        gL.addColorStop(0, 'rgba(0,0,0,1)'); gL.addColorStop(0.5, 'rgba(0,0,0,0.32)'); gL.addColorStop(1, 'rgba(0,0,0,0)');
+        fctx.fillStyle = gL; fctx.fillRect(0, 0, fade, 384);
+        const gR = fctx.createLinearGradient(640 - fade, 0, 640, 0);
+        gR.addColorStop(0, 'rgba(0,0,0,0)'); gR.addColorStop(0.5, 'rgba(0,0,0,0.32)'); gR.addColorStop(1, 'rgba(0,0,0,1)');
+        fctx.fillStyle = gR; fctx.fillRect(640 - fade, 0, fade, 384);
+        const gT = fctx.createLinearGradient(0, 0, 0, fade);
+        gT.addColorStop(0, 'rgba(0,0,0,1)'); gT.addColorStop(0.5, 'rgba(0,0,0,0.32)'); gT.addColorStop(1, 'rgba(0,0,0,0)');
+        fctx.fillStyle = gT; fctx.fillRect(0, 0, 640, fade);
+        const gB = fctx.createLinearGradient(0, 384 - fade, 0, 384);
+        gB.addColorStop(0, 'rgba(0,0,0,0)'); gB.addColorStop(0.5, 'rgba(0,0,0,0.32)'); gB.addColorStop(1, 'rgba(0,0,0,1)');
+        fctx.fillStyle = gB; fctx.fillRect(0, 384 - fade, 640, fade);
+      }
+
+      // Enlarged vertically centered car.png placement
+      const carW = s.isV200 ? 240 : dimCal.carW;
       const carH = Math.round((carW * 450) / 640);
       const carX = Math.floor((640 - carW) / 2);
-      const carY = s.isV200 ? 34 : 54;
+      const carY = s.isV200 ? 34 : dimCal.carY;
       if (dimAssets.car) fctx.drawImage(dimAssets.car, carX, carY, carW, carH);
 
-      // Exact gauge.c typography
+      // Symmetric centered columns aligned vertically to car center
+      const cy = carY + carH / 2;
       const rangeStr = String(externalRangeKm);
       const econStr = externalAvgKmL.toFixed(1);
-      const numSize = s.isV200 ? (rangeStr.length > 3 || econStr.length > 3 ? 1 : 0) : 1;
-      const numY = s.isV200 ? (numSize === 0 ? 58 : 76) : 82;
-      const unitY = 166;
-      const meanY = s.isV200 ? 262 : 268;
-      let meanStr = `Average ${econStr} km/l at 45 km/h`;
-      if (!s.isV200 && gaugeTextWidth(3, meanStr) > s.R - s.L) {
-        meanStr = `Average ${econStr} km/l`;
-      }
-      drawGaugeText(fctx, numSize, s.L, numY, rangeStr, false);
-      drawGaugeText(fctx, 3, s.L + (s.isV200 ? 4 : 2), unitY, 'km left', true);
-      drawGaugeText(fctx, numSize, s.R - gaugeTextWidth(numSize, econStr), numY, econStr, false);
-      drawGaugeText(fctx, 3, s.R - (s.isV200 ? 4 : 2) - gaugeTextWidth(3, 'km/l'), unitY, 'km/l', true);
+      const numSize = 1;
+      const numY = Math.max(36, Math.round(cy - 48));
+      const unitY = numY + 68;
+      const meanY = Math.min(300, carY + carH + 26);
+      const leftCx = s.L + 44;
+      const rightCx = s.R - 44;
+      let meanStr = `Average ${econStr} km/l at 28.7 km/h`;
+      if (gaugeTextWidth(3, meanStr) > s.R - s.L + 36) meanStr = `Average ${econStr} km/l`;
+
+      drawGaugeText(fctx, numSize, Math.round(leftCx - gaugeTextWidth(numSize, rangeStr) / 2), numY, rangeStr, false);
+      drawGaugeText(fctx, 3, Math.round(leftCx - gaugeTextWidth(3, 'km left') / 2), unitY, 'km left', true);
+      drawGaugeText(fctx, numSize, Math.round(rightCx - gaugeTextWidth(numSize, econStr) / 2), numY, econStr, false);
+      drawGaugeText(fctx, 3, Math.round(rightCx - gaugeTextWidth(3, 'km/l') / 2), unitY, 'km/l', true);
       drawGaugeText(fctx, 3, Math.floor((640 - gaugeTextWidth(3, meanStr)) / 2), meanY, meanStr, true);
+
+      // Real-time door/window/tyre warning beacons on DIM center Volvo (matching Car.qml & gauge.c)
+      const beaconCoords = [
+        ['doors', 'fl', 0.84, 0.48, '#f59e0b', "Driver's door open"],
+        ['doors', 'fr', 0.16, 0.48, '#f59e0b', "Passenger's door open"],
+        ['doors', 'rl', 0.84, 0.36, '#f59e0b', 'Rear left door open'],
+        ['doors', 'rr', 0.16, 0.36, '#f59e0b', 'Rear right door open'],
+        ['doors', 'trunk', 0.50, 0.095, '#f59e0b', 'Trunk open'],
+        ['windows', 'fl', 0.76, 0.22, '#38bdf8', 'Driver window open'],
+        ['windows', 'fr', 0.24, 0.22, '#38bdf8', 'Passenger window open'],
+        ['windows', 'rl', 0.76, 0.165, '#38bdf8', 'Rear left window open'],
+        ['windows', 'rr', 0.24, 0.165, '#38bdf8', 'Rear right window open'],
+        ['windows', 'sunroof', 0.50, 0.12, '#38bdf8', 'Sunroof open'],
+        ['tyres', 'fl', 0.78, 0.70, '#ef4444', 'Front left tyre'],
+        ['tyres', 'fr', 0.22, 0.70, '#ef4444', 'Front right tyre'],
+        ['tyres', 'rl', 0.78, 0.66, '#ef4444', 'Rear left tyre'],
+        ['tyres', 'rr', 0.22, 0.66, '#ef4444', 'Rear right tyre'],
+      ];
+      const activeBeacons = beaconCoords.filter(([g, k]) => (carZones[g] && carZones[g][k]) || (dimCal.doorPreview && ((g === 'doors' && k === 'fl') || (g === 'windows' && k === 'sunroof'))));
+      for (const [, , nx, ny, col] of activeBeacons) {
+        const bx = carX + nx * carW;
+        const by = carY + ny * carH;
+        fctx.save();
+        fctx.globalAlpha = 0.32;
+        fctx.fillStyle = col;
+        fctx.beginPath(); fctx.arc(bx, by, 13, 0, Math.PI * 2); fctx.fill();
+        fctx.globalAlpha = 1;
+        fctx.fillStyle = '#ffffff';
+        fctx.beginPath(); fctx.arc(bx, by, 7, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = col;
+        fctx.beginPath(); fctx.arc(bx, by, 5, 0, Math.PI * 2); fctx.fill();
+        fctx.restore();
+      }
+      if (activeBeacons.length > 0) {
+        const doorCnt = activeBeacons.filter(b => b[0] === 'doors').length;
+        const winCnt = activeBeacons.filter(b => b[0] === 'windows').length;
+        const warnTxt = doorCnt > 1 ? `${doorCnt} doors open` : activeBeacons[0][5];
+        const warnCol = doorCnt > 0 ? '#f59e0b' : winCnt > 0 ? '#38bdf8' : '#ef4444';
+        const wy = Math.min(344, meanY + 34);
+        const ww = gaugeTextWidth(3, warnTxt);
+        fctx.fillStyle = warnCol;
+        fctx.beginPath(); fctx.arc(Math.floor((640 - ww) / 2) - 10, wy + 12, 5, 0, Math.PI * 2); fctx.fill();
+        drawGaugeText(fctx, 3, Math.floor((640 - ww) / 2) + 6, wy, warnTxt, false);
+      }
     } else if (s.isMap) {
       const [c1, c2, c3] = getNav().route;
       if (prefs.dimKind !== 2) {
@@ -1530,10 +1645,8 @@
     dctx.fillRect(0, 0, DIM_DU_W, DIM_DU_H);
     if (s.isGauge || s.isMap) {
       if (s.isFitShrink) {
-        const bx = dimCal.shrinkBx, bw = 640 - 2 * bx, bh = 288, by = 84;
-        const dstH = Math.round(bw * 384 / 640);
-        const topY = by + Math.floor((bh - dstH) / 3);
-        dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, bx, topY, bw, dstH);
+        const sb = dimShrinkBox();
+        dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, sb.left, sb.top, sb.dstW, sb.dstH);
       } else {
         dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, 0, s.top, 640, 384);
       }
@@ -3000,11 +3113,23 @@
     getState() { return { vState, page, setupTab, cpView, phoneMode, offlineMode, prefs: { ...prefs } }; },
     getDimCalibration() { return { ...dimCal, clearance: computeDimClearance() }; },
     setDimCalibration(patch = {}) {
-      for (const k of ['gaugeLeft', 'safeX', 'safeY', 'duTop', 'shrinkBx', 'gradSide', 'gradTop']) {
+      for (const k of ['gaugeLeft', 'carW', 'carY', 'bgMode', 'bgStyle', 'bgFade', 'safeX', 'safeY', 'duTop', 'shrinkBx', 'shrinkBy', 'shrinkBh', 'gradSide', 'gradTop']) {
         if (typeof patch[k] === 'number' && Number.isFinite(patch[k])) dimCal[k] = Math.round(patch[k]);
       }
+      if (typeof patch.bgC1 === 'string' && /^#[0-9a-fA-F]{6}$/.test(patch.bgC1)) dimCal.bgC1 = patch.bgC1.toLowerCase();
+      if (typeof patch.bgC2 === 'string' && /^#[0-9a-fA-F]{6}$/.test(patch.bgC2)) dimCal.bgC2 = patch.bgC2.toLowerCase();
       if (typeof patch.previewMode === 'string') dimCal.previewMode = patch.previewMode;
       if (typeof patch.showGuides === 'boolean') dimCal.showGuides = patch.showGuides;
+      if (typeof patch.doorPreview === 'boolean') dimCal.doorPreview = patch.doorPreview;
+      if (typeof patch.customBgUrl === 'string') {
+        if (!patch.customBgUrl) { dimAssets.customBg = null; renderDimCluster(); }
+        else if (patch.customBgUrl !== dimCal.customBgUrl) {
+          dimCal.customBgUrl = patch.customBgUrl;
+          const im = new Image();
+          im.onload = () => { dimAssets.customBg = im; renderDimCluster(); };
+          im.src = patch.customBgUrl;
+        }
+      }
       if (patch.dimFit === 0 || patch.dimFit === 1) { prefs.dimFit = patch.dimFit; savePrefs(); }
       renderDimCluster();
       if (vState === 'home' && page === 'setup' && setupTab === 3) renderViewport();
