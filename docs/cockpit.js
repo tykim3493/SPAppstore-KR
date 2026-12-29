@@ -228,6 +228,10 @@
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
         dimFit: r.dimFit === 1 ? 1 : 0, // 0: inward text/safeArea on 100% full map (default), 1: shrink whole frame
         dimChip: r.dimChip === 1 ? 1 : 0, // 0: Processor, 1: Video chip
+        dimScale: (r.dimScale >= 72 && r.dimScale <= 100) ? Math.round(Number(r.dimScale)) : 100,
+        dimOffsetY: (r.dimOffsetY >= -32 && r.dimOffsetY <= 40) ? Math.round(Number(r.dimOffsetY)) : 0,
+        dimCarSize: (r.dimCarSize >= 0 && r.dimCarSize <= 2) ? Number(r.dimCarSize) : 1,
+        dimBg: (r.dimBg >= 0 && r.dimBg <= 4) ? Number(r.dimBg) : 0, // 0: 기본, 1: 블랙, 2: 미드나잇, 3: 앰버, 4: 이미지
         dimGauge: r.dimGauge !== false,
         navProvider: NAV_PROVIDERS[r.navProvider] ? r.navProvider : 'tmap',
         musicProvider: MUSIC_PROVIDERS[r.musicProvider] ? r.musicProvider : 'melon',
@@ -239,7 +243,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimCarSize: 1, dimBg: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -251,6 +255,7 @@
   let vState = 'home';          // 'home' (Sensus Play full) | 'carplay' (748x856 full CarPlay) | 'tile' (OEM 4-tile)
   let page = 'home';            // 'home' | 'weather' | 'fuel' | 'car' | 'web' | 'android' | 'aa' | 'setup' | 'game' | 'waiting'
   let setupTab = 0;             // 0: 테마, 1: 홈, 2: 연결, 3: 계기판, 4: 차량
+  let wheelSubTab = 0;          // 0: 지도 · 연동, 1: 화면 맞춤 · 배경
   let cpView = 'cp-dash';       // 'cp-dash' | 'cp-nav' | 'cp-music' | 'cp-phone' | 'cp-msg' | 'cp-apps'
   let melonTab = 'now';         // 'now' | 'library' | 'top100' | 'rec'
   let phoneTab = 'recents';     // 'favorites' | 'recents' | 'contacts' | 'keypad'
@@ -1003,9 +1008,9 @@
   const DIM_BOT_BAR = 440;
 
   const dimCal = {
-    gaugeLeft: 134,
-    carW: 184,
-    carY: 96,
+    gaugeLeft: 142,
+    carW: 194,
+    carY: 94,
     bgMode: 1,                     // 0 solid, 1 gradient, 2 custom image
     bgStyle: 0,                    // 0 radial, 1 vertical, 2 horizontal
     bgC1: '#16243d',
@@ -1014,9 +1019,9 @@
     safeX: 131,
     safeY: 33,
     duTop: 44,
-    shrinkBx: 72,
-    shrinkBy: 48,
-    shrinkBh: 376,
+    shrinkBx: 40,
+    shrinkBy: 28,
+    shrinkBh: 420,
     gradSide: 44,
     gradTop: 38,
     doorPreview: false,
@@ -1120,20 +1125,32 @@
     const isV200 = m === 'v200-bug';
     const isGauge = m === 'gauge' || m === 'gauge-large' || m === 'gauge-small' || m === 'v200-bug' || (m === 'auto' && !prefs.dimMapOn && prefs.dimGauge);
     const isMap = !isGauge && (m !== 'auto' || prefs.dimMapOn);
+    const userScale = Math.max(72, Math.min(100, Number(prefs.dimScale) || 100));
+    const userOffY = Math.max(-32, Math.min(40, Number(prefs.dimOffsetY) || 0));
     const isFitShrink = isV200 ? false
       : (m === 'gauge-small' || m === 'tmap-small') ? true
       : (m === 'gauge-large' || m === 'tmap-large') ? false
-      : (prefs.dimFit === 1);
-    const top = isV200 ? 40 : dimCal.duTop;
+      : (userScale < 100 || prefs.dimFit === 1);
+    const baseTop = isV200 ? 40 : dimCal.duTop;
+    const top = Math.max(0, Math.min(96, baseTop + (isV200 ? 0 : userOffY)));
     const L = isV200 ? 96 : dimCal.gaugeLeft;
     const sx = isV200 ? 96 : (m === 'tmap-full' ? 14 : dimCal.safeX);
     const sy = isV200 ? 16 : (m === 'tmap-full' ? 10 : dimCal.safeY);
     const sw = 640 - 2 * sx;
     const sh = Math.min(384 - sy - 10, Math.max(328, 372 - sy));
-    return { m, isV200, isGauge, isMap, isFitShrink, top, L, R: 640 - L, sx, sy, sw, sh };
+    return { m, isV200, isGauge, isMap, isFitShrink, top, L, R: 640 - L, sx, sy, sw, sh, userScale, userOffY };
   }
 
   function dimShrinkBox() {
+    const s = resolveDimActive();
+    if (s.m === 'auto' && s.userScale < 100) {
+      let dstW = Math.floor((640 * s.userScale) / 100) & ~1;
+      let dstH = Math.round((dstW * 384) / 640);
+      if (dstH > 464) { dstH = 464; dstW = Math.round((dstH * 640) / 384) & ~1; }
+      const left = Math.floor((640 - dstW) / 2);
+      const top = Math.max(0, Math.min(480 - dstH, 236 - Math.floor(dstH / 2) + s.userOffY));
+      return { bx: left, bw: dstW, by: top, bh: dstH, left, top, dstW, dstH, sc: dstW / 640, isUserScale: true };
+    }
     const bx = dimCal.shrinkBx;
     const bw = Math.max(16, 640 - 2 * bx);
     const by = dimCal.shrinkBy;
@@ -1142,8 +1159,8 @@
     let dstH = Math.round((bw * 384) / 640);
     if (dstH > bh) { dstH = bh; dstW = Math.round((bh * 640) / 384); }
     const left = bx + Math.floor((bw - dstW) / 2);
-    const top = by + Math.floor((bh - dstH) / 2);
-    return { bx, bw, by, bh, left, top, dstW, dstH, sc: dstW / 640 };
+    const top = Math.max(0, Math.min(480 - dstH, by + Math.floor((bh - dstH) / 2) + s.userOffY));
+    return { bx, bw, by, bh, left, top, dstW, dstH, sc: dstW / 640, isUserScale: false };
   }
 
   function computeDimClearance() {
@@ -1365,9 +1382,15 @@
 
     if (s.isGauge) {
       // Exact gauge.c custom background (solid / gradient / custom image + soft black vignette)
-      const mode = dimCal.bgMode;
-      const c1 = dimCal.bgC1 || '#16243d';
-      const c2 = dimCal.bgC2 || '#05080f';
+      let mode = dimCal.bgMode;
+      let style = dimCal.bgStyle;
+      let c1 = dimCal.bgC1 || '#16243d';
+      let c2 = dimCal.bgC2 || '#05080f';
+      let fade = Math.max(0, Math.min(110, dimCal.bgFade || 0));
+      if (prefs.dimBg === 1) { mode = 0; c1 = '#000000'; c2 = '#000000'; fade = 0; }
+      else if (prefs.dimBg === 2) { mode = 1; style = 0; c1 = '#14223b'; c2 = '#05080f'; }
+      else if (prefs.dimBg === 3) { mode = 1; style = 0; c1 = '#241910'; c2 = '#05080f'; }
+      else if (prefs.dimBg === 4) { mode = 2; }
       let drewImg = false;
       if (mode === 2) {
         const img = dimAssets.customBg || dimAssets.wall;
@@ -1384,11 +1407,11 @@
         if (mode === 0) {
           fctx.fillStyle = c1;
           fctx.fillRect(0, 0, 640, 384);
-        } else if (dimCal.bgStyle === 1) {
+        } else if (style === 1) {
           const bg = fctx.createLinearGradient(0, 0, 0, 384);
           bg.addColorStop(0, c1); bg.addColorStop(1, c2);
           fctx.fillStyle = bg; fctx.fillRect(0, 0, 640, 384);
-        } else if (dimCal.bgStyle === 2) {
+        } else if (style === 2) {
           const bg = fctx.createLinearGradient(0, 0, 640, 0);
           bg.addColorStop(0, c1); bg.addColorStop(1, c2);
           fctx.fillStyle = bg; fctx.fillRect(0, 0, 640, 384);
@@ -1406,7 +1429,6 @@
         }
       }
       // Soft quadratic edge vignette matching gauge.c apply_vignette(BG_FADE)
-      const fade = Math.max(0, Math.min(110, dimCal.bgFade || 0));
       if (fade > 0) {
         const gL = fctx.createLinearGradient(0, 0, fade, 0);
         gL.addColorStop(0, 'rgba(0,0,0,1)'); gL.addColorStop(0.5, 'rgba(0,0,0,0.32)'); gL.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1422,14 +1444,15 @@
         fctx.fillStyle = gB; fctx.fillRect(0, 384 - fade, 640, fade);
       }
 
-      // Enlarged vertically centered car.png placement
-      const carW = s.isV200 ? 240 : dimCal.carW;
+      // Enlarged vertically centered car.png placement (synced with gauge.c eff_car_w / eff_car_y)
+      const carSz = s.isV200 ? 1 : (prefs.dimCarSize === 0 || prefs.dimCarSize === 2 ? prefs.dimCarSize : 1);
+      const carW = s.isV200 ? 240 : (dimCal.carW + (carSz - 1) * 24);
       const carH = Math.round((carW * 450) / 640);
       const carX = Math.floor((640 - carW) / 2);
-      const carY = s.isV200 ? 34 : dimCal.carY;
+      const carY = s.isV200 ? 34 : (dimCal.carY - (carSz - 1) * 8);
       if (dimAssets.car) fctx.drawImage(dimAssets.car, carX, carY, carW, carH);
 
-      // Symmetric centered columns aligned vertically to car center
+      // Symmetric centered columns aligned vertically to car center (nudge outward when large)
       const cy = carY + carH / 2;
       const rangeStr = String(externalRangeKm);
       const econStr = externalAvgKmL.toFixed(1);
@@ -1437,8 +1460,9 @@
       const numY = Math.max(36, Math.round(cy - 48));
       const unitY = numY + 68;
       const meanY = Math.min(300, carY + carH + 26);
-      const leftCx = s.L + 44;
-      const rightCx = s.R - 44;
+      const nudge = carSz === 2 ? 6 : 0;
+      const leftCx = s.L + 44 - nudge;
+      const rightCx = s.R - 44 + nudge;
       let meanStr = `Average ${econStr} km/l at 28.7 km/h`;
       if (gaugeTextWidth(3, meanStr) > s.R - s.L + 36) meanStr = `Average ${econStr} km/l`;
 
@@ -1647,6 +1671,21 @@
       if (s.isFitShrink) {
         const sb = dimShrinkBox();
         dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, sb.left, sb.top, sb.dstW, sb.dstH);
+        if (s.isMap && s.userScale < 100) {
+          const fe = 10;
+          const fL = dctx.createLinearGradient(sb.left, 0, sb.left + fe, 0);
+          fL.addColorStop(0, '#000'); fL.addColorStop(1, 'rgba(0,0,0,0)');
+          dctx.fillStyle = fL; dctx.fillRect(sb.left, sb.top, fe, sb.dstH);
+          const fR = dctx.createLinearGradient(sb.left + sb.dstW - fe, 0, sb.left + sb.dstW, 0);
+          fR.addColorStop(0, 'rgba(0,0,0,0)'); fR.addColorStop(1, '#000');
+          dctx.fillStyle = fR; dctx.fillRect(sb.left + sb.dstW - fe, sb.top, fe, sb.dstH);
+          const fT = dctx.createLinearGradient(0, sb.top, 0, sb.top + fe);
+          fT.addColorStop(0, '#000'); fT.addColorStop(1, 'rgba(0,0,0,0)');
+          dctx.fillStyle = fT; dctx.fillRect(sb.left, sb.top, sb.dstW, fe);
+          const fB = dctx.createLinearGradient(0, sb.top + sb.dstH - fe, 0, sb.top + sb.dstH);
+          fB.addColorStop(0, 'rgba(0,0,0,0)'); fB.addColorStop(1, '#000');
+          dctx.fillStyle = fB; dctx.fillRect(sb.left, sb.top + sb.dstH - fe, sb.dstW, fe);
+        }
       } else {
         dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, 0, s.top, 640, 384);
       }
@@ -2192,39 +2231,88 @@
         </div>
       </div>`;
     } else if (setupTab === 3) {
-      body = `<div class="lv-panel">
-        <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>계기판 실시간 지도</strong><span>${prefs.dimMapOn ? '12.3인치 계기판 중앙에 투사 중' : '꺼짐'}</span></div>
-          <button class="lv-toggle ${prefs.dimMapOn ? 'on' : ''}" data-pref="dimMapOn"></button>
-        </div>
-        <div class="lv-row">
-          <div class="lv-row-title">표시 구성</div>
-          <div class="lv-seg">
-            <button class="${prefs.dimKind === 0 ? 'active' : ''}" data-dim-kind="0">지도·안내</button>
-            <button class="${prefs.dimKind === 1 ? 'active' : ''}" data-dim-kind="1">지도만</button>
-            <button class="${prefs.dimKind === 2 ? 'active' : ''}" data-dim-kind="2">다음 안내만</button>
+      const subBar = `<div class="lv-subtabs" role="tablist" aria-label="계기판 세부 설정">
+        <button type="button" class="${wheelSubTab === 0 ? 'active' : ''}" data-wheel-sub="0">지도 · 연동</button>
+        <button type="button" class="${wheelSubTab === 1 ? 'active' : ''}" data-wheel-sub="1">화면 맞춤 · 배경</button>
+      </div>`;
+      if (wheelSubTab === 0) {
+        body = `${subBar}<div class="lv-panel">
+          <div class="lv-row lv-row-inline">
+            <div class="lv-row-info"><strong>계기판 실시간 지도</strong><span>${prefs.dimMapOn ? '12.3인치 계기판 중앙에 투사 중' : '꺼짐'}</span></div>
+            <button class="lv-toggle ${prefs.dimMapOn ? 'on' : ''}" data-pref="dimMapOn"></button>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">표시 구성</div>
+            <div class="lv-seg">
+              <button class="${prefs.dimKind === 0 ? 'active' : ''}" data-dim-kind="0">지도·안내</button>
+              <button class="${prefs.dimKind === 1 ? 'active' : ''}" data-dim-kind="1">지도만</button>
+              <button class="${prefs.dimKind === 2 ? 'active' : ''}" data-dim-kind="2">다음 안내만</button>
+            </div>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">화면 크기 프리셋 <small>화면 맞춤에서 미세 조절</small></div>
+            <div class="lv-seg">
+              <button class="${prefs.dimScale >= 100 && prefs.dimFit === 0 ? 'active' : ''}" data-dim-preset="100">큰 화면 (100%)</button>
+              <button class="${prefs.dimScale < 100 || prefs.dimFit === 1 ? 'active' : ''}" data-dim-preset="88">작은 화면 (88%)</button>
+            </div>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">디코딩 방식</div>
+            <div class="lv-seg">
+              <button class="${prefs.dimChip === 0 ? 'active' : ''}" data-dim-chip="0">프로세서</button>
+              <button class="${prefs.dimChip === 1 ? 'active' : ''}" data-dim-chip="1">비디오 칩</button>
+            </div>
+          </div>
+          <div class="lv-row lv-row-inline">
+            <div class="lv-row-info"><strong>지도 미사용 시 주행정보 표시</strong><span>주행 가능 거리 · 평균 연비 카드 표시</span></div>
+            <button class="lv-toggle ${prefs.dimGauge ? 'on' : ''}" data-pref="dimGauge"></button>
           </div>
         </div>
-        <div class="lv-row">
-          <div class="lv-row-title">그라데이션 보정 <small>즉시 적용</small></div>
-          <div class="lv-seg">
-            <button class="${prefs.dimFit === 0 ? 'active' : ''}" data-dim-fit="0">글자만 안쪽 (권장)</button>
-            <button class="${prefs.dimFit === 1 ? 'active' : ''}" data-dim-fit="1">화면 전체 축소</button>
+        <p class="lv-note-text">계기판에 순정 지도를 띄워 둔 상태에서 켜 주십시오. 화면 맞춤 · 배경 탭에서 크기를 직접 조절할 수 있습니다.</p>`;
+      } else {
+        const offTxt = (prefs.dimOffsetY > 0 ? '+' : '') + prefs.dimOffsetY + 'px';
+        body = `${subBar}<div class="lv-panel">
+          <div class="lv-row">
+            <div class="lv-row-title">화면 크기 (전체 공통) <small>기본화면 · 모든 내비 동시</small></div>
+            <div class="lv-stepper">
+              <button type="button" data-dim-scale-step="-2" ${prefs.dimScale <= 72 ? 'disabled' : ''}>−</button>
+              <strong class="tabular-nums">${prefs.dimScale}%</strong>
+              <button type="button" data-dim-scale-step="2" ${prefs.dimScale >= 100 ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">상하 위치 (전체 공통) <small>즉시 이동</small></div>
+            <div class="lv-stepper">
+              <button type="button" data-dim-oy-step="-4" ${prefs.dimOffsetY <= -32 ? 'disabled' : ''}>위로</button>
+              <strong class="tabular-nums">${offTxt}</strong>
+              <button type="button" data-dim-oy-step="4" ${prefs.dimOffsetY >= 40 ? 'disabled' : ''}>아래로</button>
+            </div>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">기본화면 차량 크기 <small>즉시 적용</small></div>
+            <div class="lv-seg">
+              <button class="${prefs.dimCarSize === 0 ? 'active' : ''}" data-dim-car="0">작게</button>
+              <button class="${prefs.dimCarSize === 1 ? 'active' : ''}" data-dim-car="1">보통</button>
+              <button class="${prefs.dimCarSize === 2 ? 'active' : ''}" data-dim-car="2">크게</button>
+            </div>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">계기판 배경 <small>즉시 적용</small></div>
+            <div class="lv-seg">
+              <button class="${prefs.dimBg === 0 ? 'active' : ''}" data-dim-bg="0">기본</button>
+              <button class="${prefs.dimBg === 1 ? 'active' : ''}" data-dim-bg="1">블랙</button>
+              <button class="${prefs.dimBg === 2 ? 'active' : ''}" data-dim-bg="2">미드나잇</button>
+              <button class="${prefs.dimBg === 3 ? 'active' : ''}" data-dim-bg="3">앰버</button>
+              <button class="${prefs.dimBg === 4 ? 'active' : ''}" data-dim-bg="4">이미지</button>
+            </div>
+          </div>
+          <div class="lv-row lv-row-inline">
+            <div class="lv-row-info"><strong>권장값 초기화</strong><span>크기 100% · 위치 0px · 기본 배경 복원</span></div>
+            <button type="button" class="lv-btn-sm" data-act="dim-tune-reset">초기화</button>
           </div>
         </div>
-        <div class="lv-row">
-          <div class="lv-row-title">디코딩 방식</div>
-          <div class="lv-seg">
-            <button class="${prefs.dimChip === 0 ? 'active' : ''}" data-dim-chip="0">프로세서</button>
-            <button class="${prefs.dimChip === 1 ? 'active' : ''}" data-dim-chip="1">비디오 칩</button>
-          </div>
-        </div>
-        <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>지도 미사용 시 주행정보 표시</strong><span>주행 가능 거리 · 평균 연비 카드 표시</span></div>
-          <button class="lv-toggle ${prefs.dimGauge ? 'on' : ''}" data-pref="dimGauge"></button>
-        </div>
-      </div>
-      <p class="lv-note-text">계기판 지도 설정은 상단 12.3인치 계기판 시뮬레이터에 즉시 반영됩니다.</p>`;
+        <p class="lv-note-text">기본화면과 티맵·카카오·네이버·안드로이드 내비에 공통 적용됩니다. USB SensusPlay/dim_bg.png는 이미지 배경에 자동 반영됩니다.</p>`;
+      }
     } else {
       const c = getCity();
       body = `<div class="lv-panel">
@@ -2795,6 +2883,56 @@
     vp.querySelectorAll('[data-dim-chip]').forEach(el => {
       el.onclick = () => { prefs.dimChip = Number(el.dataset.dimChip); savePrefs(); renderViewport(); };
     });
+    vp.querySelectorAll('[data-wheel-sub]').forEach(el => {
+      el.onclick = () => { wheelSubTab = Number(el.dataset.wheelSub); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-dim-preset]').forEach(el => {
+      el.onclick = () => {
+        const s = Number(el.dataset.dimPreset);
+        prefs.dimScale = s;
+        prefs.dimFit = s < 100 ? 1 : 0;
+        dimCal.previewMode = 'auto';
+        savePrefs(); syncScreens(); renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-dim-scale-step]').forEach(el => {
+      el.onclick = () => {
+        const next = Math.max(72, Math.min(100, (prefs.dimScale || 100) + Number(el.dataset.dimScaleStep)));
+        prefs.dimScale = next;
+        prefs.dimFit = next < 100 ? 1 : 0;
+        dimCal.previewMode = 'auto';
+        savePrefs(); syncScreens(); renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-dim-oy-step]').forEach(el => {
+      el.onclick = () => {
+        const next = Math.max(-32, Math.min(40, (prefs.dimOffsetY || 0) + Number(el.dataset.dimOyStep)));
+        prefs.dimOffsetY = next;
+        savePrefs(); syncScreens(); renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-dim-car]').forEach(el => {
+      el.onclick = () => {
+        prefs.dimCarSize = Number(el.dataset.dimCar);
+        savePrefs(); syncScreens(); renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-dim-bg]').forEach(el => {
+      el.onclick = () => { prefs.dimBg = Number(el.dataset.dimBg); savePrefs(); syncScreens(); renderViewport(); };
+    });
+    const dimResetBtn = vp.querySelector('[data-act="dim-tune-reset"]');
+    if (dimResetBtn) {
+      dimResetBtn.onclick = () => {
+        prefs.dimScale = 100;
+        prefs.dimOffsetY = 0;
+        prefs.dimCarSize = 1;
+        prefs.dimBg = 0;
+        prefs.dimFit = 0;
+        dimCal.previewMode = 'auto';
+        savePrefs(); syncScreens(); renderViewport();
+        showToast('계기판 화면 맞춤을 권장값으로 초기화했습니다.');
+      };
+    }
     vp.querySelectorAll('[data-city]').forEach(el => {
       el.onclick = () => {
         prefs.cityId = el.dataset.city;
@@ -3130,6 +3268,8 @@
           im.src = patch.customBgUrl;
         }
       }
+      const touchesBg = ['bgMode', 'bgStyle', 'bgC1', 'bgC2', 'bgFade', 'customBgUrl'].some(k => k in patch);
+      if (touchesBg && prefs.dimBg !== 0) { prefs.dimBg = 0; savePrefs(); }
       if (patch.dimFit === 0 || patch.dimFit === 1) { prefs.dimFit = patch.dimFit; savePrefs(); }
       renderDimCluster();
       if (vState === 'home' && page === 'setup' && setupTab === 3) renderViewport();
