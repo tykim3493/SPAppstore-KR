@@ -294,15 +294,15 @@
     <section class="stage-card">
       <div class="stage-head">
         <div>
-          <div class="car-title">내 볼보 Sensus</div>
+          <div class="car-title" id="remoteCarTitle">내 볼보 XC90</div>
           <div class="car-sub">공식 채널 인증 · 순정 정면 스튜디오</div>
         </div>
         <span class="badge ok" id="doorBadge">전체 닫힘</span>
       </div>
       <div class="car-host" id="remoteCarStage">
         <div class="front-frame">
-          <img src="./assets/car.png" alt="Volvo Sensus 정면" draggable="false" />
-          <img class="lamps-img" src="./assets/lamps.png" alt="" aria-hidden="true" draggable="false" />
+          <img id="remoteCarImg" src="./assets/car_xc90.png" alt="Volvo XC90 정면" draggable="false" />
+          <img id="remoteLampsImg" class="lamps-img" src="./assets/lamps_xc90.png" alt="" aria-hidden="true" draggable="false" />
           <div class="beacon-layer" id="remoteBeacons" aria-hidden="true"></div>
         </div>
       </div>
@@ -403,17 +403,31 @@
       const pairInput = document.getElementById('pairInput');
       if (pairCode) pairInput.value = pairCode;
 
-      // Calibrated to Korean LHD front studio view: driver/left side = right side of image (x > 50%)
-      const FRONT_SPOTS = {
-        'doors:fl': [84.0, 48.0], 'doors:fr': [16.0, 48.0],
-        'doors:rl': [84.0, 36.0], 'doors:rr': [16.0, 36.0],
-        'doors:trunk': [50.0, 9.5],
-        'windows:fl': [76.0, 22.0], 'windows:fr': [24.0, 22.0],
-        'windows:rl': [76.0, 16.5], 'windows:rr': [24.0, 16.5],
-        'windows:sunroof': [50.0, 12.0],
-        'tyres:fl': [78.0, 70.0], 'tyres:fr': [22.0, 70.0],
-        'tyres:rl': [78.0, 66.0], 'tyres:rr': [22.0, 66.0],
-      };
+      // 5 Volvo showroom front studio profiles (Korean LHD: driver/left side = right side of image)
+      const MODEL_META = [
+        { label: 'XC90',      slug: '_xc90' },
+        { label: 'XC60',      slug: '_xc60' },
+        { label: 'S90 · V90', slug: '' },
+        { label: 'S60 · V60', slug: '_s60' },
+        { label: 'XC40',      slug: '_xc40' },
+      ];
+      const FRONT_PROFILES = [
+        { 'doors:fl':[82.3,34.7], 'doors:fr':[17.7,34.7], 'doors:rl':[81.0,20.6], 'doors:rr':[19.0,20.6], 'doors:trunk':[50.0,5.6],
+          'windows:fl':[71.2,22.6], 'windows:fr':[28.8,22.6], 'windows:rl':[69.8,14.9], 'windows:rr':[30.2,14.9], 'windows:sunroof':[50.0,11.4],
+          'tyres:fl':[74.0,72.0], 'tyres:fr':[26.0,72.0], 'tyres:rl':[74.0,67.6], 'tyres:rr':[26.0,67.6] },
+        { 'doors:fl':[83.6,35.3], 'doors:fr':[16.5,35.3], 'doors:rl':[82.3,21.6], 'doors:rr':[17.9,21.6], 'doors:trunk':[50.1,6.9],
+          'windows:fl':[72.1,23.5], 'windows:fr':[28.0,23.5], 'windows:rl':[70.6,16.0], 'windows:rr':[29.6,16.0], 'windows:sunroof':[50.1,12.6],
+          'tyres:fl':[75.0,72.0], 'tyres:fr':[25.2,72.0], 'tyres:rl':[75.0,67.6], 'tyres:rr':[25.2,67.6] },
+        { 'doors:fl':[84.0,48.0], 'doors:fr':[16.0,48.0], 'doors:rl':[84.0,36.0], 'doors:rr':[16.0,36.0], 'doors:trunk':[50.0,9.5],
+          'windows:fl':[76.0,22.0], 'windows:fr':[24.0,22.0], 'windows:rl':[76.0,16.5], 'windows:rr':[24.0,16.5], 'windows:sunroof':[50.0,12.0],
+          'tyres:fl':[78.0,70.0], 'tyres:fr':[22.0,70.0], 'tyres:rl':[78.0,66.0], 'tyres:rr':[22.0,66.0] },
+        { 'doors:fl':[83.6,41.6], 'doors:fr':[16.4,41.6], 'doors:rl':[82.3,29.6], 'doors:rr':[17.7,29.6], 'doors:trunk':[50.0,14.2],
+          'windows:fl':[72.1,28.9], 'windows:fr':[27.9,28.9], 'windows:rl':[70.6,22.2], 'windows:rr':[29.4,22.2], 'windows:sunroof':[50.0,19.1],
+          'tyres:fl':[75.0,72.0], 'tyres:fr':[25.0,72.0], 'tyres:rl':[75.0,67.6], 'tyres:rr':[25.0,67.6] },
+        { 'doors:fl':[83.6,37.1], 'doors:fr':[16.4,37.1], 'doors:rl':[82.3,23.6], 'doors:rr':[17.7,23.6], 'doors:trunk':[50.0,7.8],
+          'windows:fl':[72.1,24.2], 'windows:fr':[27.9,24.2], 'windows:rl':[70.6,16.8], 'windows:rr':[29.4,16.8], 'windows:sunroof':[50.0,13.4],
+          'tyres:fl':[75.0,72.0], 'tyres:fr':[25.0,72.0], 'tyres:rl':[75.0,67.6], 'tyres:rr':[25.0,67.6] },
+      ];
 
       function decodeEmbeddedSnapshot() {
         const s = qs.get('s');
@@ -436,9 +450,10 @@
         return bases;
       }
 
-      function renderBeacons(zones) {
+      function renderBeacons(zones, modelIdx) {
         const layer = document.getElementById('remoteBeacons');
         if (!layer) return;
+        const spots = FRONT_PROFILES[modelIdx] || FRONT_PROFILES[0];
         const defs = [
           ['doors', { fl: '운전석 문', fr: '조수석 문', rl: '2열 좌측', rr: '2열 우측', trunk: '트렁크' }, '#f59e0b'],
           ['windows', { fl: '운전석 창', fr: '조수석 창', rl: '2열 좌 창', rr: '2열 우 창', sunroof: '선루프' }, '#38bdf8'],
@@ -450,7 +465,7 @@
           if (!obj) continue;
           for (const [k, label] of Object.entries(labels)) {
             if (!obj[k]) continue;
-            const pt = FRONT_SPOTS[`${grp}:${k}`] || [50, 50];
+            const pt = spots[`${grp}:${k}`] || [50, 50];
             items.push({ grp, key: k, x: pt[0], y: pt[1], col, label });
           }
         }
@@ -461,6 +476,17 @@
       }
 
       function renderSnapshot(snap, fuelSummary, hasBackup, backupAt, pendingCount) {
+        const m = (typeof snap.carModel === 'number' && snap.carModel >= 0 && snap.carModel <= 4) ? Math.floor(snap.carModel) : 0;
+        const meta = MODEL_META[m] || MODEL_META[0];
+        const titleEl = document.getElementById('remoteCarTitle');
+        const carImgEl = document.getElementById('remoteCarImg');
+        const lampImgEl = document.getElementById('remoteLampsImg');
+        if (titleEl) titleEl.textContent = `내 볼보 ${meta.label}`;
+        if (carImgEl) {
+          carImgEl.src = `./assets/car${meta.slug}.png`;
+          carImgEl.alt = `Volvo ${meta.label} 정면`;
+        }
+        if (lampImgEl) lampImgEl.src = `./assets/lamps${meta.slug}.png`;
         const openList = Array.isArray(snap.openList) ? snap.openList : [];
         const allShut = openList.length === 0 && snap.allShut !== false;
         const badge = document.getElementById('doorBadge');
@@ -513,7 +539,7 @@
           st.textContent = `예약 ${pendingCount}건 대기`;
         }
         document.getElementById('backupState').textContent = hasBackup ? `백업됨 · ${backupAt || ''}` : '미저장 (차량에서 백업 가능)';
-        renderBeacons(snap.zones);
+        renderBeacons(snap.zones, m);
       }
 
       async function sendRemoteCommand(type, payload, label) {
