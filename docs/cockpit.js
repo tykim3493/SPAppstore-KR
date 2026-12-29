@@ -2223,7 +2223,7 @@
           <button class="lv-toggle ${prefs.autoCarplay ? 'on' : ''}" data-pref="autoCarplay"></button>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>CarPlay 내 홈 버튼</strong><span>하단 독에 Sensus Play 복귀 버튼 표시</span></div>
+          <div class="lv-row-info"><strong>CarPlay 내 홈 버튼 <button type="button" class="lv-inline-reset" data-act="reset-pill">초기화</button></strong><span>하단 빈 공간 표시 · 길게 눌러 위치 이동</span></div>
           <button class="lv-toggle ${prefs.homePill ? 'on' : ''}" data-pref="homePill"></button>
         </div>
         <div class="lv-row">
@@ -2797,6 +2797,9 @@
         } else if (act === 'back-to-sp' || act === 'open-home') {
           vState = 'home';
           page = 'home';
+        } else if (act === 'reset-pill') {
+          showToast('홈 버튼 위치가 기본값으로 초기화되었습니다.');
+          return;
         } else if (act === 'cycle-dest') {
           const order = ['office', 'home', 'pangyo'];
           const nextKey = order[(order.indexOf(routeState.key) + 1) % order.length];
@@ -3065,15 +3068,7 @@
           eta: `${mins}분 · ${kmStr}`,
           limit: 60, speed: 48, arrow: '↱', nextArrow: '↱',
         };
-        // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
-    document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
-      if (!btn) return;
-      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
-      playTactileClick();
-    }, true);
-
-    syncScreens();
+        syncScreens();
         showToast(`${s.name} 경로를 계기판에 반영했습니다.`);
       };
     });
@@ -3116,15 +3111,7 @@
         } else if (ROUTES[d]) {
           routeState = { ...ROUTES[d], key: d };
         }
-        // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
-    document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
-      if (!btn) return;
-      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
-      playTactileClick();
-    }, true);
-
-    syncScreens(); renderViewport();
+        syncScreens(); renderViewport();
       };
     });
     vp.querySelectorAll('[data-m-act]').forEach(el => {
@@ -3214,15 +3201,7 @@
         else if (kind === 'tile') { vState = 'tile'; }
         else if (kind === 'go') { vState = 'home'; page = val; }
         else if (kind === 'toast') { showToast(val); return; }
-        // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
-    document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
-      if (!btn) return;
-      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
-      playTactileClick();
-    }, true);
-
-    syncScreens(); renderViewport();
+        syncScreens(); renderViewport();
       };
     });
   }
@@ -3270,15 +3249,7 @@
       if (patch.page) page = patch.page;
       if (patch.phoneMode && ['iphone', 'android', 'none'].includes(patch.phoneMode)) phoneMode = patch.phoneMode;
       if (typeof patch.offlineMode === 'boolean') offlineMode = patch.offlineMode;
-      // Tactile click sound ("ttogak") for every button inside the Sensus screen bezel
-    document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest && e.target.closest('.sensus-bezel button, .sensus-bezel [role="button"], .sensus-mode-bar button');
-      if (!btn) return;
-      if (btn.dataset && btn.dataset.clickVol !== undefined) return;
-      playTactileClick();
-    }, true);
-
-    syncScreens();
+      syncScreens();
       renderViewport();
     },
     getState() { return { vState, page, setupTab, cpView, phoneMode, offlineMode, prefs: { ...prefs } }; },

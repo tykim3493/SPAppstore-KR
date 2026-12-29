@@ -2418,27 +2418,44 @@
 .cp-dock-sq.active { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75); }
 .cp-dock-sq .cp-brand-sq { width: 31px; height: 31px; border-radius: 8px; }
 .cp-dock-right { display: inline-flex; align-items: center; gap: 6px; }
-/* Mirrors real-car v2.0.6 OpenGL ES 2 HOME_PILL_RGBA 1:1 */
+/* Mirrors real-car v2.2.1 OpenGL ES 2 76x40 translucent frosted glass HOME_PILL_RGBA */
 .cp-sp-home-pill {
-  height: 28px;
+  height: 26px;
   padding: 0 9px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(22, 27, 38, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background: rgba(18, 24, 38, 0.69);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: #ffffff;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3.5px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
   font-family: inherit;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
-.cp-sp-home-pill:hover { background: rgba(45, 55, 72, 0.95); }
-.cp-sp-home-pill svg { width: 13px; height: 13px; }
+.cp-sp-home-pill:hover { background: rgba(30, 41, 59, 0.84); border-color: rgba(255, 255, 255, 0.5); }
+.cp-sp-home-pill svg { width: 12px; height: 12px; }
+.lv-inline-reset {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--sp-border);
+  background: var(--sp-card);
+  color: var(--sp-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.lv-inline-reset:hover { background: var(--sp-card-hover); }
 .cp-dock-grid {
   width: 30px;
   height: 30px;
