@@ -1255,6 +1255,28 @@
   color: var(--sp-text);
   white-space: nowrap;
 }
+.lv-row-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.lv-mini-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.lv-stepper-sm {
+  grid-template-columns: minmax(40px, 1fr) minmax(44px, auto) minmax(40px, 1fr);
+  gap: 4px;
+}
+.lv-stepper-sm button {
+  font-size: 11px;
+  padding: 0 4px;
+}
+.lv-stepper-sm strong {
+  font-size: 11.5px;
+}
 
 .lv-swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .lv-swatch {

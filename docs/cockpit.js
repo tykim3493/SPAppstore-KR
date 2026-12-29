@@ -230,6 +230,7 @@
         dimChip: r.dimChip === 1 ? 1 : 0, // 0: Processor, 1: Video chip
         dimScale: (r.dimScale >= 72 && r.dimScale <= 100) ? Math.round(Number(r.dimScale)) : 100,
         dimOffsetY: (r.dimOffsetY >= -32 && r.dimOffsetY <= 40) ? Math.round(Number(r.dimOffsetY)) : 0,
+        dimOffsetX: (r.dimOffsetX !== undefined && Number.isFinite(Number(r.dimOffsetX)) && Number(r.dimOffsetX) >= -36 && Number(r.dimOffsetX) <= 36) ? Math.round(Number(r.dimOffsetX) / 2) * 2 : -12,
         dimCarSize: (r.dimCarSize >= 0 && r.dimCarSize <= 2) ? Number(r.dimCarSize) : 1,
         dimBg: (r.dimBg >= 0 && r.dimBg <= 4) ? Number(r.dimBg) : 0, // 0: 기본, 1: 블랙, 2: 미드나잇, 3: 앰버, 4: 이미지
         dimGauge: r.dimGauge !== false,
@@ -243,7 +244,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimCarSize: 1, dimBg: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimOffsetX: -12, dimCarSize: 1, dimBg: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -1127,6 +1128,8 @@
     const isMap = !isGauge && (m !== 'auto' || prefs.dimMapOn);
     const userScale = Math.max(72, Math.min(100, Number(prefs.dimScale) || 100));
     const userOffY = Math.max(-32, Math.min(40, Number(prefs.dimOffsetY) || 0));
+    const rawOffX = Number(prefs.dimOffsetX);
+    const userOffX = isV200 ? 0 : Math.max(-36, Math.min(36, Number.isFinite(rawOffX) ? Math.round(rawOffX / 2) * 2 : -12));
     const isFitShrink = isV200 ? false
       : (m === 'gauge-small' || m === 'tmap-small') ? true
       : (m === 'gauge-large' || m === 'tmap-large') ? false
@@ -1138,7 +1141,7 @@
     const sy = isV200 ? 16 : (m === 'tmap-full' ? 10 : dimCal.safeY);
     const sw = 640 - 2 * sx;
     const sh = Math.min(384 - sy - 10, Math.max(328, 372 - sy));
-    return { m, isV200, isGauge, isMap, isFitShrink, top, L, R: 640 - L, sx, sy, sw, sh, userScale, userOffY };
+    return { m, isV200, isGauge, isMap, isFitShrink, top, L, R: 640 - L, sx, sy, sw, sh, userScale, userOffY, userOffX };
   }
 
   function dimShrinkBox() {
@@ -1147,7 +1150,7 @@
       let dstW = Math.floor((640 * s.userScale) / 100) & ~1;
       let dstH = Math.round((dstW * 384) / 640);
       if (dstH > 464) { dstH = 464; dstW = Math.round((dstH * 640) / 384) & ~1; }
-      const left = Math.floor((640 - dstW) / 2);
+      const left = Math.max(0, Math.min(640 - dstW, Math.floor((640 - dstW) / 2) + s.userOffX));
       const top = Math.max(0, Math.min(480 - dstH, 236 - Math.floor(dstH / 2) + s.userOffY));
       return { bx: left, bw: dstW, by: top, bh: dstH, left, top, dstW, dstH, sc: dstW / 640, isUserScale: true };
     }
@@ -1158,7 +1161,7 @@
     let dstW = bw;
     let dstH = Math.round((bw * 384) / 640);
     if (dstH > bh) { dstH = bh; dstW = Math.round((bh * 640) / 384); }
-    const left = bx + Math.floor((bw - dstW) / 2);
+    const left = Math.max(0, Math.min(640 - dstW, bx + Math.floor((bw - dstW) / 2) + s.userOffX));
     const top = Math.max(0, Math.min(480 - dstH, by + Math.floor((bh - dstH) / 2) + s.userOffY));
     return { bx, bw, by, bh, left, top, dstW, dstH, sc: dstW / 640, isUserScale: false };
   }
@@ -1187,8 +1190,8 @@
         y0 = sb.top + numY * sb.sc;
         y1 = sb.top + (meanY + 26) * sb.sc;
       } else {
-        x0 = s.L;
-        x1 = s.R;
+        x0 = s.L + s.userOffX;
+        x1 = s.R + s.userOffX;
         y0 = s.top + numY;
         y1 = s.top + meanY + 26;
       }
@@ -1201,8 +1204,8 @@
         y0 = sb.top + s.sy * sb.sc;
         y1 = sb.top + (s.sy + s.sh) * sb.sc;
       } else {
-        x0 = s.sx;
-        x1 = s.sx + s.sw;
+        x0 = s.sx + s.userOffX;
+        x1 = s.sx + s.sw + s.userOffX;
         y0 = s.top + s.sy;
         y1 = s.top + s.sy + s.sh;
       }
@@ -1452,7 +1455,7 @@
       const carY = s.isV200 ? 34 : (dimCal.carY - (carSz - 1) * 8);
       if (dimAssets.car) fctx.drawImage(dimAssets.car, carX, carY, carW, carH);
 
-      // Symmetric centered columns aligned vertically to car center (nudge outward when large)
+      // Equidistant alignment from the actual solid car body edges (car.png pad 115/640 per side)
       const cy = carY + carH / 2;
       const rangeStr = String(externalRangeKm);
       const econStr = externalAvgKmL.toFixed(1);
@@ -1460,9 +1463,14 @@
       const numY = Math.max(36, Math.round(cy - 48));
       const unitY = numY + 68;
       const meanY = Math.min(300, carY + carH + 26);
-      const nudge = carSz === 2 ? 6 : 0;
-      const leftCx = s.L + 44 - nudge;
-      const rightCx = s.R - 44 + nudge;
+      const lCol = Math.max(gaugeTextWidth(numSize, rangeStr), gaugeTextWidth(3, 'km left'));
+      const rCol = Math.max(gaugeTextWidth(numSize, econStr), gaugeTextWidth(3, 'km/l'));
+      const pad = Math.floor((carW * 115) / 640);
+      const bodyL = carX + pad;
+      const bodyR = carX + carW - pad;
+      const gap = 28;
+      const leftCx = Math.max(128, Math.floor(bodyL - gap - lCol / 2));
+      const rightCx = Math.min(512, Math.floor(bodyR + gap + rCol / 2));
       let meanStr = `Average ${econStr} km/l at 28.7 km/h`;
       if (gaugeTextWidth(3, meanStr) > s.R - s.L + 36) meanStr = `Average ${econStr} km/l`;
 
@@ -1687,7 +1695,7 @@
           dctx.fillStyle = fB; dctx.fillRect(sb.left, sb.top + sb.dstH - fe, sb.dstW, fe);
         }
       } else {
-        dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, 0, s.top, 640, 384);
+        dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, s.userOffX, s.top, 640, 384);
       }
     }
 
@@ -2270,7 +2278,10 @@
         </div>
         <p class="lv-note-text">계기판에 순정 지도를 띄워 둔 상태에서 켜 주십시오. 화면 맞춤 · 배경 탭에서 크기를 직접 조절할 수 있습니다.</p>`;
       } else {
-        const offTxt = (prefs.dimOffsetY > 0 ? '+' : '') + prefs.dimOffsetY + 'px';
+        const offY = Number(prefs.dimOffsetY) || 0;
+        const offX = Number.isFinite(Number(prefs.dimOffsetX)) ? Math.round(Number(prefs.dimOffsetX)) : -12;
+        const offTxt = (offY > 0 ? '+' : '') + offY + 'px';
+        const offXTxt = (offX > 0 ? '+' : '') + offX + 'px';
         body = `${subBar}<div class="lv-panel lv-panel-compact">
           <div class="lv-row" style="padding:7px 12px;gap:5px">
             <div class="lv-row-title">화면 크기 (전체 공통) <small>기본 · 모든 내비 동시</small></div>
@@ -2280,12 +2291,22 @@
               <button type="button" data-dim-scale-step="2" ${prefs.dimScale >= 100 ? 'disabled' : ''}>+</button>
             </div>
           </div>
-          <div class="lv-row" style="padding:7px 12px;gap:5px">
-            <div class="lv-row-title">상하 위치 (전체 공통) <small>즉시 이동</small></div>
-            <div class="lv-stepper">
-              <button type="button" data-dim-oy-step="-4" ${prefs.dimOffsetY <= -32 ? 'disabled' : ''}>위로</button>
-              <strong class="tabular-nums">${offTxt}</strong>
-              <button type="button" data-dim-oy-step="4" ${prefs.dimOffsetY >= 40 ? 'disabled' : ''}>아래로</button>
+          <div class="lv-row lv-row-two" style="padding:7px 12px;gap:8px">
+            <div class="lv-mini-col">
+              <div class="lv-row-title">상하 위치</div>
+              <div class="lv-stepper lv-stepper-sm">
+                <button type="button" data-dim-oy-step="-4" ${offY <= -32 ? 'disabled' : ''}>위로</button>
+                <strong class="tabular-nums">${offTxt}</strong>
+                <button type="button" data-dim-oy-step="4" ${offY >= 40 ? 'disabled' : ''}>아래</button>
+              </div>
+            </div>
+            <div class="lv-mini-col">
+              <div class="lv-row-title">좌우 위치</div>
+              <div class="lv-stepper lv-stepper-sm">
+                <button type="button" data-dim-ox-step="-4" ${offX <= -36 ? 'disabled' : ''}>왼쪽</button>
+                <strong class="tabular-nums">${offXTxt}</strong>
+                <button type="button" data-dim-ox-step="4" ${offX >= 36 ? 'disabled' : ''}>오른쪽</button>
+              </div>
             </div>
           </div>
           <div class="lv-row" style="padding:7px 12px;gap:5px">
@@ -2307,7 +2328,7 @@
             </div>
           </div>
           <div class="lv-row lv-row-inline" style="padding:7px 12px">
-            <div class="lv-row-info"><strong>권장값 초기화</strong><span>크기 100% · 위치 0px · USB SensusPlay/dim_bg.png 자동 연동</span></div>
+            <div class="lv-row-info"><strong>권장값 초기화</strong><span>크기 100% · 상하 0 · 좌우 -12px · 기본 배경</span></div>
             <button type="button" class="lv-btn-sm" data-act="dim-tune-reset">초기화</button>
           </div>
         </div>`;
@@ -2910,6 +2931,14 @@
         savePrefs(); syncScreens(); renderViewport();
       };
     });
+    vp.querySelectorAll('[data-dim-ox-step]').forEach(el => {
+      el.onclick = () => {
+        const cur = Number.isFinite(Number(prefs.dimOffsetX)) ? Number(prefs.dimOffsetX) : -12;
+        const next = Math.max(-36, Math.min(36, cur + Number(el.dataset.dimOxStep)));
+        prefs.dimOffsetX = Math.round(next / 2) * 2;
+        savePrefs(); syncScreens(); renderViewport();
+      };
+    });
     vp.querySelectorAll('[data-dim-car]').forEach(el => {
       el.onclick = () => {
         prefs.dimCarSize = Number(el.dataset.dimCar);
@@ -2924,6 +2953,7 @@
       dimResetBtn.onclick = () => {
         prefs.dimScale = 100;
         prefs.dimOffsetY = 0;
+        prefs.dimOffsetX = -12;
         prefs.dimCarSize = 1;
         prefs.dimBg = 0;
         prefs.dimFit = 0;
