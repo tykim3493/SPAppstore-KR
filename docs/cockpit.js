@@ -230,7 +230,7 @@
         dimChip: r.dimChip === 1 ? 1 : 0, // 0: Processor, 1: Video chip
         dimScale: (r.dimScale >= 72 && r.dimScale <= 100) ? Math.round(Number(r.dimScale)) : 100,
         dimOffsetY: (r.dimOffsetY >= -32 && r.dimOffsetY <= 40) ? Math.round(Number(r.dimOffsetY)) : 0,
-        dimOffsetX: (r.dimOffsetX !== undefined && Number.isFinite(Number(r.dimOffsetX)) && Number(r.dimOffsetX) >= -36 && Number(r.dimOffsetX) <= 36) ? Math.round(Number(r.dimOffsetX) / 2) * 2 : -12,
+        dimOffsetX: (r.dimOffsetX !== undefined && Number.isFinite(Number(r.dimOffsetX)) && Number(r.dimOffsetX) >= -36 && Number(r.dimOffsetX) <= 36) ? Math.round(Number(r.dimOffsetX) / 2) * 2 : 0,
         dimCarSize: (r.dimCarSize >= 0 && r.dimCarSize <= 2) ? Number(r.dimCarSize) : 1,
         dimBg: (r.dimBg >= 0 && r.dimBg <= 4) ? Number(r.dimBg) : 0, // 0: 기본, 1: 블랙, 2: 미드나잇, 3: 앰버, 4: 이미지
         dimGauge: r.dimGauge !== false,
@@ -244,7 +244,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimOffsetX: -12, dimCarSize: 1, dimBg: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimOffsetX: 0, dimCarSize: 1, dimBg: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -1129,7 +1129,7 @@
     const userScale = Math.max(72, Math.min(100, Number(prefs.dimScale) || 100));
     const userOffY = Math.max(-32, Math.min(40, Number(prefs.dimOffsetY) || 0));
     const rawOffX = Number(prefs.dimOffsetX);
-    const userOffX = isV200 ? 0 : Math.max(-36, Math.min(36, Number.isFinite(rawOffX) ? Math.round(rawOffX / 2) * 2 : -12));
+    const userOffX = isV200 ? 0 : Math.max(-36, Math.min(36, Number.isFinite(rawOffX) ? Math.round(rawOffX / 2) * 2 : 0));
     const isFitShrink = isV200 ? false
       : (m === 'gauge-small' || m === 'tmap-small') ? true
       : (m === 'gauge-large' || m === 'tmap-large') ? false
@@ -1468,9 +1468,13 @@
       const pad = Math.floor((carW * 115) / 640);
       const bodyL = carX + pad;
       const bodyR = carX + carW - pad;
-      const gap = 28;
-      const leftCx = Math.max(128, Math.floor(bodyL - gap - lCol / 2));
-      const rightCx = Math.min(512, Math.floor(bodyR + gap + rCol / 2));
+      const gap = 16;
+      let leftCx = Math.floor(bodyL - gap - lCol / 2);
+      let rightCx = Math.floor(bodyR + gap + rCol / 2);
+      const minLeftCx = s.L + Math.ceil(lCol / 2);
+      const maxRightCx = s.R - Math.ceil(rCol / 2);
+      if (leftCx < minLeftCx) leftCx = minLeftCx;
+      if (rightCx > maxRightCx) rightCx = maxRightCx;
       let meanStr = `Average ${econStr} km/l at 28.7 km/h`;
       if (gaugeTextWidth(3, meanStr) > s.R - s.L + 36) meanStr = `Average ${econStr} km/l`;
 
@@ -2279,7 +2283,7 @@
         <p class="lv-note-text">계기판에 순정 지도를 띄워 둔 상태에서 켜 주십시오. 화면 맞춤 · 배경 탭에서 크기를 직접 조절할 수 있습니다.</p>`;
       } else {
         const offY = Number(prefs.dimOffsetY) || 0;
-        const offX = Number.isFinite(Number(prefs.dimOffsetX)) ? Math.round(Number(prefs.dimOffsetX)) : -12;
+        const offX = Number.isFinite(Number(prefs.dimOffsetX)) ? Math.round(Number(prefs.dimOffsetX)) : 0;
         const offTxt = (offY > 0 ? '+' : '') + offY + 'px';
         const offXTxt = (offX > 0 ? '+' : '') + offX + 'px';
         body = `${subBar}<div class="lv-panel lv-panel-compact">
@@ -2328,7 +2332,7 @@
             </div>
           </div>
           <div class="lv-row lv-row-inline" style="padding:7px 12px">
-            <div class="lv-row-info"><strong>권장값 초기화</strong><span>크기 100% · 상하 0 · 좌우 -12px · 기본 배경</span></div>
+            <div class="lv-row-info"><strong>권장값 초기화</strong><span>크기 100% · 상하 0 · 좌우 0px · 기본 배경</span></div>
             <button type="button" class="lv-btn-sm" data-act="dim-tune-reset">초기화</button>
           </div>
         </div>`;
@@ -2933,7 +2937,7 @@
     });
     vp.querySelectorAll('[data-dim-ox-step]').forEach(el => {
       el.onclick = () => {
-        const cur = Number.isFinite(Number(prefs.dimOffsetX)) ? Number(prefs.dimOffsetX) : -12;
+        const cur = Number.isFinite(Number(prefs.dimOffsetX)) ? Number(prefs.dimOffsetX) : 0;
         const next = Math.max(-36, Math.min(36, cur + Number(el.dataset.dimOxStep)));
         prefs.dimOffsetX = Math.round(next / 2) * 2;
         savePrefs(); syncScreens(); renderViewport();
@@ -2953,7 +2957,7 @@
       dimResetBtn.onclick = () => {
         prefs.dimScale = 100;
         prefs.dimOffsetY = 0;
-        prefs.dimOffsetX = -12;
+        prefs.dimOffsetX = 0;
         prefs.dimCarSize = 1;
         prefs.dimBg = 0;
         prefs.dimFit = 0;
