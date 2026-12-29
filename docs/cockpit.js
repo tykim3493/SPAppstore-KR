@@ -228,7 +228,7 @@
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
         dimFit: r.dimFit === 1 ? 1 : 0, // 0: inward text/safeArea on 100% full map (default), 1: shrink whole frame
         dimChip: r.dimChip === 1 ? 1 : 0, // 0: Processor, 1: Video chip
-        dimScale: (r.dimScale >= 72 && r.dimScale <= 100) ? Math.round(Number(r.dimScale)) : 100,
+        dimScale: (r.dimScale >= 72 && r.dimScale <= 128) ? Math.round(Number(r.dimScale)) : 100,
         dimOffsetY: (r.dimOffsetY >= -32 && r.dimOffsetY <= 40) ? Math.round(Number(r.dimOffsetY)) : 0,
         dimOffsetX: (r.dimOffsetX !== undefined && Number.isFinite(Number(r.dimOffsetX)) && Number(r.dimOffsetX) >= -36 && Number(r.dimOffsetX) <= 36) ? Math.round(Number(r.dimOffsetX) / 2) * 2 : 0,
         dimCarSize: (r.dimCarSize >= 0 && r.dimCarSize <= 2) ? Number(r.dimCarSize) : 1,
@@ -1182,10 +1182,11 @@
     const isV200 = m === 'v200-bug';
     const isGauge = m === 'gauge' || m === 'gauge-large' || m === 'gauge-small' || m === 'v200-bug' || (m === 'auto' && !prefs.dimMapOn && prefs.dimGauge);
     const isMap = !isGauge && (m !== 'auto' || prefs.dimMapOn);
-    const userScale = Math.max(72, Math.min(100, Number(prefs.dimScale) || 100));
+    const userScale = Math.max(72, Math.min(128, Number(prefs.dimScale) || 100));
     const userOffY = Math.max(-32, Math.min(40, Number(prefs.dimOffsetY) || 0));
     const rawOffX = Number(prefs.dimOffsetX);
     const userOffX = isV200 ? 0 : Math.max(-36, Math.min(36, Number.isFinite(rawOffX) ? Math.round(rawOffX / 2) * 2 : 0));
+    const isUserZoom = !isV200 && (m === 'auto' || m === 'gauge' || m === 'tmap') && userScale > 100;
     const isFitShrink = isV200 ? false
       : (m === 'gauge-small' || m === 'tmap-small') ? true
       : (m === 'gauge-large' || m === 'tmap-large') ? false
@@ -1197,17 +1198,22 @@
     const sy = isV200 ? 16 : (m === 'tmap-full' ? 10 : dimCal.safeY);
     const sw = 640 - 2 * sx;
     const sh = Math.min(384 - sy - 10, Math.max(328, 372 - sy));
-    return { m, isV200, isGauge, isMap, isFitShrink, top, L, R: 640 - L, sx, sy, sw, sh, userScale, userOffY, userOffX };
+    return { m, isV200, isGauge, isMap, isFitShrink, isUserZoom, top, L, R: 640 - L, sx, sy, sw, sh, userScale, userOffY, userOffX };
   }
 
   function dimShrinkBox() {
     const s = resolveDimActive();
-    if (s.m === 'auto' && s.userScale < 100) {
+    if ((s.m === 'auto' || s.m === 'gauge' || s.m === 'tmap') && s.userScale !== 100) {
       let dstW = Math.floor((640 * s.userScale) / 100) & ~1;
       let dstH = Math.round((dstW * 384) / 640);
-      if (dstH > 464) { dstH = 464; dstW = Math.round((dstH * 640) / 384) & ~1; }
-      const left = Math.max(0, Math.min(640 - dstW, Math.floor((640 - dstW) / 2) + s.userOffX));
-      const top = Math.max(0, Math.min(480 - dstH, 236 - Math.floor(dstH / 2) + s.userOffY));
+      if (s.userScale < 100) {
+        if (dstH > 464) { dstH = 464; dstW = Math.round((dstH * 640) / 384) & ~1; }
+        const left = Math.max(0, Math.min(640 - dstW, Math.floor((640 - dstW) / 2) + s.userOffX));
+        const top = Math.max(0, Math.min(480 - dstH, 236 - Math.floor(dstH / 2) + s.userOffY));
+        return { bx: left, bw: dstW, by: top, bh: dstH, left, top, dstW, dstH, sc: dstW / 640, isUserScale: true };
+      }
+      const left = Math.floor((640 - dstW) / 2) + s.userOffX;
+      const top = 236 - Math.floor(dstH / 2) + s.userOffY;
       return { bx: left, bw: dstW, by: top, bh: dstH, left, top, dstW, dstH, sc: dstW / 640, isUserScale: true };
     }
     const bx = dimCal.shrinkBx;
@@ -1239,7 +1245,7 @@
       const cy = dimCal.carY + carH / 2;
       const numY = Math.max(36, Math.round(cy - 48));
       const meanY = Math.min(300, dimCal.carY + carH + 26);
-      if (s.isFitShrink) {
+      if (s.isFitShrink || s.isUserZoom) {
         const sb = dimShrinkBox();
         x0 = sb.left + s.L * sb.sc;
         x1 = sb.left + s.R * sb.sc;
@@ -1251,9 +1257,9 @@
         y0 = s.top + numY;
         y1 = s.top + meanY + 26;
       }
-      modeLabel = s.isFitShrink ? '기본화면 · 작은 버전' : '기본화면 · 큰 버전';
+      modeLabel = s.isUserZoom ? '기본화면 · 확대 버전' : (s.isFitShrink ? '기본화면 · 작은 버전' : '기본화면 · 기본 버전');
     } else {
-      if (s.isFitShrink) {
+      if (s.isFitShrink || s.isUserZoom) {
         const sb = dimShrinkBox();
         x0 = sb.left + s.sx * sb.sc;
         x1 = sb.left + (s.sx + s.sw) * sb.sc;
@@ -1265,7 +1271,7 @@
         y0 = s.top + s.sy;
         y1 = s.top + s.sy + s.sh;
       }
-      modeLabel = s.isFitShrink ? '티맵 · 작은 버전' : '티맵 · 큰 버전';
+      modeLabel = s.isUserZoom ? '티맵 · 확대 버전' : (s.isFitShrink ? '티맵 · 작은 버전' : '티맵 · 기본 버전');
     }
 
     const leftClearPx = Math.round(x0 - safeMinX);
@@ -1754,7 +1760,7 @@
     dctx.fillStyle = '#000000';
     dctx.fillRect(0, 0, DIM_DU_W, DIM_DU_H);
     if (s.isGauge || s.isMap) {
-      if (s.isFitShrink) {
+      if (s.isFitShrink || s.isUserZoom) {
         const sb = dimShrinkBox();
         dctx.drawImage(dimFrameCanvas, 0, 0, 640, 384, sb.left, sb.top, sb.dstW, sb.dstH);
         if (s.isMap && s.userScale < 100) {
@@ -2336,10 +2342,11 @@
             </div>
           </div>
           <div class="lv-row">
-            <div class="lv-row-title">화면 크기 프리셋 <small>화면 맞춤에서 미세 조절</small></div>
+            <div class="lv-row-title">화면 크기 프리셋 <small>화면 맞춤에서 72~128% 조절</small></div>
             <div class="lv-seg">
-              <button class="${prefs.dimScale >= 100 && prefs.dimFit === 0 ? 'active' : ''}" data-dim-preset="100">큰 화면 (100%)</button>
-              <button class="${prefs.dimScale < 100 || prefs.dimFit === 1 ? 'active' : ''}" data-dim-preset="88">작은 화면 (88%)</button>
+              <button class="${prefs.dimScale < 100 || prefs.dimFit === 1 ? 'active' : ''}" data-dim-preset="88">축소 (88%)</button>
+              <button class="${prefs.dimScale === 100 && prefs.dimFit === 0 ? 'active' : ''}" data-dim-preset="100">기본 (100%)</button>
+              <button class="${prefs.dimScale > 100 ? 'active' : ''}" data-dim-preset="112">확대 (112%)</button>
             </div>
           </div>
           <div class="lv-row">
@@ -2362,11 +2369,11 @@
         const offXTxt = (offX > 0 ? '+' : '') + offX + 'px';
         body = `${subBar}<div class="lv-panel lv-panel-compact">
           <div class="lv-row" style="padding:7px 12px;gap:5px">
-            <div class="lv-row-title">화면 크기 (전체 공통) <small>기본 · 모든 내비 동시</small></div>
+            <div class="lv-row-title">화면 크기 (전체 공통) <small>72~128% · 기본 100% (±28%)</small></div>
             <div class="lv-stepper">
               <button type="button" data-dim-scale-step="-2" ${prefs.dimScale <= 72 ? 'disabled' : ''}>−</button>
               <strong class="tabular-nums">${prefs.dimScale}%</strong>
-              <button type="button" data-dim-scale-step="2" ${prefs.dimScale >= 100 ? 'disabled' : ''}>+</button>
+              <button type="button" data-dim-scale-step="2" ${prefs.dimScale >= 128 ? 'disabled' : ''}>+</button>
             </div>
           </div>
           <div class="lv-row lv-row-two" style="padding:7px 12px;gap:8px">
@@ -3008,7 +3015,7 @@
     });
     vp.querySelectorAll('[data-dim-scale-step]').forEach(el => {
       el.onclick = () => {
-        const next = Math.max(72, Math.min(100, (prefs.dimScale || 100) + Number(el.dataset.dimScaleStep)));
+        const next = Math.max(72, Math.min(128, (prefs.dimScale || 100) + Number(el.dataset.dimScaleStep)));
         prefs.dimScale = next;
         prefs.dimFit = next < 100 ? 1 : 0;
         dimCal.previewMode = 'auto';
