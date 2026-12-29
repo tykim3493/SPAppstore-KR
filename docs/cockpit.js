@@ -297,17 +297,27 @@
       const gainScale = [0, 0.08, 0.18, 0.34][level] || 0.18;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1420, now);
-      osc.frequency.exponentialRampToValueAtTime(480, now + 0.011);
+      const g2 = audioCtx.createGain();
+      osc.type = 'sine';
+      osc2.type = 'sine';
+      osc.frequency.setValueAtTime(1380, now);
+      osc2.frequency.setValueAtTime(2760, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(gainScale, now + 0.0012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.013);
+      gain.gain.linearRampToValueAtTime(gainScale * 0.68, now + 0.0004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.007);
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(gainScale * 0.32, now + 0.0004);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.003);
       osc.connect(gain);
+      osc2.connect(g2);
       gain.connect(audioCtx.destination);
+      g2.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.016);
+      osc2.start(now);
+      osc.stop(now + 0.01);
+      osc2.stop(now + 0.006);
     } catch {}
   }
 
@@ -324,11 +334,11 @@
 
   // 5 Volvo showroom front studio profiles (real-world scale: XC90 > XC60 > S90·V90 > XC40 > S60·V60)
   const CAR_MODELS_META = [
-    { label: 'XC90',      short: 'XC90',    slug: '_xc90', padX: 112 },
-    { label: 'XC60',      short: 'XC60',    slug: '_xc60', padX: 115 },
-    { label: 'S90 · V90', short: 'S90·V90', slug: '',      padX: 115 },
-    { label: 'S60 · V60', short: 'S60·V60', slug: '_s60',  padX: 129 },
-    { label: 'XC40',      short: 'XC40',    slug: '_xc40', padX: 124 },
+    { label: 'XC90',      short: 'XC90',    slug: '_xc90', padX: 112, dimDy: 6,  webDy: 10 },
+    { label: 'XC60',      short: 'XC60',    slug: '_xc60', padX: 115, dimDy: 5,  webDy: 8 },
+    { label: 'S90 · V90', short: 'S90·V90', slug: '',      padX: 115, dimDy: 0,  webDy: 0 },
+    { label: 'S60 · V60', short: 'S60·V60', slug: '_s60',  padX: 129, dimDy: -5, webDy: -4 },
+    { label: 'XC40',      short: 'XC40',    slug: '_xc40', padX: 124, dimDy: 2,  webDy: 3 },
   ];
   const CAR_PAINTS_META = [
     { label: '오닉스 블랙',     short: '블랙',     slug: '',   swatch: '#181c24' },
@@ -810,7 +820,7 @@
       const below = a.group === 'tyres' || (a.group === 'doors' && (a.key === 'fl' || a.key === 'fr')) || alerts.some((o, j) => j !== idx && Math.abs(o.pt.x - a.pt.x) < 22 && a.pt.y - o.pt.y >= 0 && a.pt.y - o.pt.y < 16);
       return `<em class="lv-zb-tag lv-zb-tag-abs${below ? ' tag-below' : ''}" style="left:${a.pt.x.toFixed(1)}%;top:${a.pt.y.toFixed(1)}%;--zcol:${a.col};">${esc(a.label)}</em>`;
     }).join('')}</span>` : '';
-    return `<span class="lv-car-frame lv-front-studio">
+    return `<span class="lv-car-frame lv-front-studio" style="transform:translateY(${meta.webDy || 0}px);">
       <img class="lv-car-img" src="${carSrc}" alt="Volvo ${esc(meta.label)} 정면" draggable="false" />
       <img class="lv-lamps-img ${lampCls}" src="${lampSrc}" alt="" aria-hidden="true" draggable="false" />
       ${beaconsHtml}
@@ -1137,6 +1147,15 @@
   }
 
   function gaugeTextWidth(sizeIdx, str) {
+    if (/[^\x20-\x7E]/.test(str)) {
+      const cv = dimFrameCanvas || document.createElement('canvas');
+      const cx = cv.getContext('2d');
+      cx.save();
+      cx.font = '600 17.5px Pretendard, "Apple SD Gothic Neo", -apple-system, sans-serif';
+      const w = Math.ceil(cx.measureText(str).width);
+      cx.restore();
+      return w;
+    }
     const meta = dimAssets.fontMeta;
     if (!meta || !meta.fonts[sizeIdx]) return str.length * (sizeIdx === 0 ? 46 : sizeIdx === 1 ? 32 : 12);
     const cells = meta.fonts[sizeIdx].cells;
@@ -1150,6 +1169,15 @@
   }
 
   function drawGaugeText(ctx, sizeIdx, x, y, str, isGrey) {
+    if (/[^\x20-\x7E]/.test(str)) {
+      ctx.save();
+      ctx.fillStyle = isGrey ? '#b4bbc5' : '#ffffff';
+      ctx.font = '600 17.5px Pretendard, "Apple SD Gothic Neo", -apple-system, sans-serif';
+      ctx.textBaseline = 'top';
+      ctx.fillText(str, x, y + 6);
+      ctx.restore();
+      return;
+    }
     const meta = dimAssets.fontMeta;
     const sprite = isGrey ? dimAssets.spriteGrey : dimAssets.spriteWhite;
     if (!meta || !sprite || !meta.fonts[sizeIdx]) {
@@ -1514,8 +1542,10 @@
       const carW = s.isV200 ? 240 : (dimCal.carW + (carSz - 1) * 24);
       const carH = Math.round((carW * 450) / 640);
       const carX = Math.floor((640 - carW) / 2);
-      const carY = s.isV200 ? 34 : (dimCal.carY - (carSz - 1) * 8);
       const activeCarMeta = getCarModelMeta();
+      const dimDy = s.isV200 ? 0 : (activeCarMeta.dimDy || 0);
+      const carYBase = s.isV200 ? 34 : (dimCal.carY - (carSz - 1) * 8);
+      const carY = carYBase + dimDy;
       const activePaintMeta = getCarPaintMeta();
       let activeCarImg = dimAssets.cars[activeCarMeta.idx] || dimAssets.car;
       if (activePaintMeta.idx > 0) {
@@ -1531,13 +1561,13 @@
       if (activeCarImg) fctx.drawImage(activeCarImg, carX, carY, carW, carH);
 
       // Equidistant alignment from the actual solid car body edges (car.png pad 115/640 per side)
-      const cy = carY + carH / 2;
+      const cy = carYBase + carH / 2;
       const rangeStr = String(externalRangeKm);
       const econStr = externalAvgKmL.toFixed(1);
       const numSize = 1;
       const numY = Math.max(36, Math.round(cy - 48));
       const unitY = numY + 68;
-      const meanY = Math.min(300, carY + carH + 26);
+      const meanY = Math.min(300, carYBase + carH + 26);
       const lCol = Math.max(gaugeTextWidth(numSize, rangeStr), gaugeTextWidth(3, 'km left'));
       const rCol = Math.max(gaugeTextWidth(numSize, econStr), gaugeTextWidth(3, 'km/l'));
       const pad = Math.floor((carW * (activeCarMeta.padX || 115)) / 640);
@@ -1550,8 +1580,8 @@
       const maxRightCx = s.R - Math.ceil(rCol / 2);
       if (leftCx < minLeftCx) leftCx = minLeftCx;
       if (rightCx > maxRightCx) rightCx = maxRightCx;
-      let meanStr = `Average ${econStr} km/l at 28.7 km/h`;
-      if (gaugeTextWidth(3, meanStr) > s.R - s.L + 36) meanStr = `Average ${econStr} km/l`;
+      let meanStr = `평균 ${econStr} km/l · 28.7 km/h`;
+      if (gaugeTextWidth(3, meanStr) > s.R - s.L + 36) meanStr = `평균 ${econStr} km/l`;
 
       drawGaugeText(fctx, numSize, Math.round(leftCx - gaugeTextWidth(numSize, rangeStr) / 2), numY, rangeStr, false);
       drawGaugeText(fctx, 3, Math.round(leftCx - gaugeTextWidth(3, 'km left') / 2), unitY, 'km left', true);
@@ -1562,20 +1592,20 @@
       // Real-time door/window/tyre warning beacons on DIM center Volvo (matching Car.qml & gauge.c)
       const prof = FRONT_ZONE_PROFILES[activeCarMeta.idx] || FRONT_ZONE_PROFILES[0];
       const beaconKeys = [
-        ['doors', 'fl', '#f59e0b', "Driver's door open"],
-        ['doors', 'fr', '#f59e0b', "Passenger's door open"],
-        ['doors', 'rl', '#f59e0b', 'Rear left door open'],
-        ['doors', 'rr', '#f59e0b', 'Rear right door open'],
-        ['doors', 'trunk', '#f59e0b', 'Trunk open'],
-        ['windows', 'fl', '#38bdf8', 'Driver window open'],
-        ['windows', 'fr', '#38bdf8', 'Passenger window open'],
-        ['windows', 'rl', '#38bdf8', 'Rear left window open'],
-        ['windows', 'rr', '#38bdf8', 'Rear right window open'],
-        ['windows', 'sunroof', '#38bdf8', 'Sunroof open'],
-        ['tyres', 'fl', '#ef4444', 'Front left tyre'],
-        ['tyres', 'fr', '#ef4444', 'Front right tyre'],
-        ['tyres', 'rl', '#ef4444', 'Rear left tyre'],
-        ['tyres', 'rr', '#ef4444', 'Rear right tyre'],
+        ['doors', 'fl', '#f59e0b', '운전석 도어 열림'],
+        ['doors', 'fr', '#f59e0b', '조수석 도어 열림'],
+        ['doors', 'rl', '#f59e0b', '뒷좌석(좌) 도어 열림'],
+        ['doors', 'rr', '#f59e0b', '뒷좌석(우) 도어 열림'],
+        ['doors', 'trunk', '#f59e0b', '트렁크 열림'],
+        ['windows', 'fl', '#38bdf8', '운전석 창문 열림'],
+        ['windows', 'fr', '#38bdf8', '조수석 창문 열림'],
+        ['windows', 'rl', '#38bdf8', '뒷좌석(좌) 창문 열림'],
+        ['windows', 'rr', '#38bdf8', '뒷좌석(우) 창문 열림'],
+        ['windows', 'sunroof', '#38bdf8', '선루프 열림'],
+        ['tyres', 'fl', '#ef4444', '전방 좌측 타이어 점검'],
+        ['tyres', 'fr', '#ef4444', '전방 우측 타이어 점검'],
+        ['tyres', 'rl', '#ef4444', '후방 좌측 타이어 점검'],
+        ['tyres', 'rr', '#ef4444', '후방 우측 타이어 점검'],
       ];
       const beaconCoords = beaconKeys.map(([g, k, col, msg]) => {
         const pt = prof[`${g}:${k}`] || [50, 50];
@@ -1599,11 +1629,22 @@
       if (activeBeacons.length > 0) {
         const doorCnt = activeBeacons.filter(b => b[0] === 'doors').length;
         const winCnt = activeBeacons.filter(b => b[0] === 'windows').length;
-        const warnTxt = doorCnt > 1 ? `${doorCnt} doors open` : activeBeacons[0][5];
+        const tyreCnt = activeBeacons.filter(b => b[0] === 'tyres').length;
+        const warnTxt = doorCnt > 1 ? `도어 ${doorCnt}곳 열림`
+          : doorCnt === 0 && winCnt > 1 ? `창문 ${winCnt}곳 열림`
+          : doorCnt === 0 && winCnt === 0 && tyreCnt > 1 ? `타이어 ${tyreCnt}곳 점검`
+          : activeBeacons[0][5];
         const warnCol = doorCnt > 0 ? '#f59e0b' : winCnt > 0 ? '#38bdf8' : '#ef4444';
         const wy = Math.min(344, meanY + 34);
         const ww = gaugeTextWidth(3, warnTxt);
         fctx.fillStyle = warnCol;
+        fctx.beginPath(); fctx.arc(Math.floor((640 - ww) / 2) - 10, wy + 12, 5, 0, Math.PI * 2); fctx.fill();
+        drawGaugeText(fctx, 3, Math.floor((640 - ww) / 2) + 6, wy, warnTxt, false);
+      } else if (externalRangeKm < 80) {
+        const warnTxt = '연료 부족';
+        const wy = Math.min(344, meanY + 34);
+        const ww = gaugeTextWidth(3, warnTxt);
+        fctx.fillStyle = '#f59e0b';
         fctx.beginPath(); fctx.arc(Math.floor((640 - ww) / 2) - 10, wy + 12, 5, 0, Math.PI * 2); fctx.fill();
         drawGaugeText(fctx, 3, Math.floor((640 - ww) / 2) + 6, wy, warnTxt, false);
       }
