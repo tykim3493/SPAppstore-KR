@@ -137,6 +137,13 @@ def load_disabled_ids():
         return set()
 
 
+def _ver_key(ver_str):
+    parts = []
+    for tok in str(ver_str or "").replace("-", ".").split("."):
+        parts.append((0, int(tok)) if tok.isdigit() else (1, tok))
+    return tuple(parts)
+
+
 def read_kd_meta_from_conf():
     conf_path = os.path.join(os.path.dirname(REPO), "apps", "korea-drive", "app.conf")
     ver, code, name = None, None, "Sensus Play"
@@ -159,6 +166,7 @@ def read_kd_meta_from_conf():
 def ensure_local_korea_drive(index):
     """Ensure local built Sensus Play zip is registered dynamically in spappstore.json."""
     existing = next((a for a in index.get("apps", []) if normalize_id(a.get("id")) == "0X000000EC"), None)
+    existing30 = next((a for a in index.get("apps", []) if normalize_id(a.get("id")) == "0X4F4900EC"), None)
     conf_ver, conf_code, conf_name = read_kd_meta_from_conf()
 
     pkg_name = None
@@ -174,7 +182,10 @@ def ensure_local_korea_drive(index):
         ver = str(existing.get("version", "1.0.0"))
         code = int(existing.get("versionCode", 1))
     else:
-        cands = sorted(f for f in os.listdir(PKGS_DIR) if f.startswith("0x000000EC-") and f.endswith(".zip"))
+        cands = sorted(
+            (f for f in os.listdir(PKGS_DIR) if f.startswith("0x000000EC-") and f.endswith(".zip")),
+            key=lambda f: _ver_key(f[len("0x000000EC-"):-len(".zip")]),
+        )
         if not cands:
             return False
         pkg_name = cands[-1]
@@ -202,12 +213,13 @@ def ensure_local_korea_drive(index):
     apps.insert(0, entry)
 
     # Also register Sensus Play (IHU 3.0) if built and packaged
-    cands30 = sorted(f for f in os.listdir(PKGS_DIR) if f.startswith("0x4F4900EC-") and f.endswith(".zip"))
-    if cands30:
-        pkg30 = cands30[-1]
-        ver30 = pkg30[len("0x4F4900EC-"):-len(".zip")]
+    cands30 = sorted(
+        (f for f in os.listdir(PKGS_DIR) if f.startswith("0x4F4900EC-") and f.endswith(".zip")),
+        key=lambda f: _ver_key(f[len("0x4F4900EC-"):-len(".zip")]),
+    )
+    if cands30 or (existing30 and existing30.get("url") and os.path.isfile(os.path.join(REPO, existing30["url"]))):
         conf30_path = os.path.join(os.path.dirname(REPO), "apps", "korea-drive", "ihu30", "app.conf")
-        code30, name30 = 1, "Sensus Play (IHU 3.0)"
+        conf30_ver, conf30_code, name30 = None, None, "Sensus Play (IHU 3.0)"
         if os.path.isfile(conf30_path):
             with open(conf30_path, encoding="utf-8", errors="replace") as f:
                 for line in f:
@@ -215,10 +227,28 @@ def ensure_local_korea_drive(index):
                     if "=" not in s:
                         continue
                     k, v = [p.strip() for p in s.split("=", 1)]
-                    if k == "Version" and v.isdigit():
-                        code30 = int(v)
+                    if k == "VersionName":
+                        conf30_ver = v
+                    elif k == "Version" and v.isdigit():
+                        conf30_code = int(v)
                     elif k == "ApplicationName" and v:
                         name30 = v
+        elif existing30 and existing30.get("name"):
+            name30 = existing30["name"]
+
+        if conf30_ver and os.path.isfile(os.path.join(PKGS_DIR, f"0x4F4900EC-{conf30_ver}.zip")):
+            pkg30 = f"0x4F4900EC-{conf30_ver}.zip"
+            ver30 = conf30_ver
+            code30 = conf30_code or (int(existing30.get("versionCode", 1)) if existing30 else 1)
+        elif existing30 and existing30.get("url") and os.path.isfile(os.path.join(REPO, existing30["url"])):
+            pkg30 = os.path.basename(existing30["url"])
+            ver30 = str(existing30.get("version", "1.0.0"))
+            code30 = int(existing30.get("versionCode", 1))
+        else:
+            pkg30 = cands30[-1]
+            ver30 = pkg30[len("0x4F4900EC-"):-len(".zip")]
+            code30 = int(existing30.get("versionCode", 1)) if existing30 else 1
+
         p30 = os.path.join(PKGS_DIR, pkg30)
         entry30 = {
             "id": "0x4F4900EC",
@@ -404,7 +434,18 @@ def main():
             sys.exit(1)
 
     now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
-    store_rel = {} if "--skip-network" in sys.argv else check_latest_store_release()
+    if "--skip-network" in sys.argv:
+        store_rel = {}
+        if os.path.isfile(CATALOG_PATH):
+            try:
+                with open(CATALOG_PATH, encoding="utf-8") as f:
+                    prev_cat = json.load(f)
+                if isinstance(prev_cat.get("upstreamStoreRelease"), dict) and prev_cat["upstreamStoreRelease"]:
+                    store_rel = prev_cat["upstreamStoreRelease"]
+            except Exception:
+                store_rel = {}
+    else:
+        store_rel = check_latest_store_release()
     catalog = {
         "repo": "tykim3493/SPAppstore-KR",
         "name": index["name"],

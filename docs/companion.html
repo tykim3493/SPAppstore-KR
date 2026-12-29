@@ -396,7 +396,7 @@
   <script>
     (function () {
       const qs = new URLSearchParams(location.search);
-      let pairCode = (qs.get('pair') || '').toUpperCase().trim();
+      let pairCode = (qs.get('pair') || qs.get('p') || '').toUpperCase().trim();
       let currentFuelCheapest = null;
       const cloudBc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sensus-play-cloud') : null;
 
@@ -404,6 +404,7 @@
       if (pairCode) pairInput.value = pairCode;
 
       // 5 Volvo showroom front studio profiles (Korean LHD: driver/left side = right side of image)
+      const PAINT_NAMES = ['오닉스 블랙', '크리스탈 화이트', '실버 던', '플래티넘 그레이', '데님 블루'];
       const MODEL_META = [
         { label: 'XC90',      slug: '_xc90' },
         { label: 'XC60',      slug: '_xc60' },
@@ -412,24 +413,54 @@
         { label: 'XC40',      slug: '_xc40' },
       ];
       const FRONT_PROFILES = [
-        { 'doors:fl':[82.3,34.7], 'doors:fr':[17.7,34.7], 'doors:rl':[81.0,20.6], 'doors:rr':[19.0,20.6], 'doors:trunk':[50.0,5.6],
-          'windows:fl':[71.2,22.6], 'windows:fr':[28.8,22.6], 'windows:rl':[69.8,14.9], 'windows:rr':[30.2,14.9], 'windows:sunroof':[50.0,11.4],
-          'tyres:fl':[74.0,72.0], 'tyres:fr':[26.0,72.0], 'tyres:rl':[74.0,67.6], 'tyres:rr':[26.0,67.6] },
-        { 'doors:fl':[83.6,35.3], 'doors:fr':[16.5,35.3], 'doors:rl':[82.3,21.6], 'doors:rr':[17.9,21.6], 'doors:trunk':[50.1,6.9],
-          'windows:fl':[72.1,23.5], 'windows:fr':[28.0,23.5], 'windows:rl':[70.6,16.0], 'windows:rr':[29.6,16.0], 'windows:sunroof':[50.1,12.6],
-          'tyres:fl':[75.0,72.0], 'tyres:fr':[25.2,72.0], 'tyres:rl':[75.0,67.6], 'tyres:rr':[25.2,67.6] },
+        { 'doors:fl':[84.1,35.6], 'doors:fr':[15.9,35.6], 'doors:rl':[82.8,20.6], 'doors:rr':[17.2,20.6], 'doors:trunk':[50.0,4.7],
+          'windows:fl':[72.4,22.7], 'windows:fr':[27.6,22.7], 'windows:rl':[70.9,14.7], 'windows:rr':[29.1,14.7], 'windows:sunroof':[50.0,11.0],
+          'tyres:fl':[75.4,75.1], 'tyres:fr':[24.6,75.1], 'tyres:rl':[75.4,70.7], 'tyres:rr':[24.6,70.7] },
+        { 'doors:fl':[83.8,36.2], 'doors:fr':[16.4,36.2], 'doors:rl':[82.4,22.4], 'doors:rr':[17.7,22.4], 'doors:trunk':[50.1,7.6],
+          'windows:fl':[72.2,24.3], 'windows:fr':[27.9,24.3], 'windows:rl':[70.7,16.8], 'windows:rr':[29.5,16.8], 'windows:sunroof':[50.1,13.3],
+          'tyres:fl':[75.1,73.1], 'tyres:fr':[25.0,73.1], 'tyres:rl':[75.1,68.7], 'tyres:rr':[25.0,68.7] },
         { 'doors:fl':[84.0,48.0], 'doors:fr':[16.0,48.0], 'doors:rl':[84.0,36.0], 'doors:rr':[16.0,36.0], 'doors:trunk':[50.0,9.5],
           'windows:fl':[76.0,22.0], 'windows:fr':[24.0,22.0], 'windows:rl':[76.0,16.5], 'windows:rr':[24.0,16.5], 'windows:sunroof':[50.0,12.0],
           'tyres:fl':[78.0,70.0], 'tyres:fr':[22.0,70.0], 'tyres:rl':[78.0,66.0], 'tyres:rr':[22.0,66.0] },
-        { 'doors:fl':[83.6,41.6], 'doors:fr':[16.4,41.6], 'doors:rl':[82.3,29.6], 'doors:rr':[17.7,29.6], 'doors:trunk':[50.0,14.2],
-          'windows:fl':[72.1,28.9], 'windows:fr':[27.9,28.9], 'windows:rl':[70.6,22.2], 'windows:rr':[29.4,22.2], 'windows:sunroof':[50.0,19.1],
-          'tyres:fl':[75.0,72.0], 'tyres:fr':[25.0,72.0], 'tyres:rl':[75.0,67.6], 'tyres:rr':[25.0,67.6] },
-        { 'doors:fl':[83.6,37.1], 'doors:fr':[16.4,37.1], 'doors:rl':[82.3,23.6], 'doors:rr':[17.7,23.6], 'doors:trunk':[50.0,7.8],
-          'windows:fl':[72.1,24.2], 'windows:fr':[27.9,24.2], 'windows:rl':[70.6,16.8], 'windows:rr':[29.4,16.8], 'windows:sunroof':[50.0,13.4],
-          'tyres:fl':[75.0,72.0], 'tyres:fr':[25.0,72.0], 'tyres:rl':[75.0,67.6], 'tyres:rr':[25.0,67.6] },
+        { 'doors:fl':[81.3,43.3], 'doors:fr':[18.7,43.3], 'doors:rl':[80.1,32.4], 'doors:rr':[19.9,32.4], 'doors:trunk':[50.0,18.4],
+          'windows:fl':[70.6,32.0], 'windows:fr':[29.4,32.0], 'windows:rl':[69.2,25.7], 'windows:rr':[30.8,25.7], 'windows:sunroof':[50.0,22.9],
+          'tyres:fl':[73.3,72.0], 'tyres:fr':[26.7,72.0], 'tyres:rl':[73.3,67.6], 'tyres:rr':[26.7,67.6] },
+        { 'doors:fl':[82.2,38.9], 'doors:fr':[17.8,38.9], 'doors:rl':[80.9,26.1], 'doors:rr':[19.1,26.1], 'doors:trunk':[50.0,11.1],
+          'windows:fl':[71.1,26.7], 'windows:fr':[28.9,26.7], 'windows:rl':[69.7,19.6], 'windows:rr':[30.3,19.6], 'windows:sunroof':[50.0,16.4],
+          'tyres:fl':[73.9,72.4], 'tyres:fr':[26.1,72.4], 'tyres:rl':[73.9,68.0], 'tyres:rr':[26.1,68.0] },
       ];
+      function maskToZones(mask) {
+        const z = { doors: {}, windows: {}, tyres: {} };
+        const openList = [];
+        const bits = [
+          ['doors', 'fl', '운전석 문'], ['doors', 'fr', '조수석 문'], ['doors', 'rl', '2열 좌측'], ['doors', 'rr', '2열 우측'], ['doors', 'trunk', '트렁크'],
+          ['windows', 'fl', '운전석 창'], ['windows', 'fr', '조수석 창'], ['windows', 'rl', '2열 좌 창'], ['windows', 'rr', '2열 우 창'], ['windows', 'sunroof', '선루프'],
+          ['tyres', 'fl', '전방 좌 타이어'], ['tyres', 'fr', '전방 우 타이어'], ['tyres', 'rl', '후방 좌 타이어'], ['tyres', 'rr', '후방 우 타이어'],
+        ];
+        bits.forEach(([g, k, label], i) => {
+          if (mask & (1 << i)) { z[g][k] = true; openList.push(label); }
+        });
+        return { zones: z, openList };
+      }
 
       function decodeEmbeddedSnapshot() {
+        const d = qs.get('d');
+        if (d) {
+          const parts = d.split('.');
+          if (parts.length >= 7) {
+            const carModel = Math.max(0, Math.min(4, parseInt(parts[0], 10) || 0));
+            const carPaint = Math.max(0, Math.min(4, parseInt(parts[1], 10) || 0));
+            const rangeKm = parseInt(parts[2], 10) || 482;
+            const avgKmL = (parseInt(parts[3], 10) || 114) / 10;
+            const mask = parseInt(parts[4], 16) || 0;
+            const openCnt = parseInt(parts[5], 10) || 0;
+            let placeName = '서울';
+            try { placeName = decodeURIComponent(parts.slice(6).join('.')); } catch {}
+            const dec = maskToZones(mask);
+            const openList = dec.openList.length ? dec.openList : (openCnt > 0 ? [`${openCnt}곳 확인 필요`] : []);
+            return { carModel, carPaint, rangeKm, avgKmL, placeName, zones: dec.zones, openList, allShut: openList.length === 0 };
+          }
+        }
         const s = qs.get('s');
         if (!s) return null;
         try {
@@ -477,14 +508,18 @@
 
       function renderSnapshot(snap, fuelSummary, hasBackup, backupAt, pendingCount) {
         const m = (typeof snap.carModel === 'number' && snap.carModel >= 0 && snap.carModel <= 4) ? Math.floor(snap.carModel) : 0;
+        const p = (typeof snap.carPaint === 'number' && snap.carPaint >= 0 && snap.carPaint <= 4) ? Math.floor(snap.carPaint) : 0;
         const meta = MODEL_META[m] || MODEL_META[0];
+        const paintSlug = p > 0 ? `_p${p}` : '';
         const titleEl = document.getElementById('remoteCarTitle');
+        const subEl = document.querySelector('.car-sub');
         const carImgEl = document.getElementById('remoteCarImg');
         const lampImgEl = document.getElementById('remoteLampsImg');
         if (titleEl) titleEl.textContent = `내 볼보 ${meta.label}`;
+        if (subEl) subEl.textContent = `공식 채널 인증 · ${PAINT_NAMES[p] || PAINT_NAMES[0]}`;
         if (carImgEl) {
-          carImgEl.src = `./assets/car${meta.slug}.png`;
-          carImgEl.alt = `Volvo ${meta.label} 정면`;
+          carImgEl.src = `./assets/car${meta.slug}${paintSlug}.png`;
+          carImgEl.alt = `Volvo ${meta.label} ${PAINT_NAMES[p] || ''} 정면`;
         }
         if (lampImgEl) lampImgEl.src = `./assets/lamps${meta.slug}.png`;
         const openList = Array.isArray(snap.openList) ? snap.openList : [];

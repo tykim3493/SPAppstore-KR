@@ -281,11 +281,11 @@
       base[i][6] = i % 2 === 0 ? 1 : 0; isFn[i][6] = 1;
     }
 
-    // Alignment patterns
+    // Alignment patterns (skip only the 3 corners occupied by finder patterns)
     for (let i = 0; i < aligns.length; i++) {
       for (let j = 0; j < aligns.length; j++) {
         const r = aligns[i], c = aligns[j];
-        if (isFn[r][c]) continue;
+        if ((i === 0 && j === 0) || (i === 0 && j === aligns.length - 1) || (i === aligns.length - 1 && j === 0)) continue;
         setAlignment(base, isFn, r, c);
       }
     }
@@ -338,7 +338,7 @@
 
   function toSvg(text, opts) {
     const o = opts || {};
-    const margin = o.margin !== undefined ? o.margin : 3;
+    const margin = o.margin !== undefined ? o.margin : 4;
     const fg = o.fg || '#0f172a';
     const bg = o.bg || '#ffffff';
     const mat = buildQr(text);

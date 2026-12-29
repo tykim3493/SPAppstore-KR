@@ -234,6 +234,7 @@
         dimCarSize: (r.dimCarSize >= 0 && r.dimCarSize <= 2) ? Number(r.dimCarSize) : 1,
         dimBg: (r.dimBg >= 0 && r.dimBg <= 4) ? Number(r.dimBg) : 0, // 0: 기본, 1: 블랙, 2: 미드나잇, 3: 앰버, 4: 이미지
         carModel: (typeof r.carModel === 'number' && r.carModel >= 0 && r.carModel <= 4) ? Math.floor(r.carModel) : 0,
+        carPaint: (typeof r.carPaint === 'number' && r.carPaint >= 0 && r.carPaint <= 4) ? Math.floor(r.carPaint) : 0,
         dimGauge: r.dimGauge !== false,
         navProvider: NAV_PROVIDERS[r.navProvider] ? r.navProvider : 'tmap',
         musicProvider: MUSIC_PROVIDERS[r.musicProvider] ? r.musicProvider : 'melon',
@@ -245,7 +246,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimOffsetX: 0, dimCarSize: 1, dimBg: 0, carModel: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimOffsetX: 0, dimCarSize: 1, dimBg: 0, carModel: 0, carPaint: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -321,39 +322,60 @@
     return list;
   }
 
-  // 5 Volvo showroom front studio profiles (0: XC90, 1: XC60, 2: S90·V90, 3: S60·V60, 4: XC40)
+  // 5 Volvo showroom front studio profiles (real-world scale: XC90 > XC60 > S90·V90 > XC40 > S60·V60)
   const CAR_MODELS_META = [
-    { label: 'XC90',      short: 'XC90',    slug: '_xc90' },
-    { label: 'XC60',      short: 'XC60',    slug: '_xc60' },
-    { label: 'S90 · V90', short: 'S90·V90', slug: '' },
-    { label: 'S60 · V60', short: 'S60·V60', slug: '_s60' },
-    { label: 'XC40',      short: 'XC40',    slug: '_xc40' },
+    { label: 'XC90',      short: 'XC90',    slug: '_xc90', padX: 112 },
+    { label: 'XC60',      short: 'XC60',    slug: '_xc60', padX: 115 },
+    { label: 'S90 · V90', short: 'S90·V90', slug: '',      padX: 115 },
+    { label: 'S60 · V60', short: 'S60·V60', slug: '_s60',  padX: 129 },
+    { label: 'XC40',      short: 'XC40',    slug: '_xc40', padX: 124 },
+  ];
+  const CAR_PAINTS_META = [
+    { label: '오닉스 블랙',     short: '블랙',     slug: '',   swatch: '#181c24' },
+    { label: '크리스탈 화이트', short: '화이트',   slug: '_p1', swatch: '#eef1f5' },
+    { label: '실버 던',         short: '실버',     slug: '_p2', swatch: '#b8c0c9' },
+    { label: '플래티넘 그레이', short: '그레이',   slug: '_p3', swatch: '#596069' },
+    { label: '데님 블루',       short: '데님 블루', slug: '_p4', swatch: '#283f59' },
   ];
   const FRONT_ZONE_PROFILES = [
     // 0: XC90
-    { 'doors:fl':[82.3,34.7], 'doors:fr':[17.7,34.7], 'doors:rl':[81.0,20.6], 'doors:rr':[19.0,20.6], 'doors:trunk':[50.0,5.6],
-      'windows:fl':[71.2,22.6], 'windows:fr':[28.8,22.6], 'windows:rl':[69.8,14.9], 'windows:rr':[30.2,14.9], 'windows:sunroof':[50.0,11.4],
-      'tyres:fl':[74.0,72.0], 'tyres:fr':[26.0,72.0], 'tyres:rl':[74.0,67.6], 'tyres:rr':[26.0,67.6] },
+    { 'doors:fl':[84.1,35.6], 'doors:fr':[15.9,35.6], 'doors:rl':[82.8,20.6], 'doors:rr':[17.2,20.6], 'doors:trunk':[50.0,4.7],
+      'windows:fl':[72.4,22.7], 'windows:fr':[27.6,22.7], 'windows:rl':[70.9,14.7], 'windows:rr':[29.1,14.7], 'windows:sunroof':[50.0,11.0],
+      'tyres:fl':[75.4,75.1], 'tyres:fr':[24.6,75.1], 'tyres:rl':[75.4,70.7], 'tyres:rr':[24.6,70.7] },
     // 1: XC60
-    { 'doors:fl':[83.6,35.3], 'doors:fr':[16.5,35.3], 'doors:rl':[82.3,21.6], 'doors:rr':[17.9,21.6], 'doors:trunk':[50.1,6.9],
-      'windows:fl':[72.1,23.5], 'windows:fr':[28.0,23.5], 'windows:rl':[70.6,16.0], 'windows:rr':[29.6,16.0], 'windows:sunroof':[50.1,12.6],
-      'tyres:fl':[75.0,72.0], 'tyres:fr':[25.2,72.0], 'tyres:rl':[75.0,67.6], 'tyres:rr':[25.2,67.6] },
+    { 'doors:fl':[83.8,36.2], 'doors:fr':[16.4,36.2], 'doors:rl':[82.4,22.4], 'doors:rr':[17.7,22.4], 'doors:trunk':[50.1,7.6],
+      'windows:fl':[72.2,24.3], 'windows:fr':[27.9,24.3], 'windows:rl':[70.7,16.8], 'windows:rr':[29.5,16.8], 'windows:sunroof':[50.1,13.3],
+      'tyres:fl':[75.1,73.1], 'tyres:fr':[25.0,73.1], 'tyres:rl':[75.1,68.7], 'tyres:rr':[25.0,68.7] },
     // 2: S90 / V90
     { 'doors:fl':[84.0,48.0], 'doors:fr':[16.0,48.0], 'doors:rl':[84.0,36.0], 'doors:rr':[16.0,36.0], 'doors:trunk':[50.0,9.5],
       'windows:fl':[76.0,22.0], 'windows:fr':[24.0,22.0], 'windows:rl':[76.0,16.5], 'windows:rr':[24.0,16.5], 'windows:sunroof':[50.0,12.0],
       'tyres:fl':[78.0,70.0], 'tyres:fr':[22.0,70.0], 'tyres:rl':[78.0,66.0], 'tyres:rr':[22.0,66.0] },
     // 3: S60 / V60
-    { 'doors:fl':[83.6,41.6], 'doors:fr':[16.4,41.6], 'doors:rl':[82.3,29.6], 'doors:rr':[17.7,29.6], 'doors:trunk':[50.0,14.2],
-      'windows:fl':[72.1,28.9], 'windows:fr':[27.9,28.9], 'windows:rl':[70.6,22.2], 'windows:rr':[29.4,22.2], 'windows:sunroof':[50.0,19.1],
-      'tyres:fl':[75.0,72.0], 'tyres:fr':[25.0,72.0], 'tyres:rl':[75.0,67.6], 'tyres:rr':[25.0,67.6] },
+    { 'doors:fl':[81.3,43.3], 'doors:fr':[18.7,43.3], 'doors:rl':[80.1,32.4], 'doors:rr':[19.9,32.4], 'doors:trunk':[50.0,18.4],
+      'windows:fl':[70.6,32.0], 'windows:fr':[29.4,32.0], 'windows:rl':[69.2,25.7], 'windows:rr':[30.8,25.7], 'windows:sunroof':[50.0,22.9],
+      'tyres:fl':[73.3,72.0], 'tyres:fr':[26.7,72.0], 'tyres:rl':[73.3,67.6], 'tyres:rr':[26.7,67.6] },
     // 4: XC40
-    { 'doors:fl':[83.6,37.1], 'doors:fr':[16.4,37.1], 'doors:rl':[82.3,23.6], 'doors:rr':[17.7,23.6], 'doors:trunk':[50.0,7.8],
-      'windows:fl':[72.1,24.2], 'windows:fr':[27.9,24.2], 'windows:rl':[70.6,16.8], 'windows:rr':[29.4,16.8], 'windows:sunroof':[50.0,13.4],
-      'tyres:fl':[75.0,72.0], 'tyres:fr':[25.0,72.0], 'tyres:rl':[75.0,67.6], 'tyres:rr':[25.0,67.6] },
+    { 'doors:fl':[82.2,38.9], 'doors:fr':[17.8,38.9], 'doors:rl':[80.9,26.1], 'doors:rr':[19.1,26.1], 'doors:trunk':[50.0,11.1],
+      'windows:fl':[71.1,26.7], 'windows:fr':[28.9,26.7], 'windows:rl':[69.7,19.6], 'windows:rr':[30.3,19.6], 'windows:sunroof':[50.0,16.4],
+      'tyres:fl':[73.9,72.4], 'tyres:fr':[26.1,72.4], 'tyres:rl':[73.9,68.0], 'tyres:rr':[26.1,68.0] },
   ];
   function getCarModelMeta() {
     const idx = (typeof prefs.carModel === 'number' && CAR_MODELS_META[prefs.carModel]) ? prefs.carModel : 0;
     return { idx, ...CAR_MODELS_META[idx] };
+  }
+  function getCarPaintMeta() {
+    const idx = (typeof prefs.carPaint === 'number' && CAR_PAINTS_META[prefs.carPaint]) ? prefs.carPaint : 0;
+    return { idx, ...CAR_PAINTS_META[idx] };
+  }
+  function getZoneMask14() {
+    const order = [
+      ['doors', 'fl'], ['doors', 'fr'], ['doors', 'rl'], ['doors', 'rr'], ['doors', 'trunk'],
+      ['windows', 'fl'], ['windows', 'fr'], ['windows', 'rl'], ['windows', 'rr'], ['windows', 'sunroof'],
+      ['tyres', 'fl'], ['tyres', 'fr'], ['tyres', 'rl'], ['tyres', 'rr'],
+    ];
+    let mask = 0;
+    order.forEach(([g, k], i) => { if (carZones[g] && carZones[g][k]) mask |= (1 << i); });
+    return mask;
   }
   function getFrontZonePos(group, key) {
     const idx = getCarModelMeta().idx;
@@ -457,11 +479,14 @@
 
   function getCompanionUrl() {
     const pair = cloudState.pairCode || fallbackPairCode(getOrCreateDeviceId());
-    const s = buildEmbeddedSnapshotParam();
+    const c = getCity();
+    const alerts = getActiveCarAlerts();
+    const avg10 = Math.round(externalAvgKmL * 10);
+    const d = `${getCarModelMeta().idx}.${getCarPaintMeta().idx}.${externalRangeKm}.${avg10}.${getZoneMask14().toString(16)}.${alerts.length}.${encodeURIComponent(c.name.slice(0, 8))}`;
     const base = (location.protocol === 'http:' || location.protocol === 'https:')
       ? new URL('./companion.html', location.href).href
       : 'https://tykim3493.github.io/SPAppstore-KR/companion.html';
-    return `${base}?pair=${encodeURIComponent(pair)}&s=${encodeURIComponent(s)}`;
+    return `${base}?p=${encodeURIComponent(pair)}&d=${d}`;
   }
 
   async function cloudRegister() {
@@ -536,6 +561,7 @@
     const alerts = getActiveCarAlerts();
     const snap = {
       carModel: getCarModelMeta().idx,
+      carPaint: getCarPaintMeta().idx,
       rangeKm: externalRangeKm,
       avgKmL: externalAvgKmL,
       placeName: c.name,
@@ -544,7 +570,7 @@
       zones: JSON.parse(JSON.stringify(carZones)),
       openList: alerts.map(a => a.label),
       allShut: alerts.length === 0,
-      version: '2.2.2',
+      version: '2.2.3',
     };
     if (cloudBc) {
       try {
@@ -770,7 +796,8 @@
   // Original Volvo front studio render (car.png / car-day.png + lamps.png welcome + unified alert beacons)
   function renderVehicleHtml(isDay, lightsOn, showBeacons = true) {
     const meta = getCarModelMeta();
-    const carSrc = `./assets/car${meta.slug}${isDay ? '-day' : ''}.png`;
+    const paint = getCarPaintMeta();
+    const carSrc = `./assets/car${meta.slug}${paint.slug}${isDay ? '-day' : ''}.png`;
     const lampSrc = `./assets/lamps${meta.slug}.png`;
     const lampCls = lightsOn ? 'lit' : '';
     const alerts = showBeacons ? getActiveCarAlerts().map(a => ({ ...a, pt: getFrontZonePos(a.group, a.key) })) : [];
@@ -1059,6 +1086,7 @@
     wall: null,
     car: null,
     cars: [null, null, null, null, null],
+    paintCache: {},
     customBg: null,
     fontMeta: null,
     spriteWhite: null,
@@ -1482,7 +1510,18 @@
       const carX = Math.floor((640 - carW) / 2);
       const carY = s.isV200 ? 34 : (dimCal.carY - (carSz - 1) * 8);
       const activeCarMeta = getCarModelMeta();
-      const activeCarImg = dimAssets.cars[activeCarMeta.idx] || dimAssets.car;
+      const activePaintMeta = getCarPaintMeta();
+      let activeCarImg = dimAssets.cars[activeCarMeta.idx] || dimAssets.car;
+      if (activePaintMeta.idx > 0) {
+        const key = `${activeCarMeta.idx}_p${activePaintMeta.idx}`;
+        if (!dimAssets.paintCache[key]) {
+          const im = new Image();
+          im.onload = () => { dimAssets.paintCache[key] = im; renderDimCluster(); };
+          im.src = `./assets/car${activeCarMeta.slug}${activePaintMeta.slug}.png`;
+          dimAssets.paintCache[key] = 'loading';
+        }
+        if (dimAssets.paintCache[key] && dimAssets.paintCache[key] !== 'loading') activeCarImg = dimAssets.paintCache[key];
+      }
       if (activeCarImg) fctx.drawImage(activeCarImg, carX, carY, carW, carH);
 
       // Equidistant alignment from the actual solid car body edges (car.png pad 115/640 per side)
@@ -1495,7 +1534,7 @@
       const meanY = Math.min(300, carY + carH + 26);
       const lCol = Math.max(gaugeTextWidth(numSize, rangeStr), gaugeTextWidth(3, 'km left'));
       const rCol = Math.max(gaugeTextWidth(numSize, econStr), gaugeTextWidth(3, 'km/l'));
-      const pad = Math.floor((carW * 115) / 640);
+      const pad = Math.floor((carW * (activeCarMeta.padX || 115)) / 640);
       const bodyL = carX + pad;
       const bodyR = carX + carW - pad;
       const gap = 16;
@@ -2037,7 +2076,7 @@
     const pair = cloudState.pairCode || fallbackPairCode(getOrCreateDeviceId());
     const url = getCompanionUrl();
     const qrSvg = window.SensusQR
-      ? window.SensusQR.toSvg(url, { margin: 2, fg: '#0f172a', bg: '#ffffff' })
+      ? window.SensusQR.toSvg(url, { margin: 4, fg: '#0f172a', bg: '#ffffff' })
       : '';
     return `<div class="lv-subpage lv-cloud-page">
       ${subHead('스마트폰 QR · 백업', 'car')}
@@ -2375,11 +2414,18 @@
     } else {
       const c = getCity();
       const cm = getCarModelMeta();
+      const cp = getCarPaintMeta();
       body = `<div class="lv-panel">
-        <div class="lv-row" style="padding:10px 12px;gap:6px">
+        <div class="lv-row" style="padding:8px 12px;gap:5px">
           <div class="lv-row-title">내 차량 모델 <small>홈 · 계기판 · 리모트 연동</small></div>
           <div class="lv-seg">
             ${CAR_MODELS_META.map((m, i) => `<button type="button" class="${cm.idx === i ? 'active' : ''}" data-car-model="${i}">${m.short}</button>`).join('')}
+          </div>
+        </div>
+        <div class="lv-row" style="padding:8px 12px;gap:5px">
+          <div class="lv-row-title">차량 외장 색상 <small>${esc(cp.label)}</small></div>
+          <div class="lv-seg">
+            ${CAR_PAINTS_META.map((p, i) => `<button type="button" class="${cp.idx === i ? 'active' : ''}" data-car-paint="${i}"><i style="display:inline-block;width:9px;height:9px;border-radius:99px;background:${p.swatch};border:1px solid rgba(255,255,255,.35);margin-right:4px;vertical-align:-1px;"></i>${p.short}</button>`).join('')}
           </div>
         </div>
         <div class="lv-row lv-row-inline">
@@ -2395,7 +2441,7 @@
           <button class="lv-btn-sm primary" data-go-page="cloud">열기</button>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.2.2</span></div>
+          <div class="lv-row-info"><strong>배포 채널 인증</strong><span>tykim3493/SPAppstore-KR · v2.2.3</span></div>
           <span class="lv-status-badge">공식</span>
         </div>
       </div>`;
@@ -2987,6 +3033,15 @@
     vp.querySelectorAll('[data-car-model]').forEach(el => {
       el.onclick = () => {
         prefs.carModel = Number(el.dataset.carModel);
+        savePrefs();
+        cloudPushSnapshot();
+        syncScreens();
+        renderViewport();
+      };
+    });
+    vp.querySelectorAll('[data-car-paint]').forEach(el => {
+      el.onclick = () => {
+        prefs.carPaint = Number(el.dataset.carPaint);
         savePrefs();
         cloudPushSnapshot();
         syncScreens();
