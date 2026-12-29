@@ -1,7 +1,7 @@
 {
   "repo": "tykim3493/SPAppstore-KR",
   "name": "OpenIHU Korea (SPAppstore-KR)",
-  "syncedAtKst": "2026-12-29 07:28 KST",
+  "syncedAtKst": "2026-12-29 10:48 KST",
   "updatedAppsCount": 0,
   "upstreamStoreRelease": {
     "tag": "1.6.0",
@@ -24,7 +24,7 @@
       "size": 2891886,
       "sha256Short": "14f6cb198dfd",
       "url": "packages/0x000000EC-2.1.4.zip",
-      "icon": "images/0x000000EC.png"
+      "icon": "images/korea-drive.png"
     },
     {
       "id": "0x000000DA",
