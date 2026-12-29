@@ -258,19 +258,37 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .app-name { display: block; font-weight: 700; color: var(--ink); white-space: nowrap; }
 
-    /* Compat summary table (matches catalog hairline style) */
+    /* Compat & Wireless summary tables (match catalog hairline style) */
     .pane-row.compat-table-wrap { padding: 0; }
-    #compat th:first-child, #compat td:first-child { padding-left: 32px; }
-    #compat th:last-child, #compat td:last-child { padding-right: 32px; }
+    #compat th:first-child, #compat td:first-child,
+    #wireless th:first-child, #wireless td:first-child { padding-left: 32px; }
+    #compat th:last-child, #compat td:last-child,
+    #wireless th:last-child, #wireless td:last-child { padding-right: 32px; }
     .compat-note { font-size: 13px; color: var(--muted); line-height: 1.58; }
+    .sub-name { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+    .tone-ok { color: var(--ok); font-weight: 600; }
+    .tone-muted { color: var(--muted); }
 
     /* Quiet Footer */
     footer { padding: 28px 0 44px; border-top: 1px solid var(--hairline); margin-top: 32px; color: var(--muted); font-size: 13px; }
-    .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
     .foot-brand { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
     .foot-brand .brand-hammer { width: 20px; height: 13px; }
     .foot-brand .brand-lockup { gap: 5px; }
     .foot-brand .brand-main, .foot-brand .brand-sub { font-size: 14.5px; letter-spacing: 0.12em; }
+    .foot-meta {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      color: var(--muted); font-size: 13px;
+    }
+    .foot-role {
+      font-size: 12px; font-weight: 600; color: var(--ink-2);
+      padding: 2px 9px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.055);
+      white-space: nowrap;
+    }
+    .foot-meta a { color: var(--ink); font-weight: 600; }
+    .foot-meta a:hover { color: var(--accent); text-decoration: underline; }
+    .foot-author { color: var(--ink); font-weight: 600; }
     .foot-links { display: flex; gap: 18px; }
     .foot-links a { color: var(--muted); font-weight: 500; }
     .foot-links a:hover { color: var(--ink); text-decoration: none; }
@@ -341,6 +359,28 @@
       #compat td[data-label]::before { content: attr(data-label) " "; color: var(--muted); font-weight: 500; }
       #compat td.is-empty { display: none; }
       #compat td:nth-child(5) { flex-basis: 100%; width: 100%; margin-top: 2px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+      #wireless thead, #updates thead { display: none; }
+      #wireless table, #wireless tbody, #updates table, #updates tbody { display: block; width: 100%; }
+      #wireless tbody tr {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+        padding: 15px 18px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      }
+      #wireless tbody tr:last-child { border-bottom: 0; }
+      #wireless td, #wireless td:first-child, #wireless td:last-child {
+        border: 0; padding: 0; font-size: 12.5px; color: var(--ink-2);
+      }
+      #wireless td:nth-child(1) { flex-basis: 100%; width: 100%; font-size: 14.5px; margin-bottom: 2px; }
+      #wireless td[data-label]::before { content: attr(data-label) " "; color: var(--muted); font-weight: 500; }
+      #wireless td:nth-child(4) { flex-basis: 100%; width: 100%; margin-top: 2px; font-size: 12.5px; color: var(--muted); line-height: 1.52; }
+      #updates tbody tr {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+        padding: 15px 18px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      }
+      #updates tbody tr:last-child { border-bottom: 0; }
+      #updates td { border: 0; padding: 0; font-size: 12px; color: var(--muted); }
+      #updates td:nth-child(1) { font-size: 14.5px; margin-right: auto; }
+      #updates td:nth-child(4) { flex-basis: 100%; width: 100%; margin-top: 4px; font-size: 13px; color: var(--ink-2); line-height: 1.54; }
+      .foot-in { flex-direction: column; align-items: flex-start; gap: 10px; }
     }
     @media (max-width: 390px) {
       .container { padding: 0 16px; }
@@ -375,8 +415,8 @@
         <a href="#features">주요 기능</a>
         <a href="#compat">지원 차량</a>
         <a href="#install">설치 안내</a>
-        <a href="#verifier">무결성 검증</a>
         <a href="#catalog">지원 앱</a>
+        <a href="#updates">업데이트</a>
         <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -592,6 +632,92 @@
       </div>
     </section>
 
+    <!-- Wireless Dongle Compatibility -->
+    <section id="wireless">
+      <div class="container">
+        <div class="sec-head">
+          <h2>무선 동글 호환 안내</h2>
+          <span class="sec-meta">9인치 전체화면 · 12.3인치 계기판</span>
+        </div>
+        <div class="glass-card">
+          <div class="pane-row">
+            <p class="compat-note">유선 케이블 직결 시 전 기능이 기본 동작합니다. 무선 카플레이 동글은 9인치 전체화면은 대부분 정상 작동하나, <b>12.3인치 계기판 실시간 지도</b>는 동글 펌웨어가 아이폰의 보조 영상 스트림(altScreen)을 통과시키는지에 따라 지원 여부가 달라집니다. Android 스마트폰은 별도 동글 없이 차량 핫스팟·Wi-Fi 직접 연결도&nbsp;가능합니다.</p>
+          </div>
+          <div class="pane-row compat-table-wrap table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>연결 방식 · 어댑터</th>
+                  <th>9인치 전체화면</th>
+                  <th>12.3인치 계기판 지도</th>
+                  <th>동작 방식 및 비고</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="app-name">유선 USB 데이터 케이블</span>
+                    <span class="sub-name">Apple 정품 · MFi 인증 케이블</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-ok" data-label="계기판">지원 (권장)</td>
+                  <td>흰색 테두리 USB 포트 직결 · 지연 및 동글 펌웨어 변수&nbsp;없음</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">AAWireless TWO+</span>
+                    <span class="sub-name">듀얼 무선 어댑터</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-ok" data-label="계기판">지원</td>
+                  <td>공식 펌웨어 보조 영상 스트림 패스스루 반영 · 전용 앱 최신 업데이트&nbsp;권장</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">Ottocast Mini Cube 3.0 / Ultra Mini</span>
+                    <span class="sub-name">CP88-T USB-A 규격 권장</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-ok" data-label="계기판">지원 (최신 펌웨어)</td>
+                  <td>볼보 Sensus 실차 무선 연동 확인 · 초소형 직결형&nbsp;어댑터</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">Carlinkit 5.0 (2air)</span>
+                    <span class="sub-name">CPC200-2air</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-ok" data-label="계기판">지원 (펌웨어별 상이)</td>
+                  <td>볼보 Sensus 실차 무선 연동 확인 · 프로토콜 변환 없는 패스스루&nbsp;방식</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">일반 단일 스트림 무선 동글</span>
+                    <span class="sub-name">메이튼 · Carlinkit 3.0 / 4.0 등</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-muted" data-label="계기판">미지원</td>
+                  <td>메인 화면 단일 스트림만 중계하여 계기판 보조 지도 신호가 전달되지&nbsp;않음</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">안드로이드 AI Box</span>
+                    <span class="sub-name">Carlinkit Pro 2 · TBox 계열</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-muted" data-label="계기판">미지원</td>
+                  <td>자체 안드로이드 가상 화면 1개만 송출하는 구조로 계기판 보조 스트림&nbsp;미전달</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pane-row">
+            <p class="compat-note">IHU&nbsp;3.0 차량의 iPhone&nbsp;CarPlay 계기판 지도는 볼보 순정 하드웨어 구조상 유·무선 구분 없이 제외됩니다(Android&nbsp;Auto 계기판 지도는 지원). 동글 제조사의 하드웨어 리비전 및 펌웨어 버전에 따라 동작이 달라질 수 있으며, 실차 사용 제보를 바탕으로 목록을 지속&nbsp;갱신합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- USB Installer (single glass card, hairline rows) -->
     <section id="install">
       <div class="container">
@@ -713,6 +839,66 @@
         </div>
       </div>
     </section>
+
+    <!-- Release History -->
+    <section id="updates">
+      <div class="container">
+        <div class="sec-head">
+          <h2>업데이트 내역</h2>
+          <span class="sec-meta">차량 네트워크 자동 업데이트</span>
+        </div>
+        <div class="glass-card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>버전</th>
+                <th>배포일</th>
+                <th>구분</th>
+                <th>주요 기능 추가 및 해결 내역</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="app-name tabular-nums">v2.2.1</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">오디오 · 연결 개선</td>
+                <td>보조 인포테인먼트 채널(48kHz 스테레오) 기반 버튼 터치음 출력 복원, CarPlay·Android&nbsp;Auto 하단 독 반투명 홈 버튼 정밀 정렬 및 길게 눌러 위치 이동 지원, 시동 시 볼보 CarPlay 승인 팝업 대기 후 자동 전체화면 전환&nbsp;해결</td>
+              </tr>
+              <tr>
+                <td><span class="app-name tabular-nums">v2.2.0</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">전 세대 확장 · 안정화</td>
+                <td>IHU&nbsp;3.0(2016~2018년식) 전용 패키지 신설로 전 기능 동등 지원 확대, 장시간 주행 중 간헐적 화면 꺼짐·재시작을 유발하던 디스플레이 레지스터 및 비디오 디코더 경합 원인 전수&nbsp;해결</td>
+              </tr>
+              <tr>
+                <td><span class="app-name tabular-nums">v2.1.7 ~ v2.1.9</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">계기판 화면 맞춤</td>
+                <td>차량 내 12.3인치 계기판 실시간 화면 맞춤(크기·상하좌우 위치·차량 크기·배경 프리셋 및 USB 배경 이미지) 탑재, 기본화면 좌우 대칭 보정 및 순정 4분할 타일 복귀 시 하단 화면 깨짐&nbsp;수정</td>
+              </tr>
+              <tr>
+                <td><span class="app-name tabular-nums">v2.1.0 ~ v2.1.5</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">기능 확장 · 실차 보정</td>
+                <td>QR 기반 Sensus&nbsp;Remote 스마트폰 상태 조회·목적지 전송, 6자리 코드 설정 백업·복원, 주변 최저가 주유소·세차 브리핑 추가 및 좌핸들(LHD) 차량 센서 방향·한글 줄바꿈 전수&nbsp;교정</td>
+              </tr>
+              <tr>
+                <td><span class="app-name tabular-nums">v2.0.5 ~ v2.0.7</span></td>
+                <td class="tabular-nums nowrap">2026.12.28</td>
+                <td class="nowrap">자동 부팅 · 인터페이스</td>
+                <td>시동 시 무터치 전체화면 자동 시작(SPBoot) 및 CarPlay 즉시 전환, CarPlay 내 원탭 홈 복귀 버튼, 순정 공조바·미디어 화면 비율&nbsp;정비</td>
+              </tr>
+              <tr>
+                <td><span class="app-name tabular-nums">v2.0.0</span></td>
+                <td class="tabular-nums nowrap">2026.12.28</td>
+                <td class="nowrap">코어 아키텍처 출시</td>
+                <td>WinCE&nbsp;7 · OpenGL&nbsp;ES&nbsp;2 네이티브 엔진 기반 9인치 전체화면 CarPlay(748×856 · 60fps)·Android&nbsp;Auto, 12.3인치 계기판 실시간 지도 연동 및 한국형 대시보드 정식&nbsp;배포</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -727,6 +913,10 @@
           <span class="brand-sub">PLAY</span>
         </span>
       </span>
+      <div class="foot-meta">
+        <span class="foot-role">Rebuild · 문의</span>
+        <span>네이버 카페 <a href="https://cafe.naver.com/volvocrew" target="_blank" rel="noopener noreferrer">볼보 크루</a> · <strong class="foot-author">뚜따미</strong></span>
+      </div>
       <div class="foot-links">
         <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/tykim3493/SPAppstore-KR/releases" target="_blank" rel="noopener">Releases</a>
