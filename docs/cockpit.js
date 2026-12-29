@@ -2307,11 +2307,10 @@
             </div>
           </div>
           <div class="lv-row lv-row-inline" style="padding:7px 12px">
-            <div class="lv-row-info"><strong>권장값 초기화</strong><span>크기 100% · 위치 0px · 기본 배경</span></div>
+            <div class="lv-row-info"><strong>권장값 초기화</strong><span>크기 100% · 위치 0px · USB SensusPlay/dim_bg.png 자동 연동</span></div>
             <button type="button" class="lv-btn-sm" data-act="dim-tune-reset">초기화</button>
           </div>
-        </div>
-        <p class="lv-note-text" style="margin-top:6px">USB SensusPlay/dim_bg.png 파일은 이미지 배경에 자동 반영됩니다.</p>`;
+        </div>`;
       }
     } else {
       const c = getCity();
