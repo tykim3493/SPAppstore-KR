@@ -31,7 +31,7 @@ UA = "SPAppstore-KR-Sync/1.0 (+https://github.com/tykim3493/SPAppstore-KR)"
 
 KR_SUMMARIES = {
     "0X000000EC": "9인치 전체화면 CarPlay(60fps) · Android Auto · 계기판 실시간 지도 및 한국형 대시보드",
-    "0X4F4900EC": "IHU 3.0(2016~2018년식) 전용 9인치 전체화면 CarPlay(748×856) 및 한국어 대시보드·브라우저 (베타)",
+    "0X4F4900EC": "IHU 3.0(2016~2018년식) 전용 9인치 전체화면 CarPlay · Android Auto · 계기판 지도 및 한국형 대시보드",
     "0X000000B9": "9인치 전체화면 CarPlay(60fps) 및 계기판 실시간 지도 연동",
     "0X000000DA": "유·무선 전체화면 Android Auto 및 계기판 실시간 지도 연동",
     "0X000000DB": "9인치 단독 전체화면 CarPlay (748×856)",
@@ -386,8 +386,8 @@ def main():
         if aid in KR_SUMMARIES:
             a["summary"] = KR_SUMMARIES[aid]
 
-    # Sort: Korea Drive first, then alphabetical by name
-    index["apps"].sort(key=lambda a: (0 if normalize_id(a.get("id")) == "0X000000EC" else 1, str(a.get("name", "")).lower()))
+    # Sort: Sensus Play (IHU 3.2) first, Sensus Play (IHU 3.0) second, then alphabetical by name
+    index["apps"].sort(key=lambda a: (0 if normalize_id(a.get("id")) == "0X000000EC" else 1 if normalize_id(a.get("id")) == "0X4F4900EC" else 2, str(a.get("name", "")).lower()))
     save_json(INDEX_PATH, index)
 
     # Run official repo-tool check

@@ -684,13 +684,11 @@
         title = 'IHU 3.2 — 전체 기능 지원';
         desc = 'Sensus Play, 전체화면 CarPlay·Android Auto 및 계기판 지도 연동을 모두 지원합니다.';
       } else if (y === 2018) {
-        cls = 'warn';
-        title = 'IHU 3.0 / 3.2 혼재 연식 — 세대 자동 판별 지원';
-        desc = '생산 시점에 따라 IHU 3.0 또는 3.2가 탑재됩니다. Homebrew에서 차량 세대에 맞는 Sensus Play (IHU 3.0) 또는 Sensus Play (IHU 3.2)가 자동으로 안내됩니다.';
+        title = 'IHU 3.0 / 3.2 전 세대 지원 — Homebrew 자동 판별';
+        desc = '생산 시점에 따라 IHU 3.0 또는 3.2가 탑재되며, 두 세대 모두 전체화면 CarPlay·Android Auto와 한국형 대시보드를 지원합니다. Homebrew에서 차량에 맞는 패키지가 자동으로 표시됩니다.';
       } else {
-        cls = 'warn';
-        title = 'IHU 3.0 — Sensus Play (IHU 3.0) 지원';
-        desc = '9인치 전체화면 CarPlay(748×856)와 한국어 대시보드·브라우저를 지원합니다. 계기판 실시간 지도·Android Auto는 IHU 3.2 전용입니다. (베타 · 주행 전 정차 상태에서 후방카메라 복귀 확인 권장)';
+        title = 'IHU 3.0 — Sensus Play (IHU 3.0) 전체 기능 지원';
+        desc = '9인치 전체화면 CarPlay·Android Auto, 12.3인치 기본 계기판·Android Auto 실시간 지도, 차량 상태·날씨·오피넷 주유·원격 백업·브라우저를 모두 지원합니다. (iPhone CarPlay 계기판 지도만 IHU 3.2 전용)';
       }
       compatResult.className = 'status-line' + (cls ? ' ' + cls : '');
       compatResult.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>${title}</strong><p>${desc}</p></div>`;
