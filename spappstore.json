@@ -6,13 +6,13 @@
     {
       "id": "0x000000EC",
       "name": "Sensus Play",
-      "version": "2.2.13",
-      "versionCode": 52,
+      "version": "2.2.14",
+      "versionCode": 53,
       "summary": "9인치 전체화면 CarPlay(60fps) · Android Auto · 계기판 실시간 지도 및 한국형 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
-      "url": "packages/0x000000EC-2.2.13.zip",
-      "size": 5347991,
-      "sha256": "c59af8e3200eab376d09c16db58a0be76b33ef110109dc3918df6f676be72410",
+      "url": "packages/0x000000EC-2.2.14.zip",
+      "size": 5350811,
+      "sha256": "87e0c06beddb2783a655bbf92445a7bf6353a1f167e151767a6f0d8fbabd87d7",
       "ihu": [
         "3.2"
       ],
@@ -21,13 +21,13 @@
     {
       "id": "0x4F4900EC",
       "name": "Sensus Play (IHU 3.0)",
-      "version": "2.2.13",
-      "versionCode": 15,
+      "version": "2.2.14",
+      "versionCode": 16,
       "summary": "IHU 3.0(2016~2018년식) 전용 9인치 전체화면 CarPlay · Android Auto · 계기판 지도 및 한국형 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
-      "url": "packages/0x4F4900EC-2.2.13.zip",
-      "size": 5343955,
-      "sha256": "72b270f2fc336fa63052fea87decfc2a1223a43fa229ff033a83193d5b124422",
+      "url": "packages/0x4F4900EC-2.2.14.zip",
+      "size": 5346726,
+      "sha256": "326747fe764f8e34f854113ca0b72251d38a3f5757310ab4c7c68f693002bf25",
       "ihu": [
         "3.0"
       ],
