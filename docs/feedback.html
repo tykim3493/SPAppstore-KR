@@ -191,39 +191,79 @@
               <button type="button" class="btn btn-glass sm" id="btnCancelWrite">취소</button>
             </div>
 
-            <div class="write-meta-grid">
+            <div class="write-guide-note" id="wrGuideNote">
+              정확한 원인 파악과 빠른 답변을 위해 아래 차량·연결 환경을 선택하고 본문 항목을 채워&nbsp;주세요.
+            </div>
+
+            <div class="write-meta-grid" id="wrMetaRow1">
               <label class="field">분류
                 <select id="wrCategory" class="fb-input">
                   <option value="버그제보">버그제보</option>
-                  <option value="진단로그">진단로그</option>
-                  <option value="기능제안">기능제안</option>
                   <option value="테스트후기">테스트후기</option>
                   <option value="자유·질문">자유·질문</option>
+                  <option value="기능제안">기능제안</option>
+                  <option value="진단로그">진단로그</option>
                   <option value="공지" id="wrCatNoticeOpt" style="display:none;">공지</option>
                 </select>
               </label>
               <label class="field">차종
                 <select id="wrCarModel" class="fb-input">
+                  <option value="">차종 선택</option>
                   <option value="XC90">XC90</option>
                   <option value="XC60">XC60</option>
-                  <option value="S90 · V90">S90 · V90</option>
-                  <option value="S60 · V60">S60 · V60</option>
+                  <option value="S90">S90</option>
+                  <option value="V90 · V90 CC">V90 · V90 CC</option>
+                  <option value="S60">S60</option>
+                  <option value="V60 · V60 CC">V60 · V60 CC</option>
                   <option value="XC40">XC40</option>
                   <option value="전 차종">전 차종</option>
                   <option value="기타">기타</option>
                 </select>
               </label>
-              <label class="field">IHU · 연결 방식
-                <select id="wrIhuConn" class="fb-input">
-                  <option value="IHU 3.2 · 유선">IHU 3.2 · 유선</option>
-                  <option value="IHU 3.2 · 무선동글">IHU 3.2 · 무선동글</option>
-                  <option value="IHU 3.0 · 유선">IHU 3.0 · 유선</option>
-                  <option value="IHU 3.0 · 무선동글">IHU 3.0 · 무선동글</option>
-                  <option value="IHU 3.0 · 3.2">IHU 3.0 · 3.2</option>
+              <label class="field">연식 · IHU 세대
+                <select id="wrCarYear" class="fb-input">
+                  <option value="">연식 선택</option>
+                  <option value="16~18년식|IHU 3.0">2016~2018년식 (IHU 3.0)</option>
+                  <option value="19년식(3.0)|IHU 3.0">2019년식 전기 (IHU 3.0)</option>
+                  <option value="19년식(3.2)|IHU 3.2">2019년식 후기 (IHU 3.2)</option>
+                  <option value="20년식|IHU 3.2">2020년식 (IHU 3.2)</option>
+                  <option value="21~22년식|IHU 3.2">2021~2022년식 (IHU 3.2)</option>
+                  <option value="연식미상|IHU 확인전">잘 모름 (확인 전)</option>
                 </select>
               </label>
               <label class="field">작성자(닉네임)
                 <input type="text" id="wrAuthor" class="fb-input" maxlength="24" placeholder="카페 닉네임" required />
+              </label>
+            </div>
+
+            <div class="write-meta-grid" id="wrEnvGrid">
+              <label class="field">스마트폰 · OS
+                <select id="wrPhoneOs" class="fb-input">
+                  <option value="">스마트폰 선택</option>
+                  <option value="iPhone">iPhone (Apple CarPlay)</option>
+                  <option value="Android">Android (안드로이드 오토)</option>
+                  <option value="단독실행">폰 미연결 (단독 실행)</option>
+                </select>
+              </label>
+              <label class="field">연결 방식
+                <select id="wrConnType" class="fb-input">
+                  <option value="">연결 방식 선택</option>
+                  <option value="유선">유선 케이블 직결</option>
+                  <option value="무선동글">무선 동글 · AI Box</option>
+                  <option value="해당없음">해당 없음 (미연결)</option>
+                </select>
+              </label>
+              <label class="field"><span id="wrConnDetailLabel">동글 모델 · 사용 앱</span>
+                <input type="text" id="wrConnDetail" class="fb-input" maxlength="40" placeholder="예: 티맵, 멜론 / 카링킷 5.0" />
+              </label>
+              <label class="field">설치 버전
+                <select id="wrAppVer" class="fb-input">
+                  <option value="v2.2.11">v2.2.11 (최신)</option>
+                  <option value="v2.2.10">v2.2.10</option>
+                  <option value="v2.2.9">v2.2.9</option>
+                  <option value="v2.2.8 이하">v2.2.8 이하 (구버전)</option>
+                  <option value="확인 전">확인 전 / 설치 전</option>
+                </select>
               </label>
             </div>
 
@@ -280,6 +320,7 @@
                 <button type="button" class="tb-btn tb-btn-accent" id="btnEdImage" title="이미지 삽입 (드래그·복붙 가능)">이미지 삽입</button>
                 <button type="button" class="tb-btn" id="btnEdFile" title="일반·로그 파일 첨부">파일 첨부</button>
                 <button type="button" class="tb-btn" data-ed-cmd="removeFormat" title="서식 초기화">초기화</button>
+                <button type="button" class="tb-btn" id="btnEdTemplate" title="분류별 기본 작성 양식 넣기">양식 넣기</button>
                 <input type="file" id="wrImageInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />
                 <input type="file" id="wrFileInput" accept=".txt,.log,.zip,.pdf,.csv,.json,.vbf,.png,.jpg,.jpeg,.webp,.gif" multiple hidden />
               </div>

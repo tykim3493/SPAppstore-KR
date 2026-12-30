@@ -20,6 +20,201 @@
   const PAGE_SIZE = 12;
   const ADMIN_KEY_STORAGE = 'sp_board_admin_key_v1';
 
+  const CATEGORY_TEMPLATES = {
+    '버그제보': [
+      '1. 안 되거나 이상한 증상 (어느 화면 · 어떤 앱에서):',
+      '2. 발생 시점 · 재현 조건 (시동 직후 / 케이블·동글 연결 시 / 특정 메뉴 조작 시):',
+      '3. 정상 작동하는 기능 및 이미 시도해 본 설정:',
+    ],
+    '진단로그': [
+      '1. 안 되거나 이상한 증상 (어느 화면 · 어떤 앱에서):',
+      '2. 발생 시점 · 재현 조건 (시동 직후 / 케이블·동글 연결 시 / 특정 메뉴 조작 시):',
+      '3. 정상 작동하는 기능 및 이미 시도해 본 설정:',
+    ],
+    '테스트후기': [
+      '1. 잘 작동하는 기능 (전체화면 / 내비 / 음악 등):',
+      '2. 아쉽거나 아직 안 되는 부분 (어느 화면 · 어떤 앱에서):',
+      '3. 추가 의견:',
+    ],
+    '자유·질문': [
+      '1. 궁금한 점 또는 막히는 단계:',
+      '2. 현재 화면 상태 (오류 문구가 있다면 함께 적어주세요):',
+    ],
+    '기능제안': [
+      '1. 제안하고 싶은 기능:',
+      '2. 실차에서 필요한 상황:',
+    ],
+  };
+
+  const STRICT_ENV_CATS = new Set(['버그제보', '진단로그', '테스트후기']);
+
+  function buildTemplateHtml(cat) {
+    const items = CATEGORY_TEMPLATES[cat];
+    if (!items || !items.length) return '';
+    return items.map((line) => `<p><strong>${esc(line)}</strong></p><p>- </p>`).join('');
+  }
+
+  function normPlain(str) {
+    return String(str || '').replace(/[\s\u00A0-]+/g, '').trim();
+  }
+
+  const TEMPLATE_PLAIN_SET = new Set(
+    Object.keys(CATEGORY_TEMPLATES).map((cat) => normPlain(CATEGORY_TEMPLATES[cat].join(' ')))
+  );
+
+  function isEditorUnmodifiedTemplate() {
+    if (editorBody.querySelector('img, figure.sp-img-fig')) return false;
+    const raw = normPlain(editorBody.innerText || editorBody.textContent || '');
+    return !raw || TEMPLATE_PLAIN_SET.has(raw);
+  }
+
+  function applyCategoryTemplate(cat, mode = 'auto') {
+    const html = buildTemplateHtml(cat);
+    if (!html) {
+      if (mode === 'auto' && isEditorUnmodifiedTemplate()) editorBody.innerHTML = '';
+      return;
+    }
+    if (isEditorUnmodifiedTemplate()) {
+      editorBody.innerHTML = html;
+      return;
+    }
+    if (mode === 'append') {
+      editorBody.innerHTML = `${editorBody.innerHTML}<hr>${html}`;
+    }
+  }
+
+  function stripEnvQuoteHtml(html) {
+    return String(html || '').replace(/<blockquote[^>]*>\s*<strong[^>]*>\s*\[구동\s*환경\]\s*<\/strong>[\s\S]*?<\/blockquote>\s*/gi, '');
+  }
+
+  function readEnvForm() {
+    const cat = document.getElementById('wrCategory').value;
+    if (cat === '공지') {
+      return {
+        carBase: '전 차종',
+        carYearLabel: '',
+        ihuGen: 'IHU 3.0 · 3.2',
+        phoneOs: '',
+        connType: '',
+        connDetail: '',
+        appVer: '',
+      };
+    }
+    const carBase = document.getElementById('wrCarModel').value;
+    const yearVal = document.getElementById('wrCarYear').value;
+    let carYearLabel = '';
+    let ihuGen = '';
+    if (yearVal && yearVal.includes('|')) {
+      const parts = yearVal.split('|');
+      carYearLabel = parts[0] || '';
+      ihuGen = parts[1] || '';
+    }
+    const phoneOs = document.getElementById('wrPhoneOs').value;
+    const connType = document.getElementById('wrConnType').value;
+    const connDetail = document.getElementById('wrConnDetail').value.trim().slice(0, 40);
+    const appVer = document.getElementById('wrAppVer').value;
+    return { carBase, carYearLabel, ihuGen, phoneOs, connType, connDetail, appVer };
+  }
+
+  function formatEnvSummaryFields(env, cat) {
+    if (cat === '공지') {
+      return { carModel: '전 차종', ihuConn: 'IHU 3.0 · 3.2' };
+    }
+    const compactCar = String(env.carBase || '기타').replace(/\s*·\s*/g, '·');
+    const yearShort = env.carYearLabel && env.carYearLabel !== '연식미상' ? env.carYearLabel : '';
+    const carModel = (yearShort ? `${compactCar} · ${yearShort}` : compactCar).slice(0, 32);
+
+    const ihuPart = env.ihuGen || 'IHU 확인전';
+    const connShort = env.connType === '무선동글' ? '무선' : env.connType;
+    const tailParts = [];
+    if (env.phoneOs && env.phoneOs !== '단독실행') tailParts.push(env.phoneOs);
+    else if (env.phoneOs === '단독실행') tailParts.push('단독');
+    if (connShort && connShort !== '해당없음') tailParts.push(connShort);
+    const ihuConn = (tailParts.length ? `${ihuPart} · ${tailParts.join('·')}` : ihuPart).slice(0, 48);
+    return { carModel, ihuConn };
+  }
+
+  function buildEnvQuoteHtml(env) {
+    const segs = [];
+    const carTxt = [env.carBase, env.carYearLabel && env.carYearLabel !== '연식미상' ? env.carYearLabel : ''].filter(Boolean).join(' ');
+    const ihuTxt = env.ihuGen ? ` (${env.ihuGen})` : '';
+    if (carTxt) segs.push(`차종: ${esc(carTxt + ihuTxt)}`);
+    if (env.phoneOs) {
+      const pTxt = env.phoneOs === 'iPhone' ? 'iPhone (CarPlay)'
+        : env.phoneOs === 'Android' ? 'Android (안드로이드 오토)'
+        : '폰 미연결 (단독 실행)';
+      segs.push(`스마트폰: ${esc(pTxt)}`);
+    }
+    if (env.connType && env.connType !== '해당없음') {
+      const cTxt = env.connType === '무선동글' ? '무선 동글 · AI Box' : '유선 케이블 직결';
+      segs.push(`연결: ${esc(cTxt)}`);
+    }
+    if (env.connDetail) {
+      const label = env.connType === '무선동글' ? '동글·사용 앱' : '사용 앱';
+      segs.push(`${label}: ${esc(env.connDetail)}`);
+    }
+    if (env.appVer) segs.push(`버전: ${esc(env.appVer)}`);
+    if (!segs.length) return '';
+    return `<blockquote><strong>[구동 환경]</strong> ${segs.join(' ｜ ')}</blockquote>`;
+  }
+
+  function syncEnvFormUi() {
+    const cat = document.getElementById('wrCategory').value;
+    const isNotice = cat === '공지';
+    document.getElementById('wrEnvGrid').style.display = isNotice ? 'none' : '';
+    document.getElementById('wrGuideNote').style.display = isNotice ? 'none' : '';
+
+    const connType = document.getElementById('wrConnType').value;
+    const detailLabel = document.getElementById('wrConnDetailLabel');
+    const detailInput = document.getElementById('wrConnDetail');
+    if (connType === '무선동글') {
+      detailLabel.textContent = '동글 모델명 · 사용 앱 (필수)';
+      detailInput.placeholder = '예: 카링킷 5.0, 메이튼, MStick / 티맵';
+    } else {
+      detailLabel.textContent = '주 사용 내비 · 음악 앱';
+      detailInput.placeholder = '예: 티맵, 카카오내비, 멜론';
+    }
+  }
+
+  function parseEnvFromLegacyPost(post) {
+    if (post.envMeta && typeof post.envMeta === 'object') {
+      return {
+        carBase: post.envMeta.carBase || '',
+        carYearLabel: post.envMeta.carYearLabel || '',
+        ihuGen: post.envMeta.ihuGen || '',
+        phoneOs: post.envMeta.phoneOs || '',
+        connType: post.envMeta.connType || '',
+        connDetail: post.envMeta.connDetail || '',
+        appVer: post.envMeta.appVer || 'v2.2.11',
+      };
+    }
+    const out = { carBase: '', carYearLabel: '', ihuGen: '', phoneOs: '', connType: '', connDetail: '', appVer: '확인 전' };
+    const cm = String(post.carModel || '');
+    const ic = String(post.ihuConn || '');
+    const knownCars = ['XC90', 'XC60', 'XC40', 'S90', 'V90', 'S60', 'V60', '전 차종', '기타'];
+    if (cm.includes('V90')) out.carBase = 'V90 · V90 CC';
+    else if (cm.includes('V60')) out.carBase = 'V60 · V60 CC';
+    else {
+      const hit = knownCars.find((c) => cm.includes(c));
+      if (hit) out.carBase = hit;
+    }
+    if (cm.includes('16~18년식')) { out.carYearLabel = '16~18년식'; out.ihuGen = 'IHU 3.0'; }
+    else if (cm.includes('19년식(3.0)')) { out.carYearLabel = '19년식(3.0)'; out.ihuGen = 'IHU 3.0'; }
+    else if (cm.includes('19년식(3.2)')) { out.carYearLabel = '19년식(3.2)'; out.ihuGen = 'IHU 3.2'; }
+    else if (cm.includes('20년식')) { out.carYearLabel = '20년식'; out.ihuGen = 'IHU 3.2'; }
+    else if (cm.includes('21~22년식')) { out.carYearLabel = '21~22년식'; out.ihuGen = 'IHU 3.2'; }
+    else if (ic.includes('3.0') && !ic.includes('3.2')) { out.carYearLabel = '16~18년식'; out.ihuGen = 'IHU 3.0'; }
+    else if (ic.includes('3.2') && !ic.includes('3.0')) { out.carYearLabel = '20년식'; out.ihuGen = 'IHU 3.2'; }
+
+    if (/iPhone|CarPlay/i.test(ic)) out.phoneOs = 'iPhone';
+    else if (/Android/i.test(ic)) out.phoneOs = 'Android';
+    else if (/단독/i.test(ic)) out.phoneOs = '단독실행';
+
+    if (/무선/.test(ic)) out.connType = '무선동글';
+    else if (/유선/.test(ic)) out.connType = '유선';
+    return out;
+  }
+
   const state = {
     view: 'list', // 'list' | 'detail' | 'write'
     posts: [],
@@ -263,7 +458,8 @@
     return state.posts.filter((p) => {
       const catOk = state.activeCat === '전체' || p.category === state.activeCat || p.pinned;
       const stOk = st === 'all' || p.status === st || p.pinned;
-      const qOk = !q || `${p.title} ${p.carModel} ${p.author} ${p.ihuConn}`.toLowerCase().includes(q);
+      const envTxt = p.envMeta ? `${p.envMeta.carBase || ''} ${p.envMeta.carYearLabel || ''} ${p.envMeta.ihuGen || ''} ${p.envMeta.phoneOs || ''} ${p.envMeta.connDetail || ''} ${p.envMeta.appVer || ''}` : '';
+      const qOk = !q || `${p.title} ${p.carModel} ${p.author} ${p.ihuConn} ${envTxt}`.toLowerCase().includes(q);
       return catOk && stOk && qOk;
     });
   }
@@ -305,7 +501,6 @@
       const badges = [];
       if (p.hasImage) badges.push('<span class="row-ico" title="이미지 포함">사진</span>');
       if (p.fileCount > 0) badges.push(`<span class="row-ico" title="첨부파일">파일 ${p.fileCount}</span>`);
-      if (p.hasOfficialReply) badges.push('<span class="row-ico-official">뚜따미 답변</span>');
       const cmBadge = p.commentCount > 0 ? `<span class="row-cm-cnt tabular-nums">[${p.commentCount}]</span>` : '';
       const authorHtml = p.isOfficial
         ? `<span class="author-official">${esc(p.author)}</span>`
@@ -390,9 +585,10 @@
         return `<span class="attach-pill sm-pill is-locked"><span class="attach-kind log">비공개</span><span>${esc(f.origName)}</span></span>`;
       }).join('');
 
-      const canDel = (!isOff && c.hasPin) || state.isAdmin;
-      const delBtn = (!String(c.id).startsWith('legacy-reply-') && canDel)
-        ? `<button type="button" class="btn-link-inline cm-del" data-cm-del="${esc(c.id)}">삭제</button>`
+      const isLegacyReply = String(c.id).startsWith('legacy-reply-');
+      const canDel = isLegacyReply ? state.isAdmin : ((!isOff && c.hasPin) || state.isAdmin);
+      const delBtn = canDel
+        ? `<button type="button" class="btn-link-inline cm-del" data-cm-del="${esc(c.id)}" data-cm-off="${isOff ? '1' : '0'}">삭제</button>`
         : '';
 
       return `<div class="comment-item ${isOff ? 'is-official' : ''}">
@@ -416,21 +612,46 @@
     listEl.querySelectorAll('[data-cm-del]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const cmId = btn.dataset.cmDel;
+        const wasOfficial = btn.dataset.cmOff === '1';
         let pin = '';
         if (!state.isAdmin) {
           pin = prompt('댓글 등록 시 입력한 비밀번호를 입력해 주십시오.') || '';
           if (!pin) return;
         } else if (!confirm('이 댓글을 삭제할까요?')) return;
 
-        const r = await fetch(`${FB_API}/posts/${encodeURIComponent(state.currentPost.id)}/comments/${encodeURIComponent(cmId)}`, {
-          method: 'DELETE',
-          headers: adminHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ pin }),
-        });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok || !data.ok) { alert(data.error || '댓글 삭제에 실패했습니다.'); return; }
-        state.currentPost = data.post;
-        renderDetail(data.post);
+        let postData = null;
+        if (String(cmId).startsWith('legacy-reply-')) {
+          const r = await fetch(`${FB_API}/admin/posts/${encodeURIComponent(state.currentPost.id)}`, {
+            method: 'POST',
+            headers: adminHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ reply: '' }),
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok || !data.ok) { alert(data.error || '댓글 삭제에 실패했습니다.'); return; }
+          postData = data.post;
+        } else {
+          const r = await fetch(`${FB_API}/posts/${encodeURIComponent(state.currentPost.id)}/comments/${encodeURIComponent(cmId)}`, {
+            method: 'DELETE',
+            headers: adminHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ pin }),
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok || !data.ok) { alert(data.error || '댓글 삭제에 실패했습니다.'); return; }
+          postData = data.post;
+
+          // Fallback for pre-deploy API where deleting an official comment leaves legacy post.reply
+          if (wasOfficial && state.isAdmin && (postData.comments || []).some((x) => String(x.id).startsWith('legacy-reply-'))) {
+            const r2 = await fetch(`${FB_API}/admin/posts/${encodeURIComponent(state.currentPost.id)}`, {
+              method: 'POST',
+              headers: adminHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ reply: '' }),
+            });
+            const d2 = await r2.json().catch(() => ({}));
+            if (r2.ok && d2.ok && d2.post) postData = d2.post;
+          }
+        }
+        state.currentPost = postData;
+        renderDetail(postData);
         loadPosts();
       });
     });
@@ -441,11 +662,15 @@
     const stCls = p.status || 'received';
     const stTxt = STATUS_LABEL[stCls] || '접수됨';
     const stFull = stCls === 'resolved' && p.resolvedVer ? `${stTxt} ${esc(p.resolvedVer)}` : stTxt;
-    document.getElementById('detailBadges').innerHTML = [
+    const detailBadges = [
       `<span class="fb-status ${esc(stCls)}">${stFull}</span>`,
       `<span class="meta-pill">${esc(p.category)}</span>`,
       `<span class="meta-pill">${esc(p.carModel)} · ${esc(p.ihuConn)}</span>`,
-    ].join('');
+    ];
+    if (p.envMeta && p.envMeta.appVer && p.envMeta.appVer !== '확인 전') {
+      detailBadges.push(`<span class="meta-pill">${esc(p.envMeta.appVer)}</span>`);
+    }
+    document.getElementById('detailBadges').innerHTML = detailBadges.join('');
     document.getElementById('detailTitle').textContent = p.title;
     const authorHtml = p.isOfficial
       ? `<strong class="author-official">${esc(p.author)}</strong>`
@@ -1027,8 +1252,12 @@
     document.getElementById('writeModeTitle').textContent = '새 글 작성';
     document.getElementById('btnSubmitPost').textContent = '등록하기';
     document.getElementById('wrCategory').value = '버그제보';
-    document.getElementById('wrCarModel').value = 'XC90';
-    document.getElementById('wrIhuConn').value = 'IHU 3.2 · 유선';
+    document.getElementById('wrCarModel').value = '';
+    document.getElementById('wrCarYear').value = '';
+    document.getElementById('wrPhoneOs').value = '';
+    document.getElementById('wrConnType').value = '';
+    document.getElementById('wrConnDetail').value = '';
+    document.getElementById('wrAppVer').value = 'v2.2.11';
     document.getElementById('wrAuthor').value = state.isAdmin ? '뚜따미' : '';
     document.getElementById('wrAuthor').readOnly = state.isAdmin;
     document.getElementById('wrTitle').value = '';
@@ -1039,6 +1268,8 @@
     document.getElementById('wrStatus').value = 'received';
     document.getElementById('wrResolvedVer').value = '';
     editorBody.innerHTML = '';
+    applyCategoryTemplate('버그제보', 'auto');
+    syncEnvFormUi();
     state.wrImages = [];
     state.wrFiles = [];
     renderImgTray();
@@ -1050,11 +1281,18 @@
   function openWriteEdit(post, pin) {
     state.editPostId = post.id;
     state.editPostPin = pin || '';
+    const cat = post.category || '버그제보';
+    const env = parseEnvFromLegacyPost(post);
     document.getElementById('writeModeTitle').textContent = '게시글 수정';
     document.getElementById('btnSubmitPost').textContent = '수정 저장';
-    document.getElementById('wrCategory').value = post.category || '버그제보';
-    document.getElementById('wrCarModel').value = post.carModel || 'XC90';
-    document.getElementById('wrIhuConn').value = post.ihuConn || 'IHU 3.2 · 유선';
+    document.getElementById('wrCategory').value = cat;
+    document.getElementById('wrCarModel').value = env.carBase || '';
+    document.getElementById('wrCarYear').value = (env.carYearLabel && env.ihuGen) ? `${env.carYearLabel}|${env.ihuGen}` : '';
+    document.getElementById('wrPhoneOs').value = env.phoneOs || '';
+    document.getElementById('wrConnType').value = env.connType || '';
+    document.getElementById('wrConnDetail').value = env.connDetail || '';
+    document.getElementById('wrAppVer').value = env.appVer || 'v2.2.11';
+    syncEnvFormUi();
     document.getElementById('wrAuthor').value = post.author || '';
     document.getElementById('wrAuthor').readOnly = true;
     document.getElementById('wrTitle').value = post.title || '';
@@ -1064,7 +1302,7 @@
     document.getElementById('wrStatus').value = post.status || 'received';
     document.getElementById('wrResolvedVer').value = post.resolvedVer || '';
 
-    editorBody.innerHTML = post.contentHtml || '';
+    editorBody.innerHTML = stripEnvQuoteHtml(post.contentHtml || '');
     // Re-attach resize handles & non-editable state on existing figures
     editorBody.querySelectorAll('figure.sp-img-fig').forEach((fig) => {
       fig.setAttribute('contenteditable', 'false');
@@ -1085,22 +1323,84 @@
     switchView('write');
   }
 
+  document.getElementById('wrCategory').addEventListener('change', (ev) => {
+    const cat = ev.target.value;
+    syncEnvFormUi();
+    if (!state.editPostId) applyCategoryTemplate(cat, 'auto');
+  });
+  document.getElementById('wrPhoneOs').addEventListener('change', (ev) => {
+    if (ev.target.value === '단독실행' && !document.getElementById('wrConnType').value) {
+      document.getElementById('wrConnType').value = '해당없음';
+    }
+    syncEnvFormUi();
+  });
+  document.getElementById('wrConnType').addEventListener('change', syncEnvFormUi);
+  document.getElementById('btnEdTemplate').addEventListener('click', () => {
+    const cat = document.getElementById('wrCategory').value;
+    applyCategoryTemplate(cat, 'append');
+    editorBody.focus();
+  });
+
   document.getElementById('postForm').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const msg = document.getElementById('wrMsg');
     const btn = document.getElementById('btnSubmitPost');
+    const cat = document.getElementById('wrCategory').value;
+    const env = readEnvForm();
+
+    if (cat !== '공지' && !state.isAdmin) {
+      if (!env.carBase) {
+        setMsg(msg, '차종을 선택해 주십시오.', 'bad');
+        document.getElementById('wrCarModel').focus();
+        return;
+      }
+      if (STRICT_ENV_CATS.has(cat)) {
+        if (!env.carYearLabel) {
+          setMsg(msg, '연식 · IHU 세대를 선택해 주십시오.', 'bad');
+          document.getElementById('wrCarYear').focus();
+          return;
+        }
+        if (!env.phoneOs) {
+          setMsg(msg, '스마트폰 · OS를 선택해 주십시오.', 'bad');
+          document.getElementById('wrPhoneOs').focus();
+          return;
+        }
+        if (!env.connType) {
+          setMsg(msg, '연결 방식을 선택해 주십시오.', 'bad');
+          document.getElementById('wrConnType').focus();
+          return;
+        }
+        if (env.connType === '무선동글' && !env.connDetail) {
+          setMsg(msg, '사용 중인 무선 동글 · AI Box 모델명을 입력해 주십시오.', 'bad');
+          document.getElementById('wrConnDetail').focus();
+          return;
+        }
+      }
+    }
+
+    const hasMedia = state.wrImages.length > 0 || state.wrFiles.length > 0 || !!editorBody.querySelector('img, figure.sp-img-fig');
+    if (cat !== '공지' && !hasMedia && isEditorUnmodifiedTemplate()) {
+      setMsg(msg, '본문 항목에 증상이나 내용을 한 줄 이상 작성해 주십시오.', 'bad');
+      editorBody.focus();
+      return;
+    }
+
     btn.disabled = true;
     setMsg(msg, '저장 중...');
     try {
-      const contentHtml = cleanEditorHtmlForSubmit(editorBody);
+      const cleanedBody = stripEnvQuoteHtml(cleanEditorHtmlForSubmit(editorBody));
+      const envQuote = cat === '공지' ? '' : buildEnvQuoteHtml(env);
+      const contentHtml = envQuote ? `${envQuote}\n${cleanedBody}` : cleanedBody;
+      const summaryFields = formatEnvSummaryFields(env, cat);
       const mediaIds = [...new Set([
         ...state.wrImages.map((m) => m.id),
         ...state.wrFiles.map((f) => f.id),
       ])];
       const payload = {
-        category: document.getElementById('wrCategory').value,
-        carModel: document.getElementById('wrCarModel').value,
-        ihuConn: document.getElementById('wrIhuConn').value,
+        category: cat,
+        carModel: summaryFields.carModel,
+        ihuConn: summaryFields.ihuConn,
+        envMeta: cat === '공지' ? null : env,
         author: document.getElementById('wrAuthor').value.trim(),
         title: document.getElementById('wrTitle').value.trim(),
         contentHtml,
