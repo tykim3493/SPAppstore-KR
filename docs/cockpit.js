@@ -2556,7 +2556,7 @@
             <button class="lv-toggle ${prefs.dimGauge ? 'on' : ''}" data-pref="dimGauge"></button>
           </div>
         </div>
-        <p class="lv-note-text">계기판에 순정 지도를 띄워 둔 상태에서 켜 주십시오. 화면 맞춤 · 배경 탭에서 크기를 직접 조절할 수 있습니다.</p>`;
+        <p class="lv-note-text">9인치에서 다른 화면으로 전환해도 계기판 우측 멜론 화면은 유지됩니다. 화면 맞춤 · 배경 탭에서 크기를 직접 조절할 수 있습니다.</p>`;
       } else {
         const offY = Number(prefs.dimOffsetY) || 0;
         const offX = Number.isFinite(Number(prefs.dimOffsetX)) ? Math.round(Number(prefs.dimOffsetX)) : 0;

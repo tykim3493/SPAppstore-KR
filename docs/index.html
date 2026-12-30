@@ -322,10 +322,10 @@
       nav a[href*="github.com"] { display: none; }
       nav a {
         flex: 0 0 auto; min-height: 34px; display: inline-flex; align-items: center;
-        justify-content: center; padding: 0 6px; font-size: 12.5px;
+        justify-content: center; padding: 0 4px; font-size: 11.5px;
       }
       nav a:first-child { padding-left: 0; justify-content: flex-start; }
-      nav a:nth-child(5) { padding-right: 0; justify-content: flex-end; }
+      nav a:nth-child(6) { padding-right: 0; justify-content: flex-end; }
       nav a:hover { background: transparent; color: var(--ink); }
       select { font-size: 16px; height: 48px; }
       .compat-grid, .os-grid { grid-template-columns: 1fr; }
@@ -387,15 +387,103 @@
       .brand { gap: 7px; }
       .brand-hammer { width: 21px; height: 14px; }
       .brand-main, .brand-sub { font-size: 15.5px; letter-spacing: 0.11em; }
-      nav a { padding: 0 4px; font-size: 12px; }
+      nav a { padding: 0 3px; font-size: 11px; }
     }
     @media (max-width: 560px) {
       .cta-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
       .cta-row .btn { width: 100%; height: 46px; padding: 0 10px; }
     }
+
+    /* Staging Preview Banner (shown only on sensus.kimty.net or /preview/) */
+    .staging-banner {
+      background: #0f172a; color: #f8fafc;
+      font-size: 12px; font-weight: 600; text-align: center;
+      padding: 7px 16px; letter-spacing: 0.01em;
+    }
+
+    /* Tester Feedback & Diagnostic Log Board (100% sibling parity) */
+    .fb-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .fb-chip {
+      height: 32px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.72);
+      color: var(--ink-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0; font-family: inherit;
+    }
+    .fb-chip:hover { background: #fff; color: var(--ink); }
+    .fb-chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .fb-form { display: flex; flex-direction: column; gap: 14px; }
+    .fb-form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .fb-input, .fb-textarea {
+      width: 100%; padding: 0 14px; height: 42px; border-radius: 12px;
+      border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.9);
+      font-size: 13.5px; color: var(--ink); font-family: inherit;
+    }
+    .fb-textarea { height: auto; min-height: 110px; padding: 12px 14px; resize: vertical; line-height: 1.55; }
+    .fb-title-pin-grid { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 12px; }
+    .fb-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .fb-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+    .fb-msg { font-size: 13px; font-weight: 600; }
+    .fb-msg.ok { color: var(--ok); }
+    .fb-msg.bad { color: var(--bad); }
+    .fb-status {
+      display: inline-flex; align-items: center; height: 24px; padding: 0 9px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+      background: rgba(15, 23, 42, 0.06); color: var(--ink-2);
+    }
+    .fb-status.notice { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
+    .fb-status.received { background: rgba(100, 116, 139, 0.12); color: #334155; }
+    .fb-status.reviewing { background: rgba(245, 158, 11, 0.16); color: #92400e; }
+    .fb-status.resolved { background: rgba(16, 185, 129, 0.14); color: #047857; }
+    .fb-row-main { cursor: pointer; transition: background 0.12s ease; }
+    .fb-row-main:hover { background: rgba(255, 255, 255, 0.55); }
+    .fb-title-cell { font-weight: 600; color: var(--ink); }
+    .fb-title-meta { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .fb-detail-row td { background: rgba(248, 250, 252, 0.85); padding: 18px 22px; }
+    .fb-detail-body { font-size: 13.5px; color: var(--ink-2); white-space: pre-wrap; line-height: 1.62; }
+    .fb-detail-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .fb-file-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 10px; border: 1px solid var(--hairline); background: #fff;
+      font-size: 12px; color: var(--ink-2); white-space: nowrap;
+    }
+    .fb-file-img { max-width: 320px; max-height: 240px; border-radius: 10px; border: 1px solid var(--hairline); margin-top: 10px; display: block; }
+    .fb-reply-box {
+      margin-top: 14px; padding: 12px 15px; border-radius: 12px;
+      background: rgba(37, 99, 235, 0.06); border: 1px solid rgba(37, 99, 235, 0.16);
+      font-size: 13px; color: var(--ink); line-height: 1.55; white-space: pre-wrap;
+    }
+    .fb-reply-head { font-size: 12px; font-weight: 700; color: #1d4ed8; margin-bottom: 4px; }
+    .fb-detail-acts { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; }
+    .fb-del-btn {
+      border: 1px solid var(--hairline); background: #fff; color: var(--muted);
+      height: 30px; padding: 0 11px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; font-family: inherit;
+    }
+    .fb-del-btn:hover { color: var(--bad); border-color: rgba(185, 28, 28, 0.35); }
+    @media (max-width: 900px) {
+      .fb-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .fb-form-grid, .fb-title-pin-grid { grid-template-columns: 1fr; }
+      #feedback thead { display: none; }
+      #feedback table, #feedback tbody { display: block; width: 100%; }
+      #feedback tbody tr.fb-row-main {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+        padding: 15px 18px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      }
+      #feedback tbody tr.fb-detail-row { display: block; }
+      #feedback tbody tr.fb-detail-row td { display: block; padding: 14px 18px; }
+      #feedback tbody tr.fb-row-main td { border: 0; padding: 0; font-size: 12px; color: var(--muted); }
+      #feedback tbody tr.fb-row-main td:nth-child(3) { flex-basis: 100%; width: 100%; order: 1; font-size: 14px; margin-bottom: 2px; }
+      #feedback tbody tr.fb-row-main td:nth-child(1) { order: 2; }
+      #feedback tbody tr.fb-row-main td:nth-child(2) { order: 3; }
+      #feedback tbody tr.fb-row-main td:nth-child(4) { order: 4; margin-left: auto; }
+      #feedback tbody tr.fb-row-main td:nth-child(5) { order: 5; }
+    }
   </style>
 </head>
 <body>
+  <div id="stagingBanner" class="staging-banner" style="display:none;" role="status">LOCAL PREVIEW — 로컬 개발 미리보기 화면입니다 (운영 미반영)</div>
   <div class="canvas-bg" aria-hidden="true"></div>
 
   <header>
@@ -417,6 +505,7 @@
         <a href="#install">설치 안내</a>
         <a href="#catalog">지원 앱</a>
         <a href="#updates">업데이트</a>
+        <a href="#feedback">버그제보</a>
         <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -859,6 +948,12 @@
             </thead>
             <tbody>
               <tr>
+                <td><span class="app-name tabular-nums">v2.2.8</span></td>
+                <td class="tabular-nums nowrap">2026.12.30</td>
+                <td class="nowrap">백그라운드 멜론 유지 · 피드백</td>
+                <td>9인치에서 Sensus&nbsp;Play 홈·주유소·날씨·차량정보 등 다른 화면으로 전환해도 12.3인치 계기판 우측 멜론(CarPlay · Android&nbsp;Auto) 실시간 화면이 꺼지지 않도록 백그라운드 스트림 상시 유지(화면 이탈 시 터치 오입력 차단) · 테스터 버그리포트 및 진단 로그(<code>hud_probe.txt</code>) 전용 게시판&nbsp;개설</td>
+              </tr>
+              <tr>
                 <td><span class="app-name tabular-nums">v2.2.7</span></td>
                 <td class="tabular-nums nowrap">2026.12.30</td>
                 <td class="nowrap">계기판 분할화면 · HUD 프로브</td>
@@ -930,6 +1025,108 @@
                 <td class="nowrap">코어 아키텍처 출시</td>
                 <td>WinCE&nbsp;7 · OpenGL&nbsp;ES&nbsp;2 네이티브 엔진 기반 9인치 전체화면 CarPlay(748×856 · 60fps)·Android&nbsp;Auto, 12.3인치 계기판 실시간 지도 연동 및 한국형 대시보드 정식&nbsp;배포</td>
               </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tester Feedback & Diagnostic Log Board -->
+    <section id="feedback">
+      <div class="container">
+        <div class="sec-head">
+          <h2>테스터 피드백 · 로그 제보</h2>
+          <span class="sec-meta" id="fbMetaCount">실시간 제보 게시판</span>
+        </div>
+
+        <div class="glass-card">
+          <div class="pane-row pane-split">
+            <div class="fb-filters" role="tablist" aria-label="제보 분류 필터">
+              <button type="button" class="fb-chip active" data-fb-cat="전체">전체</button>
+              <button type="button" class="fb-chip" data-fb-cat="버그제보">버그제보</button>
+              <button type="button" class="fb-chip" data-fb-cat="HUD·진단로그">HUD·진단로그</button>
+              <button type="button" class="fb-chip" data-fb-cat="기능제안">기능제안</button>
+              <button type="button" class="fb-chip" data-fb-cat="테스트후기">테스트후기</button>
+            </div>
+            <button type="button" class="btn btn-primary sm" id="btnFbToggleForm">제보 등록</button>
+          </div>
+
+          <div class="pane-row" id="fbFormWrap" style="display:none;">
+            <form class="fb-form" id="fbForm">
+              <div class="fb-form-grid">
+                <label class="field">분류
+                  <select id="fbCategory" class="fb-input">
+                    <option value="버그제보">버그제보</option>
+                    <option value="HUD·진단로그">HUD·진단로그</option>
+                    <option value="기능제안">기능제안</option>
+                    <option value="테스트후기">테스트후기</option>
+                  </select>
+                </label>
+                <label class="field">차종
+                  <select id="fbCarModel" class="fb-input">
+                    <option value="XC90">XC90</option>
+                    <option value="XC60">XC60</option>
+                    <option value="S90 · V90">S90 · V90</option>
+                    <option value="S60 · V60">S60 · V60</option>
+                    <option value="XC40">XC40</option>
+                    <option value="기타">기타</option>
+                  </select>
+                </label>
+                <label class="field">IHU · 연결 방식
+                  <select id="fbIhuConn" class="fb-input">
+                    <option value="IHU 3.2 · 유선">IHU 3.2 · 유선</option>
+                    <option value="IHU 3.2 · 무선동글">IHU 3.2 · 무선동글</option>
+                    <option value="IHU 3.0 · 유선">IHU 3.0 · 유선</option>
+                    <option value="IHU 3.0 · 무선동글">IHU 3.0 · 무선동글</option>
+                  </select>
+                </label>
+                <label class="field">작성자(닉네임)
+                  <input type="text" id="fbAuthor" class="fb-input" maxlength="24" placeholder="카페 닉네임" required />
+                </label>
+              </div>
+              <div class="fb-title-pin-grid">
+                <label class="field">제목
+                  <input type="text" id="fbTitle" class="fb-input" maxlength="80" placeholder="예: 분할화면에서 멜론 전환 시 증상 / HUD 로그 첨부" required />
+                </label>
+                <label class="field">삭제 비밀번호(선택)
+                  <input type="password" id="fbPin" class="fb-input" maxlength="12" placeholder="4~12자" />
+                </label>
+              </div>
+              <label class="field">상세 내용 (재현 순서 · 버전 · 스마트폰 기종)
+                <textarea id="fbContent" class="fb-textarea" maxlength="3000" placeholder="버전(예: v2.2.8), 발생 상황, 스마트폰 기종(예: iPhone 16 Pro / 갤럭시 S25+) 등을 적어 주시면 빠르게 분석할 수 있습니다." required></textarea>
+              </label>
+              <div class="fb-form-foot">
+                <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;">
+                  <label class="fb-check">
+                    <input type="file" id="fbFiles" multiple accept=".txt,.log,.zip,.png,.jpg,.jpeg,.webp" style="font-size:12px;max-width:240px;" />
+                  </label>
+                  <label class="fb-check">
+                    <input type="checkbox" id="fbShareImages" checked />
+                    스크린샷 공개 (로그 파일은 항상 운영자 전용 비공개)
+                  </label>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span class="fb-msg" id="fbMsg" role="status"></span>
+                  <button type="submit" class="btn btn-primary sm" id="btnFbSubmit">등록하기</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="glass-card table-wrap" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>상태</th>
+                <th>분류 · 차량</th>
+                <th>제보 내용 · 답변</th>
+                <th>작성자</th>
+                <th>등록일</th>
+              </tr>
+            </thead>
+            <tbody id="fbTableBody">
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px;">제보 목록을 불러오는 중입니다.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1180,6 +1377,192 @@
         </tr>`).join('');
     }
     loadCatalog();
+
+    // --- Local Preview Banner Detection (ONLY on /preview/) ---
+    if (location.pathname.startsWith('/preview')) {
+      const sb = document.getElementById('stagingBanner');
+      if (sb) sb.style.display = 'block';
+    }
+
+    // --- Tester Feedback & Diagnostic Log Board ---
+    const FB_API_BASE = (location.hostname === 'sensus.kimty.net')
+      ? '/api/feedback'
+      : 'https://sensus.kimty.net/api/feedback';
+    const FB_STATUS_LABEL = {
+      notice: '공지',
+      received: '접수됨',
+      reviewing: '확인중',
+      resolved: '반영완료',
+    };
+    let fbActiveCat = '전체';
+    let fbOpenId = 'notice-1';
+    let fbPostsCache = [];
+
+    function fmtBytes(n) {
+      n = Number(n || 0);
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    async function loadFeedback() {
+      const tbody = document.getElementById('fbTableBody');
+      const meta = document.getElementById('fbMetaCount');
+      try {
+        const qs = fbActiveCat && fbActiveCat !== '전체' ? '?category=' + encodeURIComponent(fbActiveCat) : '';
+        const r = await fetch(FB_API_BASE + '/posts' + qs, { cache: 'no-store' });
+        const data = await r.json();
+        if (!r.ok || !data.ok) throw new Error(data.error || '조회 실패');
+        fbPostsCache = data.posts || [];
+        meta.textContent = `총 ${data.total}건 · 로그 비공개 보호`;
+        renderFeedbackRows();
+      } catch (e) {
+        meta.textContent = '연결 대기';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px;">피드백 서버에 연결하지 못했습니다. 잠시 후 다시 확인해 주십시오.</td></tr>';
+      }
+    }
+
+    function renderFeedbackRows() {
+      const tbody = document.getElementById('fbTableBody');
+      if (!fbPostsCache.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px;">해당 분류에 등록된 제보가 없습니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = fbPostsCache.map(p => {
+        const stCls = p.status || 'received';
+        const stTxt = FB_STATUS_LABEL[stCls] || '접수됨';
+        const stFull = stCls === 'resolved' && p.resolvedVer ? `${stTxt} ${esc(p.resolvedVer)}` : stTxt;
+        const fileCount = (p.files || []).length;
+        const badges = [];
+        if (fileCount > 0) badges.push(`첨부 ${fileCount}`);
+        if (p.reply) badges.push('답변완료');
+        const isOpen = fbOpenId === p.id;
+        let html = `<tr class="fb-row-main" data-fb-row="${esc(p.id)}">
+          <td class="nowrap"><span class="fb-status ${esc(stCls)}">${stFull}</span></td>
+          <td class="nowrap"><span class="app-name" style="font-size:12.5px;">${esc(p.category)}</span><span class="sub-name">${esc(p.carModel)} · ${esc(p.ihuConn)}</span></td>
+          <td><span class="fb-title-cell">${esc(p.title)}</span>${badges.length ? `<span class="fb-title-meta">${badges.join(' · ')}</span>` : ''}</td>
+          <td class="nowrap">${esc(p.author)}</td>
+          <td class="tabular-nums nowrap">${esc(p.createdAtKst || '')}</td>
+        </tr>`;
+        if (isOpen) {
+          const filesHtml = (p.files || []).length ? `<div class="fb-detail-files">${p.files.map(f => {
+            const url = f.publicUrl ? (FB_API_BASE.replace('/api/feedback', '') + f.publicUrl) : '';
+            if (f.isImage && url) {
+              return `<div><span class="fb-file-pill">사진 · ${esc(f.origName)} (${fmtBytes(f.size)})</span><img class="fb-file-img" src="${esc(url)}" alt="${esc(f.origName)}" loading="lazy" /></div>`;
+            }
+            return `<span class="fb-file-pill">비공개 로그 · ${esc(f.origName)} (${fmtBytes(f.size)})</span>`;
+          }).join('')}</div>` : '';
+          const replyHtml = p.reply ? `<div class="fb-reply-box"><div class="fb-reply-head">뚜따미 답변 · ${esc(p.repliedAtKst || '')}</div>${esc(p.reply)}</div>` : '';
+          const delHtml = (!p.pinned && p.hasPin) ? `<div class="fb-detail-acts"><button type="button" class="fb-del-btn" data-fb-del="${esc(p.id)}">작성자 삭제</button></div>` : '';
+          html += `<tr class="fb-detail-row"><td colspan="5"><div class="fb-detail-body">${esc(p.content)}</div>${filesHtml}${replyHtml}${delHtml}</td></tr>`;
+        }
+        return html;
+      }).join('');
+
+      tbody.querySelectorAll('[data-fb-row]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          const id = tr.dataset.fbRow;
+          fbOpenId = fbOpenId === id ? '' : id;
+          renderFeedbackRows();
+        });
+      });
+      tbody.querySelectorAll('[data-fb-del]').forEach(btn => {
+        btn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const pin = prompt('등록 시 입력한 삭제 비밀번호를 입력해 주십시오.');
+          if (!pin) return;
+          const r = await fetch(FB_API_BASE + '/posts/' + encodeURIComponent(btn.dataset.fbDel), {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin }),
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok || !data.ok) { alert(data.error || '삭제에 실패했습니다.'); return; }
+          fbOpenId = '';
+          loadFeedback();
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-fb-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fbActiveCat = btn.dataset.fbCat;
+        document.querySelectorAll('[data-fb-cat]').forEach(b => b.classList.toggle('active', b === btn));
+        loadFeedback();
+      });
+    });
+
+    document.getElementById('btnFbToggleForm').addEventListener('click', () => {
+      const wrap = document.getElementById('fbFormWrap');
+      const open = wrap.style.display === 'none';
+      wrap.style.display = open ? 'block' : 'none';
+      document.getElementById('btnFbToggleForm').textContent = open ? '닫기' : '제보 등록';
+    });
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('파일 읽기 실패'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('fbForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const msg = document.getElementById('fbMsg');
+      const btn = document.getElementById('btnFbSubmit');
+      msg.className = 'fb-msg';
+      msg.textContent = '전송 중...';
+      btn.disabled = true;
+      try {
+        const fileInput = document.getElementById('fbFiles');
+        const chosen = [...(fileInput.files || [])];
+        if (chosen.length > 3) throw new Error('첨부파일은 최대 3개까지 가능합니다.');
+        const files = [];
+        for (const f of chosen) {
+          if (f.size > 4 * 1024 * 1024) throw new Error(`${f.name} 용량이 4MB를 초과합니다.`);
+          files.push({ name: f.name, type: f.type, dataBase64: await readFileAsBase64(f) });
+        }
+        const payload = {
+          category: document.getElementById('fbCategory').value,
+          carModel: document.getElementById('fbCarModel').value,
+          ihuConn: document.getElementById('fbIhuConn').value,
+          author: document.getElementById('fbAuthor').value.trim(),
+          title: document.getElementById('fbTitle').value.trim(),
+          content: document.getElementById('fbContent').value.trim(),
+          pin: document.getElementById('fbPin').value.trim(),
+          shareImages: document.getElementById('fbShareImages').checked,
+          files,
+        };
+        const r = await fetch(FB_API_BASE + '/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.ok) throw new Error(data.error || '등록 실패');
+        ev.target.reset();
+        msg.className = 'fb-msg ok';
+        msg.textContent = '등록 완료되었습니다.';
+        fbOpenId = data.post.id;
+        fbActiveCat = '전체';
+        document.querySelectorAll('[data-fb-cat]').forEach(b => b.classList.toggle('active', b.dataset.fbCat === '전체'));
+        await loadFeedback();
+        setTimeout(() => {
+          document.getElementById('fbFormWrap').style.display = 'none';
+          document.getElementById('btnFbToggleForm').textContent = '제보 등록';
+          msg.textContent = '';
+        }, 1200);
+      } catch (e) {
+        msg.className = 'fb-msg bad';
+        msg.textContent = e.message || '오류가 발생했습니다.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadFeedback();
   </script>
 </body>
 </html>
