@@ -2545,7 +2545,7 @@
           <button class="lv-toggle ${prefs.autoBoot ? 'on' : ''}" data-pref="autoBoot"></button>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>CarPlay 자동 전환</strong><span>iPhone 연결 시 바로 전체화면 표시</span></div>
+          <div class="lv-row-info"><strong>스마트폰 자동 전환</strong><span>CarPlay · Android Auto 연결 시 바로 전체화면 표시</span></div>
           <button class="lv-toggle ${prefs.autoCarplay ? 'on' : ''}" data-pref="autoCarplay"></button>
         </div>
         <div class="lv-row lv-row-inline">
@@ -2653,7 +2653,7 @@
             </div>
           </div>
           <div class="lv-row" style="padding:7px 12px;gap:5px">
-            <div class="lv-row-title">기본화면 차량 크기 <small>즉시 적용</small></div>
+            <div class="lv-row-title">계기판 차량 크기 <small>즉시 적용</small></div>
             <div class="lv-seg">
               <button class="${prefs.dimCarSize === 0 ? 'active' : ''}" data-dim-car="0">작게</button>
               <button class="${prefs.dimCarSize === 1 ? 'active' : ''}" data-dim-car="1">보통</button>

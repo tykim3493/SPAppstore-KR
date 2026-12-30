@@ -52,7 +52,7 @@
       <div class="container">
         <div class="sec-head">
           <h2>1단계 · 통합 설치 USB 준비</h2>
-          <span class="sec-meta" data-core-store-badge>Homebrew KR v1.7.0.2 (SPAppstore 1.7.0 기반) · FAT32(MBR)</span>
+          <span class="sec-meta" data-core-store-badge>Homebrew KR v1.7.0.3 (SPAppstore 1.7.0 기반) · FAT32(MBR)</span>
         </div>
         <div class="glass-card">
           <div class="pane-row pane-split">
@@ -101,6 +101,9 @@
               <a href="./downloads/SensusPlay_rescue.vbf" download>Sensus Play 복구 (IHU 3.2)<span>rescue.vbf</span></a>
               <a href="./downloads/SensusPlay_IHU30_rescue.vbf" download>Sensus Play 복구 (IHU 3.0)<span>rescue.vbf</span></a>
             </div>
+          </div>
+          <div class="pane-row faq-item" style="border-top:1px solid var(--border); padding-top:12px;">
+            <p style="margin:0; font-size:13px; color:var(--ink-2);"><b>최초 설치 필독 (특히 2016~2018 IHU 3.0):</b> 위 <code>SensusPlay*_latest.vbf</code> 개별 파일은 Homebrew 설치가 끝난 뒤 수동 업데이트용입니다. 처음 설치할 때는 반드시 <b>Homebrew_KR_install.vbf</b>를 먼저 USB로 설치하고, 문 잠금 5~10분 슬립 대기(<code>QtArbiter</code> 등록) 후 Homebrew 스토어 안에서 <b>Sensus&nbsp;Play</b>를 설치해 주십시오.</p>
           </div>
         </div>
       </div>
@@ -198,6 +201,14 @@
           <div class="pane-row faq-item">
             <h3>5. 화면 멈춤 · 연속 재부팅 시 USB 응급 복구 (안전 모드)</h3>
             <p>시동 직후 중앙 화면이 멈추거나 재부팅이 반복될 때는 ① 위 개별 패키지의 <b>Sensus&nbsp;Play 복구 VBF</b>(IHU&nbsp;3.2는 <code>SensusPlay_rescue.vbf</code>, IHU&nbsp;3.0은 <code>SensusPlay_IHU30_rescue.vbf</code>)를 FAT32&nbsp;USB 최상위에 넣어 업데이트하거나, ② v2.2.15 이상 환경에서는 빈 USB에 <code>sensusplay_recovery.txt</code> 파일을 만들어 꽂은 채 시동을 걸면 자동 실행과 백그라운드 서비스가 즉시 해제되어 안전 모드로 복구됩니다.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>6. USB 설치 후 &lt;Gracenote® 데이터베이스 오류&gt; 팝업이 뜨는 경우</h3>
+            <p>순정 시스템을 개조하지 않고 공식 업데이트 통로(<code>31667039</code> Gracenote 패키지)로 설치 파일을 전달하기 때문에 나타나는 정상적인 일회성 안내창입니다. 팝업의 <b>[닫기]</b>를 누르시면 Homebrew와 Sensus&nbsp;Play의 모든 기능이 정상&nbsp;작동합니다.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>7. &lt;파일을 읽을 수 없음&gt; 또는 &lt;새로운 버전이 이미 설치됨&gt; 문구가 뜨는 경우</h3>
+            <p>① 이미 동일 버전 설치가 끝난 상태일 수 있으니 USB를 빼고 차량 <b>응용 프로그램</b> 화면을 먼저 확인해 주십시오. ② macOS에서 USB로 파일을 직접 복사할 때 생성되는 숨김 메타 파일(<code>._*.vbf</code>)이 원인일 수 있으므로, 터미널에서 <code>dot_clean /Volumes/USB이름</code>을 실행하거나 위 <b>macOS 원클릭 설치 스크립트</b>를 사용해&nbsp;주십시오.</p>
           </div>
         </div>
       </div>
