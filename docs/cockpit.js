@@ -233,6 +233,7 @@
         dimOffsetX: (r.dimOffsetX !== undefined && Number.isFinite(Number(r.dimOffsetX)) && Number(r.dimOffsetX) >= -36 && Number(r.dimOffsetX) <= 36) ? Math.round(Number(r.dimOffsetX) / 2) * 2 : 0,
         dimCarSize: (r.dimCarSize >= 0 && r.dimCarSize <= 2) ? Number(r.dimCarSize) : 1,
         dimBg: (r.dimBg >= 0 && r.dimBg <= 4) ? Number(r.dimBg) : 0, // 0: 기본, 1: 블랙, 2: 미드나잇, 3: 앰버, 4: 이미지
+        dimSplit: (r.dimSplit >= 0 && r.dimSplit <= 2) ? Number(r.dimSplit) : 0, // 0: 단독 전체, 1: 지도+앱(멜론), 2: 지도+차량정보
         carModel: (typeof r.carModel === 'number' && r.carModel >= 0 && r.carModel <= 4) ? Math.floor(r.carModel) : 0,
         carPaint: (typeof r.carPaint === 'number' && r.carPaint >= 0 && r.carPaint <= 4) ? Math.floor(r.carPaint) : 0,
         dimGauge: r.dimGauge !== false,
@@ -246,7 +247,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimOffsetX: 0, dimCarSize: 1, dimBg: 0, carModel: 0, carPaint: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimOffsetX: 0, dimCarSize: 1, dimBg: 0, dimSplit: 0, carModel: 0, carPaint: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
@@ -1286,6 +1287,20 @@
         y1 = s.top + meanY + 26;
       }
       modeLabel = s.isUserZoom ? '기본화면 · 확대 버전' : (s.isFitShrink ? '기본화면 · 작은 버전' : '기본화면 · 기본 버전');
+    } else if (Number(prefs.dimSplit) > 0) {
+      if (s.isFitShrink || s.isUserZoom) {
+        const sb = dimShrinkBox();
+        x0 = sb.left + 134 * sb.sc;
+        x1 = sb.left + 506 * sb.sc;
+        y0 = sb.top + 42 * sb.sc;
+        y1 = sb.top + 342 * sb.sc;
+      } else {
+        x0 = 134 + s.userOffX;
+        x1 = 506 + s.userOffX;
+        y0 = s.top + 42;
+        y1 = s.top + 342;
+      }
+      modeLabel = Number(prefs.dimSplit) === 1 ? '분할화면 · 지도+앱(멜론)' : '분할화면 · 지도+차량정보';
     } else {
       if (s.isFitShrink || s.isUserZoom) {
         const sb = dimShrinkBox();
@@ -1648,6 +1663,137 @@
         fctx.beginPath(); fctx.arc(Math.floor((640 - ww) / 2) - 10, wy + 12, 5, 0, Math.PI * 2); fctx.fill();
         drawGaugeText(fctx, 3, Math.floor((640 - ww) / 2) + 6, wy, warnTxt, false);
       }
+    } else if (s.isMap && Number(prefs.dimSplit) > 0) {
+      // --- Dual-card symmetric split-screen (safe zone x=134..506, y=42..342) ---
+      const [c1, c2, c3] = getNav().route;
+      const spMode = Number(prefs.dimSplit);
+      fctx.fillStyle = '#000000';
+      fctx.fillRect(0, 0, 640, 384);
+
+      // Left card: Live TMAP / KakaoNavi / Naver Map (192 x 300)
+      const lx = 134, ly = 42, lw = 192, lh = 300, r = 12;
+      fctx.save();
+      roundRectPath(fctx, lx, ly, lw, lh, r);
+      fctx.clip();
+      const lbg = fctx.createLinearGradient(lx, ly, lx, ly + lh);
+      lbg.addColorStop(0, '#091122'); lbg.addColorStop(1, '#0d1a32');
+      fctx.fillStyle = lbg; fctx.fillRect(lx, ly, lw, lh);
+      fctx.fillStyle = 'rgba(18, 39, 74, 0.9)';
+      fctx.beginPath();
+      fctx.moveTo(lx, ly + 102); fctx.bezierCurveTo(lx + 56, ly + 78, lx + 132, ly + 124, lx + lw, ly + 96);
+      fctx.lineTo(lx + lw, ly + 130); fctx.bezierCurveTo(lx + 132, ly + 154, lx + 56, ly + 110, lx, ly + 136);
+      fctx.closePath(); fctx.fill();
+      fctx.strokeStyle = '#1b2e4d'; fctx.lineWidth = 3;
+      for (const gy of [82, 158, 232]) { fctx.beginPath(); fctx.moveTo(lx, ly + gy); fctx.lineTo(lx + lw, ly + gy - 6); fctx.stroke(); }
+      for (const gx of [52, 104, 154]) { fctx.beginPath(); fctx.moveTo(lx + gx, ly); fctx.lineTo(lx + gx + 6, ly + lh); fctx.stroke(); }
+      const rg = fctx.createLinearGradient(lx + 96, ly + lh, lx + 148, ly + 76);
+      rg.addColorStop(0, c1); rg.addColorStop(0.55, c2); rg.addColorStop(1, c3);
+      fctx.strokeStyle = rg; fctx.lineWidth = 7; fctx.lineCap = 'round'; fctx.lineJoin = 'round';
+      fctx.beginPath();
+      fctx.moveTo(lx + 96, ly + lh); fctx.lineTo(lx + 94, ly + 186);
+      fctx.quadraticCurveTo(lx + 94, ly + 170, lx + 112, ly + 170);
+      fctx.lineTo(lx + 144, ly + 166); fctx.quadraticCurveTo(lx + 156, ly + 164, lx + 152, ly + 144);
+      fctx.lineTo(lx + 140, ly + 72); fctx.stroke();
+      fctx.fillStyle = c2; fctx.strokeStyle = '#ffffff'; fctx.lineWidth = 2.5;
+      fctx.beginPath(); fctx.arc(lx + 94, ly + 224, 9, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
+      // Top turn banner inside left card
+      fctx.fillStyle = 'rgba(10, 16, 30, 0.92)'; fctx.strokeStyle = 'rgba(96, 165, 250, 0.45)'; fctx.lineWidth = 1.5;
+      roundRectPath(fctx, lx + 8, ly + 10, lw - 16, 46, 10); fctx.fill(); fctx.stroke();
+      fctx.fillStyle = getNav().turnBg;
+      roundRectPath(fctx, lx + 14, ly + 16, 34, 34, 8); fctx.fill();
+      fctx.fillStyle = getNav().turnText; fctx.font = '800 19px Pretendard, sans-serif';
+      fctx.textAlign = 'center'; fctx.textBaseline = 'middle';
+      fctx.fillText(routeState.arrow, lx + 31, ly + 34);
+      fctx.textAlign = 'left'; fctx.fillStyle = '#ffffff'; fctx.font = '800 16px Pretendard, sans-serif';
+      fctx.fillText(routeState.dist.split(' ')[0], lx + 55, ly + 26);
+      fctx.fillStyle = '#bae6fd'; fctx.font = '600 11.5px Pretendard, sans-serif';
+      fctx.fillText(routeState.name.slice(0, 9), lx + 55, ly + 44);
+      // Bottom source badge
+      fctx.fillStyle = 'rgba(5, 9, 17, 0.88)';
+      roundRectPath(fctx, lx + 8, ly + lh - 32, 64, 22, 11); fctx.fill();
+      fctx.fillStyle = '#93c5fd'; fctx.font = '700 11px Pretendard, sans-serif'; fctx.textAlign = 'center';
+      fctx.fillText(getNav().short, lx + 40, ly + lh - 20.5);
+      fctx.fillStyle = 'rgba(5, 9, 17, 0.88)';
+      roundRectPath(fctx, lx + lw - 86, ly + lh - 32, 78, 22, 11); fctx.fill();
+      fctx.fillStyle = '#e2e8f0';
+      fctx.fillText(routeState.eta.split(' ')[0] + ' 도착', lx + lw - 47, ly + lh - 20.5);
+      fctx.restore();
+      fctx.strokeStyle = '#23324a'; fctx.lineWidth = 1.5;
+      roundRectPath(fctx, lx, ly, lw, lh, r); fctx.stroke();
+
+      // Right card: (172 x 300) Melon / Active App (spMode===1) or Korean Vehicle Card (spMode===2)
+      const rx = 334, ry = 42, rw = 172, rh = 300;
+      fctx.save();
+      roundRectPath(fctx, rx, ry, rw, rh, r);
+      fctx.clip();
+      if (spMode === 1) {
+        const mbg = fctx.createLinearGradient(rx, ry, rx, ry + rh);
+        mbg.addColorStop(0, '#0f2d21'); mbg.addColorStop(0.55, '#0b1620'); mbg.addColorStop(1, '#070b12');
+        fctx.fillStyle = mbg; fctx.fillRect(rx, ry, rw, rh);
+        // Header badge
+        fctx.fillStyle = '#00cd3c';
+        fctx.beginPath(); fctx.arc(rx + 18, ry + 24, 4.5, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#d1fae5'; fctx.font = '800 12px Pretendard, sans-serif'; fctx.textAlign = 'left'; fctx.textBaseline = 'middle';
+        fctx.fillText('멜론 · CarPlay', rx + 28, ry + 24.5);
+        // Album art square (96x96 centered at rx+86)
+        const ag = fctx.createLinearGradient(rx + 38, ry + 48, rx + 134, ry + 144);
+        ag.addColorStop(0, '#10b981'); ag.addColorStop(0.5, '#0ea5e9'); ag.addColorStop(1, '#1e293b');
+        fctx.fillStyle = ag; roundRectPath(fctx, rx + 38, ry + 48, 96, 96, 14); fctx.fill();
+        fctx.fillStyle = 'rgba(255,255,255,0.92)'; fctx.font = '800 26px Pretendard, sans-serif'; fctx.textAlign = 'center';
+        fctx.fillText('♪', rx + 86, ry + 96);
+        // Track & artist
+        fctx.fillStyle = '#ffffff'; fctx.font = '800 15.5px Pretendard, sans-serif';
+        fctx.fillText('Supernova', rx + 86, ry + 174);
+        fctx.fillStyle = '#94a3b8'; fctx.font = '600 11.5px Pretendard, sans-serif';
+        fctx.fillText('aespa · 실시간 가사', rx + 86, ry + 195);
+        // Progress bar
+        fctx.fillStyle = 'rgba(255,255,255,0.16)'; roundRectPath(fctx, rx + 18, ry + 220, rw - 36, 4, 2); fctx.fill();
+        fctx.fillStyle = '#00cd3c'; roundRectPath(fctx, rx + 18, ry + 220, Math.round((rw - 36) * 0.62), 4, 2); fctx.fill();
+        // Transport icons
+        fctx.fillStyle = '#cbd5e1'; fctx.font = '700 15px Pretendard, sans-serif';
+        fctx.fillText('⏮', rx + 46, ry + 256);
+        fctx.fillStyle = '#ffffff'; fctx.beginPath(); fctx.arc(rx + 86, ry + 255, 16, 0, Math.PI * 2); fctx.fill();
+        fctx.fillStyle = '#061016'; fctx.font = '800 13.5px Pretendard, sans-serif'; fctx.fillText('❚❚', rx + 86, ry + 256);
+        fctx.fillStyle = '#cbd5e1'; fctx.font = '700 15px Pretendard, sans-serif'; fctx.fillText('⏭', rx + 126, ry + 256);
+      } else {
+        const cbg = fctx.createLinearGradient(rx, ry, rx, ry + rh);
+        cbg.addColorStop(0, '#132038'); cbg.addColorStop(1, '#070c16');
+        fctx.fillStyle = cbg; fctx.fillRect(rx, ry, rw, rh);
+        const carDrawW = 120, carDrawH = Math.round(carDrawW * 450 / 640);
+        const sCarMeta = getCarModelMeta();
+        const sPaintMeta = getCarPaintMeta();
+        let sCarImg = dimAssets.cars[sCarMeta.idx] || dimAssets.car;
+        if (sPaintMeta.idx > 0) {
+          const sKey = `${sCarMeta.idx}_p${sPaintMeta.idx}`;
+          if (!dimAssets.paintCache[sKey]) {
+            const im = new Image();
+            im.onload = () => { dimAssets.paintCache[sKey] = im; renderDimCluster(); };
+            im.src = `./assets/car${sCarMeta.slug}${sPaintMeta.slug}.png`;
+            dimAssets.paintCache[sKey] = 'loading';
+          }
+          if (dimAssets.paintCache[sKey] && dimAssets.paintCache[sKey] !== 'loading') sCarImg = dimAssets.paintCache[sKey];
+        }
+        if (sCarImg && sCarImg.complete && sCarImg.naturalWidth > 0) {
+          fctx.drawImage(sCarImg, rx + Math.round((rw - carDrawW) / 2), ry + 18, carDrawW, carDrawH);
+        }
+        fctx.fillStyle = '#23324a';
+        fctx.fillRect(rx + 12, ry + 114, rw - 24, 1);
+        fctx.fillRect(rx + 86, ry + 130, 1, 66);
+        fctx.textAlign = 'center'; fctx.textBaseline = 'middle';
+        fctx.fillStyle = '#ffffff'; fctx.font = '800 22px Pretendard, sans-serif';
+        fctx.fillText(String(Math.round(externalRangeKm)), rx + 45, ry + 150);
+        fctx.fillText('12', rx + 130, ry + 150);
+        fctx.fillStyle = '#94a3b8'; fctx.font = '600 11.5px Pretendard, sans-serif';
+        fctx.fillText('km left', rx + 45, ry + 182);
+        fctx.fillText('km/l', rx + 130, ry + 182);
+        fctx.fillStyle = '#23324a';
+        fctx.fillRect(rx + 12, ry + 214, rw - 24, 1);
+        fctx.fillStyle = '#cbd5e1'; fctx.font = '700 12.5px Pretendard, sans-serif';
+        fctx.fillText(externalRangeKm < 80 ? '● 연료 부족' : '평균 6.8 km/l', rx + 86, ry + 246);
+      }
+      fctx.restore();
+      fctx.strokeStyle = '#263852'; fctx.lineWidth = 1.5;
+      roundRectPath(fctx, rx, ry, rw, rh, r); fctx.stroke();
     } else if (s.isMap) {
       const [c1, c2, c3] = getNav().route;
       if (prefs.dimKind !== 2) {
@@ -2375,6 +2521,14 @@
             <button class="lv-toggle ${prefs.dimMapOn ? 'on' : ''}" data-pref="dimMapOn"></button>
           </div>
           <div class="lv-row">
+            <div class="lv-row-title">계기판 분할화면 <small>좌 내비 · 우 앱/차량</small></div>
+            <div class="lv-seg">
+              <button class="${(prefs.dimSplit || 0) === 0 ? 'active' : ''}" data-dim-split="0">단독 전체</button>
+              <button class="${Number(prefs.dimSplit) === 1 ? 'active' : ''}" data-dim-split="1">지도+앱(멜론)</button>
+              <button class="${Number(prefs.dimSplit) === 2 ? 'active' : ''}" data-dim-split="2">지도+차량정보</button>
+            </div>
+          </div>
+          <div class="lv-row">
             <div class="lv-row-title">표시 구성</div>
             <div class="lv-seg">
               <button class="${prefs.dimKind === 0 ? 'active' : ''}" data-dim-kind="0">지도·안내</button>
@@ -3036,6 +3190,9 @@
     vp.querySelectorAll('[data-dim-kind]').forEach(el => {
       el.onclick = () => { prefs.dimKind = Number(el.dataset.dimKind); prefs.dimMapOn = true; savePrefs(); syncScreens(); renderViewport(); };
     });
+    vp.querySelectorAll('[data-dim-split]').forEach(el => {
+      el.onclick = () => { prefs.dimSplit = Number(el.dataset.dimSplit); prefs.dimMapOn = true; dimCal.previewMode = 'auto'; savePrefs(); syncScreens(); renderViewport(); };
+    });
     vp.querySelectorAll('[data-dim-fit]').forEach(el => {
       el.onclick = () => { prefs.dimFit = Number(el.dataset.dimFit); savePrefs(); syncScreens(); renderViewport(); };
     });
@@ -3113,6 +3270,7 @@
         prefs.dimOffsetX = 0;
         prefs.dimCarSize = 1;
         prefs.dimBg = 0;
+        prefs.dimSplit = 0;
         prefs.dimFit = 0;
         dimCal.previewMode = 'auto';
         savePrefs(); syncScreens(); renderViewport();

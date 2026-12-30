@@ -28,8 +28,8 @@
 
 ## 라이선스 및 상표 보호 고지
 - **상표 및 브랜드 사용 제한 (Trademark Reservation)**: 코드가 GPL-2.0/PolyForm Noncommercial 라이선스로 공개되어 있더라도 **`SENSUS PLAY`**, **`센서스 플레이`**, 토르의 망치 워드마크·아이콘 및 **`OpenIHU Korea` 공식 배포 채널 인증 배지**는 라이선스 허여 대상이 아닌 `tykim3493 / Pinkpaper`의 고유 브랜드 자산입니다. 포크(Fork) 및 수정본을 재배포할 경우 반드시 위 명칭·로고·공식 채널 표기를 제거하고 비공식 수정본임을 명시해야 합니다.
-- `Sensus Play v2.2.6`: **GPL-2.0** (`sources/KoreaDrive-2.2.6.zip`, `Lysview 2.0.2` 기반 / `SPAuto.exe` GPL-3.0)
-- `Sensus Play (IHU 3.0) v2.2.6`: **GPL-2.0** (`sources/SensusPlay-IHU30-2.2.6.zip`, `Lysview ihu30` + `SPAuto30.exe` GPL-3.0)
+- `Sensus Play v2.2.7`: **GPL-2.0** (`sources/KoreaDrive-2.2.7.zip`, `Lysview 2.0.2` 기반 / `SPAuto.exe` GPL-3.0)
+- `Sensus Play (IHU 3.0) v2.2.7`: **GPL-2.0** (`sources/SensusPlay-IHU30-2.2.7.zip`, `Lysview ihu30` + `SPAuto30.exe` GPL-3.0)
 - `Sensus Play (IHU 3.0) v0.2.0`: **GPL-2.0** (`sources/SensusPlay-IHU30-0.2.0.zip`, `Zephyre195/lysviewv2.0/ihu30` · `kaamo5` 기반 / FFmpeg LGPL-2.1+)
 - `Homebrew KR`: **PolyForm Noncommercial License 1.0.0** (`LICENSE.md`)
   - Required Notice: Copyright (c) 2026 aaayd (https://github.com/aaayd)
