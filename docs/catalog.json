@@ -1,11 +1,11 @@
 {
   "repo": "tykim3493/SPAppstore-KR",
   "name": "OpenIHU Korea (SPAppstore-KR)",
-  "syncedAtKst": "2026-12-30 18:09 KST",
+  "syncedAtKst": "2026-12-30 18:30 KST",
   "updatedAppsCount": 0,
   "upstreamStoreRelease": {
     "tag": "1.7.0",
-    "publishedAt": "2026-12-28T14:45:14Z",
+    "publishedAt": "2026-12-29T22:18:24Z",
     "url": "https://github.com/aaayd/SPAppstore/releases/tag/1.7.0"
   },
   "coreComponents": {
