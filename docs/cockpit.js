@@ -398,6 +398,10 @@
   let androidOn = false;
   let androidDimMap = true;
   let androidFps = 60;
+  let androidRes = 720;
+  let androidBtAudio = 1;
+  let androidGuidVol = 130;
+  let androidDuck = 1;
   let webSite = 'naver';
   let webQuery = '';
   let routeState = { ...ROUTES.office, key: 'office' };
@@ -2395,10 +2399,41 @@
             <button class="lv-toggle ${androidDimMap ? 'on' : ''}" data-act="toggle-aa-map" aria-label="계기판 지도 연동"></button>
           </div>
           <div class="lv-row">
+            <div class="lv-row-title">화면 화질</div>
+            <div class="lv-seg">
+              <button class="${androidRes === 720 ? 'active' : ''}" data-aa-res="720">표준 720p</button>
+              <button class="${androidRes === 1080 ? 'active' : ''}" data-aa-res="1080">선명 1080p HD</button>
+            </div>
+          </div>
+          <div class="lv-row">
             <div class="lv-row-title">주사율</div>
             <div class="lv-seg">
               <button class="${androidFps === 30 ? 'active' : ''}" data-aa-fps="30">30 fps</button>
               <button class="${androidFps === 60 ? 'active' : ''}" data-aa-fps="60">60 fps</button>
+            </div>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">음악 오디오 출력</div>
+            <div class="lv-seg">
+              <button class="${androidBtAudio === 1 ? 'active' : ''}" data-aa-bt="1">차량 블루투스 순정</button>
+              <button class="${androidBtAudio === 0 ? 'active' : ''}" data-aa-bt="0">USB 직접 출력</button>
+            </div>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">길안내 음성 크기 (${androidGuidVol}%)</div>
+            <div class="lv-seg">
+              <button class="${androidGuidVol <= 85 ? 'active' : ''}" data-aa-gvol="70">작게</button>
+              <button class="${androidGuidVol > 85 && androidGuidVol <= 115 ? 'active' : ''}" data-aa-gvol="100">보통</button>
+              <button class="${androidGuidVol > 115 && androidGuidVol <= 145 ? 'active' : ''}" data-aa-gvol="130">크게</button>
+              <button class="${androidGuidVol > 145 ? 'active' : ''}" data-aa-gvol="160">최대</button>
+            </div>
+          </div>
+          <div class="lv-row">
+            <div class="lv-row-title">안내 중 음악 줄임</div>
+            <div class="lv-seg">
+              <button class="${androidDuck === 0 ? 'active' : ''}" data-aa-duck="0">끄기</button>
+              <button class="${androidDuck === 1 ? 'active' : ''}" data-aa-duck="1">약하게</button>
+              <button class="${androidDuck === 2 ? 'active' : ''}" data-aa-duck="2">많이</button>
             </div>
           </div>
         </div>
@@ -2531,6 +2566,10 @@
         <div class="lv-row lv-row-inline">
           <div class="lv-row-info"><strong>Android Auto</strong><span>${phoneMode === 'android' ? 'USB 연결됨' : (androidOn ? '활성화됨' : '자동 감지 대기')}</span></div>
           <button class="lv-btn-sm" data-go-page="android">열기</button>
+        </div>
+        <div class="lv-row lv-row-inline">
+          <div class="lv-row-info"><strong>Sensus Play 종료</strong><span>앱을 닫고 순정 CarPlay 화면으로 복귀</span></div>
+          <button class="lv-btn-sm" data-act="quit-sp">종료</button>
         </div>
       </div>`;
     } else if (setupTab === 3) {
@@ -3136,6 +3175,9 @@
           androidOn = !androidOn;
         } else if (act === 'toggle-aa-map') {
           androidDimMap = !androidDimMap;
+        } else if (act === 'quit-sp') {
+          vState = 'tile';
+          showToast('Sensus Play를 종료하고 순정 Sensus 화면으로 복귀했습니다.');
         } else if (act === 'reset-game') {
           resetLights();
         } else if (act === 'cloud-backup') {
@@ -3413,8 +3455,20 @@
       webQuery = (document.getElementById('lvWebInput').value || '').trim();
       renderViewport();
     };
+    vp.querySelectorAll('[data-aa-res]').forEach(el => {
+      el.onclick = () => { androidRes = Number(el.dataset.aaRes); renderViewport(); };
+    });
     vp.querySelectorAll('[data-aa-fps]').forEach(el => {
       el.onclick = () => { androidFps = Number(el.dataset.aaFps); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-aa-bt]').forEach(el => {
+      el.onclick = () => { androidBtAudio = Number(el.dataset.aaBt); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-aa-gvol]').forEach(el => {
+      el.onclick = () => { androidGuidVol = Number(el.dataset.aaGvol); renderViewport(); };
+    });
+    vp.querySelectorAll('[data-aa-duck]').forEach(el => {
+      el.onclick = () => { androidDuck = Number(el.dataset.aaDuck); renderViewport(); };
     });
     vp.querySelectorAll('[data-light]').forEach(el => {
       el.onclick = () => { toggleLightRaw(Number(el.dataset.light)); lightMoves++; renderViewport(); };

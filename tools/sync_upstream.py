@@ -36,7 +36,7 @@ KR_SUMMARIES = {
     "0X000000EC": "9인치 전체화면 CarPlay(60fps) · Android Auto · 계기판 실시간 지도 및 한국형 대시보드",
     "0X4F4900EC": "IHU 3.0(2016~2018년식) 전용 9인치 전체화면 CarPlay · Android Auto · 계기판 지도 및 한국형 대시보드",
     "0X000000B9": "9인치 전체화면 CarPlay(60fps) 및 계기판 실시간 지도 연동",
-    "0X000000DA": "유·무선 전체화면 Android Auto 및 계기판 실시간 지도 연동",
+    "0X000000DA": "[Sensus Play 사용 시 설치 금지 · USB 충돌] 단독 Android Auto 앱 (Sensus Play 미설치 차량 전용)",
     "0X000000DB": "9인치 단독 전체화면 CarPlay (748×856)",
     "0X000000D3": "실시간 기상 및 주간 예보",
     "0X000000D5": "네트워크 기반 차량 로그 수집 도구",
