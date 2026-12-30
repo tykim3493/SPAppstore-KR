@@ -226,6 +226,7 @@
         state.adminKey = clean;
         state.isAdmin = true;
         sessionStorage.setItem(ADMIN_KEY_STORAGE, clean);
+        if (!silent) sessionStorage.removeItem('sp_fb_local_logout');
         applyAdminUi();
         return true;
       }
@@ -1322,6 +1323,7 @@
     state.adminKey = '';
     state.isAdmin = false;
     sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+    sessionStorage.setItem('sp_fb_local_logout', '1');
     applyAdminUi();
     if (state.currentPost) openDetail(state.currentPost.id, false);
   });
@@ -1341,8 +1343,18 @@
   // --- Boot ---
   (async function init() {
     const savedKey = sessionStorage.getItem(ADMIN_KEY_STORAGE);
-    if (savedKey) await verifyAdminKey(savedKey, true);
-    else applyAdminUi();
+    if (savedKey) {
+      await verifyAdminKey(savedKey, true);
+    } else if (location.port === '4840' && location.pathname.startsWith('/preview') && sessionStorage.getItem('sp_fb_local_logout') !== '1') {
+      try {
+        const lr = await fetch('/api/local-admin-key');
+        const ld = await lr.json().catch(() => ({}));
+        if (lr.ok && ld.adminKey) await verifyAdminKey(ld.adminKey, true);
+        else applyAdminUi();
+      } catch { applyAdminUi(); }
+    } else {
+      applyAdminUi();
+    }
 
     await loadPosts();
     const pid = new URLSearchParams(location.search).get('post');
