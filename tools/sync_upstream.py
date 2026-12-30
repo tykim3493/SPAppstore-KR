@@ -9,6 +9,7 @@ and docs/catalog.json, and validates with repo-tool.py check & check-conflicts.p
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -21,6 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 INDEX_PATH = os.path.join(REPO, "spappstore.json")
 CATALOG_PATH = os.path.join(REPO, "docs", "catalog.json")
+README_PATH = os.path.join(REPO, "README.md")
+CONSOLE_STATE_PATH = os.path.join(os.path.dirname(REPO), "console", "state.json")
 PKGS_DIR = os.path.join(REPO, "packages")
 IMGS_DIR = os.path.join(REPO, "images")
 SRCS_DIR = os.path.join(REPO, "sources")
@@ -387,6 +390,141 @@ def check_latest_store_release():
         return {"tag": "", "publishedAt": "", "url": "https://github.com/aaayd/SPAppstore/releases/latest"}
 
 
+def parse_semver_tuple(ver):
+    parts = []
+    for tok in str(ver or "").lstrip("vV").split("."):
+        digits = "".join(ch for ch in tok if ch.isdigit())
+        parts.append(int(digits) if digits else 0)
+    while len(parts) < 3:
+        parts.append(0)
+    return tuple(parts[:3])
+
+
+def load_console_state():
+    if not os.path.isfile(CONSOLE_STATE_PATH):
+        return {}
+    try:
+        with open(CONSOLE_STATE_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def check_latest_kr_store_release():
+    try:
+        rel = http_get_json("https://api.github.com/repos/tykim3493/SPAppstore-KR/releases/latest")
+        return str(rel.get("tag_name", "")).lstrip("vV")
+    except Exception:
+        return ""
+
+
+def check_latest_openihu_commit():
+    try:
+        commits = http_get_json("https://api.github.com/repos/x119/OpenIHU/commits?per_page=1")
+        if isinstance(commits, list) and commits:
+            return str(commits[0].get("sha", ""))[:7]
+    except Exception:
+        pass
+    return ""
+
+
+def build_core_components(index, store_rel, prev_cat, skip_network):
+    apps_by_id = {normalize_id(a.get("id")): a for a in index.get("apps", [])}
+    prev_core = prev_cat.get("coreComponents", {}) if isinstance(prev_cat, dict) else {}
+    state = load_console_state()
+
+    sp_ver = str((apps_by_id.get("0X000000EC") or {}).get("version") or (prev_core.get("sensusPlay") or {}).get("version") or "")
+    aa_ver = str((apps_by_id.get("0X000000DA") or {}).get("version") or (prev_core.get("androidAuto") or {}).get("version") or "")
+
+    kr_ver = str(state.get("publishedStoreKrVersion") or "").lstrip("vV")
+    if not kr_ver and not skip_network:
+        kr_ver = check_latest_kr_store_release()
+    if not kr_ver:
+        kr_ver = str((prev_core.get("homebrewKr") or {}).get("version") or "1.7.0").lstrip("vV")
+
+    upstream_tag = str((store_rel or {}).get("tag") or "").lstrip("vV")
+    if not upstream_tag or parse_semver_tuple(kr_ver) > parse_semver_tuple(upstream_tag):
+        upstream_tag = kr_ver
+
+    reviewed = state.get("reviewedCommits") if isinstance(state.get("reviewedCommits"), dict) else {}
+    openihu_sha = str(reviewed.get("OpenIHU") or "")[:7]
+    if not openihu_sha and not skip_network:
+        openihu_sha = check_latest_openihu_commit()
+    if not openihu_sha:
+        openihu_sha = str((prev_core.get("openIhuSdk") or {}).get("commit") or "")[:7]
+
+    return {
+        "sensusPlay": {
+            "version": sp_ver,
+            "sub": "IHU 3.2 · IHU 3.0 동시 지원",
+        },
+        "homebrewKr": {
+            "version": kr_ver,
+            "upstreamTag": upstream_tag,
+            "sub": f"SPAppstore v{upstream_tag} 원소스 동기화",
+        },
+        "androidAuto": {
+            "version": aa_ver,
+            "sub": "IHU 3.0 · 3.1 · 3.2 엔진",
+        },
+        "openIhuSdk": {
+            "version": "WinCE 7",
+            "commit": openihu_sha,
+            "sub": f"OpenIHU {openihu_sha} 기준" if openihu_sha else "OpenIHU 코어 SDK",
+        },
+    }
+
+
+def update_readme(core_components):
+    """Keep version numbers and unified source archive name in README.md synchronized."""
+    if not os.path.isfile(README_PATH) or not isinstance(core_components, dict):
+        return False
+    with open(README_PATH, encoding="utf-8") as f:
+        text = f.read()
+    orig = text
+    sp_ver = str((core_components.get("sensusPlay") or {}).get("version") or "").lstrip("vV")
+    kr_ver = str((core_components.get("homebrewKr") or {}).get("version") or "").lstrip("vV")
+    kr_up = str((core_components.get("homebrewKr") or {}).get("upstreamTag") or kr_ver).lstrip("vV")
+    aa_ver = str((core_components.get("androidAuto") or {}).get("version") or "").lstrip("vV")
+
+    if sp_ver:
+        text = re.sub(
+            r"(1\. \*\*`Sensus Play` \(`0x000000EC` · `0x4F4900EC`, `)v[^`]+(`\)\*\*)",
+            rf"\g<1>v{sp_ver}\2",
+            text,
+        )
+        text = re.sub(
+            r"sources/(?:KoreaDrive|SensusPlay(?:-(?!IHU30-))?)-?[0-9][^)`]*\.zip",
+            f"sources/SensusPlay-{sp_ver}.zip",
+            text,
+        )
+        text = re.sub(
+            r"(- `Sensus Play` \(IHU 3\.2 `0x000000EC` · IHU 3\.0 `0x4F4900EC`, `)v[^`]+(`\):)",
+            rf"\g<1>v{sp_ver}\2",
+            text,
+        )
+    if kr_ver:
+        text = re.sub(
+            r"(2\. \*\*`Homebrew KR` \(`)v[^`]+(` Release · `SPAppstore )v[^`]+(` 기반\)\*\*)",
+            rf"\g<1>v{kr_ver}\g<2>v{kr_up}\3",
+            text,
+        )
+    if aa_ver:
+        text = re.sub(
+            r"(- `Android Auto\+` \(`)v[^`]+(`\):)",
+            rf"\g<1>v{aa_ver}\2",
+            text,
+        )
+
+    if text != orig:
+        with open(README_PATH, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"[done] README.md synced (Sensus Play v{sp_ver}, Homebrew KR v{kr_ver}, Android Auto+ v{aa_ver}).")
+        return True
+    return False
+
+
 def main():
     os.makedirs(PKGS_DIR, exist_ok=True)
     os.makedirs(IMGS_DIR, exist_ok=True)
@@ -434,24 +572,35 @@ def main():
             sys.exit(1)
 
     now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
-    if "--skip-network" in sys.argv:
-        store_rel = {}
-        if os.path.isfile(CATALOG_PATH):
-            try:
-                with open(CATALOG_PATH, encoding="utf-8") as f:
-                    prev_cat = json.load(f)
-                if isinstance(prev_cat.get("upstreamStoreRelease"), dict) and prev_cat["upstreamStoreRelease"]:
-                    store_rel = prev_cat["upstreamStoreRelease"]
-            except Exception:
-                store_rel = {}
+    skip_network = "--skip-network" in sys.argv
+    prev_cat = {}
+    if os.path.isfile(CATALOG_PATH):
+        try:
+            with open(CATALOG_PATH, encoding="utf-8") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    prev_cat = loaded
+        except Exception:
+            prev_cat = {}
+
+    if skip_network:
+        store_rel = dict(prev_cat.get("upstreamStoreRelease")) if isinstance(prev_cat.get("upstreamStoreRelease"), dict) else {}
     else:
         store_rel = check_latest_store_release()
+
+    core_components = build_core_components(index, store_rel, prev_cat, skip_network)
+    kr_up_tag = core_components["homebrewKr"]["upstreamTag"]
+    if kr_up_tag and parse_semver_tuple(kr_up_tag) > parse_semver_tuple(store_rel.get("tag")):
+        store_rel["tag"] = kr_up_tag
+        store_rel["url"] = f"https://github.com/aaayd/SPAppstore/releases/tag/{kr_up_tag}"
+
     catalog = {
         "repo": "tykim3493/SPAppstore-KR",
         "name": index["name"],
         "syncedAtKst": now_kst,
         "updatedAppsCount": updated_count,
         "upstreamStoreRelease": store_rel,
+        "coreComponents": core_components,
         "apps": [
             {
                 "id": a.get("id"),
@@ -470,6 +619,7 @@ def main():
         ],
     }
     save_json(CATALOG_PATH, catalog)
+    update_readme(core_components)
     print(f"[done] Sync complete at {now_kst}: {len(index['apps'])} apps ({updated_count} updated).")
 
 

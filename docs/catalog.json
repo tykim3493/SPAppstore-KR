@@ -1,42 +1,62 @@
 {
   "repo": "tykim3493/SPAppstore-KR",
   "name": "OpenIHU Korea (SPAppstore-KR)",
-  "syncedAtKst": "2026-12-30 15:31 KST",
+  "syncedAtKst": "2026-12-30 18:09 KST",
   "updatedAppsCount": 0,
   "upstreamStoreRelease": {
-    "tag": "1.6.0",
+    "tag": "1.7.0",
     "publishedAt": "2026-12-28T14:45:14Z",
-    "url": "https://github.com/aaayd/SPAppstore/releases/tag/1.6.0"
+    "url": "https://github.com/aaayd/SPAppstore/releases/tag/1.7.0"
+  },
+  "coreComponents": {
+    "sensusPlay": {
+      "version": "2.2.12",
+      "sub": "IHU 3.2 · IHU 3.0 동시 지원"
+    },
+    "homebrewKr": {
+      "version": "1.7.0",
+      "upstreamTag": "1.7.0",
+      "sub": "SPAppstore v1.7.0 원소스 동기화"
+    },
+    "androidAuto": {
+      "version": "3.6.0",
+      "sub": "IHU 3.0 · 3.1 · 3.2 엔진"
+    },
+    "openIhuSdk": {
+      "version": "WinCE 7",
+      "commit": "26c9a58",
+      "sub": "OpenIHU 26c9a58 기준"
+    }
   },
   "apps": [
     {
       "id": "0x000000EC",
       "name": "Sensus Play",
-      "version": "2.2.11",
-      "versionCode": 50,
+      "version": "2.2.12",
+      "versionCode": 51,
       "summary": "9인치 전체화면 CarPlay(60fps) · Android Auto · 계기판 실시간 지도 및 한국형 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
       "ihu": [
         "3.2"
       ],
-      "size": 5347359,
-      "sha256Short": "c6ee1ea06077",
-      "url": "packages/0x000000EC-2.2.11.zip",
+      "size": 5347366,
+      "sha256Short": "04d3f09d66f8",
+      "url": "packages/0x000000EC-2.2.12.zip",
       "icon": "images/korea-drive.png"
     },
     {
       "id": "0x4F4900EC",
       "name": "Sensus Play (IHU 3.0)",
-      "version": "2.2.11",
-      "versionCode": 13,
+      "version": "2.2.12",
+      "versionCode": 14,
       "summary": "IHU 3.0(2016~2018년식) 전용 9인치 전체화면 CarPlay · Android Auto · 계기판 지도 및 한국형 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
       "ihu": [
         "3.0"
       ],
-      "size": 5343457,
-      "sha256Short": "6ce0c17e9d46",
-      "url": "packages/0x4F4900EC-2.2.11.zip",
+      "size": 5343458,
+      "sha256Short": "b9d64aeab671",
+      "url": "packages/0x4F4900EC-2.2.12.zip",
       "icon": "images/korea-drive.png"
     },
     {

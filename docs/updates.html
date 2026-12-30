@@ -43,16 +43,71 @@
           <h1>업데이트 내역 및 수록 앱 카탈로그</h1>
           <p>차량 네트워크로 자동 배포되는 버전별 변경 사항과 Homebrew 스토어에서 바로 설치할 수 있는 전체 앱 목록입니다.</p>
         </div>
-        <span class="page-head-meta">최신 버전 v2.2.11 · 2026.12.30</span>
+        <span class="page-head-meta" data-core-summary>Sensus Play v2.2.12 · Homebrew KR v1.7.0 · 2026.12.30</span>
       </div>
     </div>
+
+    <!-- Core Component Versions -->
+    <section id="core-versions">
+      <div class="container">
+        <div class="sec-head">
+          <h2>주요 코어 구성요소 버전 현황</h2>
+          <span class="sec-meta">실시간 카탈로그 기준 자동 동기화</span>
+        </div>
+        <div class="core-ver-grid">
+          <div class="glass-card core-ver-card">
+            <div>
+              <div class="core-ver-head">
+                <span class="card-kicker">Sensus Play</span>
+                <span class="core-ver-num" data-core-ver="sensusPlay">v2.2.12</span>
+              </div>
+              <p class="core-ver-desc">9인치 전체화면·계기판 연동 통합 디스플레이 앱</p>
+            </div>
+            <div class="core-ver-foot" data-core-sub="sensusPlay">IHU 3.2 · IHU 3.0 동시 지원</div>
+          </div>
+
+          <div class="glass-card core-ver-card">
+            <div>
+              <div class="core-ver-head">
+                <span class="card-kicker">Homebrew KR</span>
+                <span class="core-ver-num" data-core-ver="homebrewKr">v1.7.0</span>
+              </div>
+              <p class="core-ver-desc">차량용 한국어 스토어 및 자동 업데이트 본체</p>
+            </div>
+            <div class="core-ver-foot" data-core-sub="homebrewKr">SPAppstore v1.7.0 원소스 동기화</div>
+          </div>
+
+          <div class="glass-card core-ver-card">
+            <div>
+              <div class="core-ver-head">
+                <span class="card-kicker">Android Auto+</span>
+                <span class="core-ver-num" data-core-ver="androidAuto">v3.6.0</span>
+              </div>
+              <p class="core-ver-desc">유·무선 전체화면 Android Auto 구동 엔진</p>
+            </div>
+            <div class="core-ver-foot" data-core-sub="androidAuto">IHU 3.0 · 3.1 · 3.2 엔진</div>
+          </div>
+
+          <div class="glass-card core-ver-card">
+            <div>
+              <div class="core-ver-head">
+                <span class="card-kicker">OpenIHU SDK</span>
+                <span class="core-ver-num" data-core-ver="openIhuSdk">WinCE 7</span>
+              </div>
+              <p class="core-ver-desc">볼보 Sensus 네이티브 화면 및 CAN 연동 기반</p>
+            </div>
+            <div class="core-ver-foot" data-core-sub="openIhuSdk">OpenIHU 26c9a58 기준</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Release History -->
     <section id="updates">
       <div class="container">
         <div class="sec-head">
           <h2>버전별 업데이트 히스토리</h2>
-          <span class="sec-meta" id="upCountMeta">전체 16개 릴리즈</span>
+          <span class="sec-meta" id="upCountMeta">전체 18개 릴리즈</span>
         </div>
 
         <div class="glass-card" style="margin-bottom:14px;">
@@ -81,6 +136,18 @@
               </tr>
             </thead>
             <tbody id="updatesBody">
+              <tr data-up-cat="audio">
+                <td><span class="app-name tabular-nums">v2.2.12</span></td>
+                <td class="tabular-nums nowrap">2026.12.30</td>
+                <td class="nowrap">무선 동글 계기판 동시 송출</td>
+                <td>Ottocast Mini Cube&nbsp;3.0(CP88-T)·Carlinkit 등 무선 CarPlay 어댑터에서 '계기판 실시간 지도' 활성화 시 보조 디스플레이 스트림 타입(type&nbsp;111) 식별 태그 누락으로 세션이 끊기며 블루투스 대기 화면으로 돌아가던 호환성 문제 해결(9인치 전체화면 + 12.3인치 계기판 지도 무선 동시 송출 지원) · DiPO 메모리 훅 실시간 교체 적용 · 공개 소스 아카이브 단일화(<code>SensusPlay-2.2.12.zip</code>) 및 README 버전 자동 동기화</td>
+              </tr>
+              <tr data-up-cat="core">
+                <td><span class="app-name tabular-nums">Homebrew KR v1.7.0</span></td>
+                <td class="tabular-nums nowrap">2026.12.30</td>
+                <td class="nowrap">스토어 본체 업그레이드</td>
+                <td>SPAppstore&nbsp;1.7.0 원소스 정식 동기화 · 저장 중 전원 차단 시 앱·저장소 목록 유실 방지(원자적 저장) · 다중 앱 일괄 설치 및 알림 지원 · 한국어 UI 및 국내 저장소 오버레이 영구 통합</td>
+              </tr>
               <tr data-up-cat="cluster">
                 <td><span class="app-name tabular-nums">v2.2.11</span></td>
                 <td class="tabular-nums nowrap">2026.12.30</td>

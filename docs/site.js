@@ -54,6 +54,51 @@
     },
   };
 
+  async function hydrateCoreVersions() {
+    const needsCatalog = document.querySelector('[data-core-ver], [data-core-sub], [data-core-hero], [data-core-summary], [data-core-store-badge]');
+    if (!needsCatalog) return;
+    try {
+      const r = await fetch('./catalog.json', { cache: 'no-store' });
+      if (!r.ok) return;
+      const data = await r.json();
+      const cc = data && data.coreComponents;
+      if (!cc) return;
+      document.querySelectorAll('[data-core-ver]').forEach(el => {
+        const key = el.getAttribute('data-core-ver');
+        const item = cc[key];
+        if (!item || !item.version) return;
+        el.textContent = /^[0-9]/.test(item.version) ? `v${item.version}` : item.version;
+      });
+      document.querySelectorAll('[data-core-sub]').forEach(el => {
+        const key = el.getAttribute('data-core-sub');
+        const item = cc[key];
+        if (!item || !item.sub) return;
+        el.textContent = item.sub;
+      });
+      const spVer = cc.sensusPlay && cc.sensusPlay.version ? `v${cc.sensusPlay.version}` : '';
+      const krVer = cc.homebrewKr && cc.homebrewKr.version ? `v${cc.homebrewKr.version}` : '';
+      const upTag = cc.homebrewKr && cc.homebrewKr.upstreamTag ? cc.homebrewKr.upstreamTag : (cc.homebrewKr && cc.homebrewKr.version ? cc.homebrewKr.version : '');
+      const syncDate = typeof data.syncedAtKst === 'string' && data.syncedAtKst.length >= 10
+        ? data.syncedAtKst.slice(0, 10).replace(/-/g, '.')
+        : '';
+      if (spVer && krVer) {
+        document.querySelectorAll('[data-core-hero]').forEach(el => {
+          el.textContent = `Sensus Play ${spVer} · Homebrew KR ${krVer} · 2016~2022 볼보 Sensus`;
+        });
+        document.querySelectorAll('[data-core-summary]').forEach(el => {
+          el.textContent = syncDate
+            ? `Sensus Play ${spVer} · Homebrew KR ${krVer} · ${syncDate}`
+            : `Sensus Play ${spVer} · Homebrew KR ${krVer}`;
+        });
+      }
+      if (krVer) {
+        document.querySelectorAll('[data-core-store-badge]').forEach(el => {
+          el.textContent = `Homebrew KR ${krVer} (SPAppstore ${upTag} 기반) · FAT32(MBR)`;
+        });
+      }
+    } catch {}
+  }
+
   function initSite() {
     if (location.pathname.startsWith('/preview')) {
       const sb = document.getElementById('stagingBanner');
@@ -63,6 +108,7 @@
     if (main) {
       window.SP_SITE.protectKoreanTypography(main);
     }
+    hydrateCoreVersions();
   }
 
   if (document.readyState === 'loading') {
