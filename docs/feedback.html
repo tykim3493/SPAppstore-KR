@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>커뮤니티 · 버그 제보 — Sensus Play</title>
+  <meta name="description" content="볼보 Sensus Play 실차 테스트 후기, 질문, 버그 제보 및 USB 진단 로그(hud_probe.txt) 커뮤니티 게시판." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1324'/%3E%3Cpath d='M6 8.5h5.2l3.6 5.2H26.5l-1.1 1.5H13.2L9.8 10.4H5.2z' fill='%23f8fafc'/%3E%3Cpath d='M6 23.5h5.2l3.6-5.2H26.5l-1.1-1.5H13.2l-3.4 4.8H5.2z' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./site.css" />
+</head>
+<body>
+  <div id="stagingBanner" class="staging-banner" style="display:none;" role="status">LOCAL PREVIEW — 로컬 개발 미리보기 화면입니다 (운영 미반영)</div>
+  <div class="canvas-bg" aria-hidden="true"></div>
+
+  <header>
+    <div class="container gnb">
+      <a class="brand" href="./index.html" aria-label="Sensus Play">
+        <svg class="brand-hammer" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <path d="M2.2 2h4.4l3.3 4.7H22.8l-1 1.4H8.6L5.5 3.6H1.4L2.2 2Z" fill="#0b1324"/>
+          <path d="M2.2 14h4.4l3.3-4.7H22.8l-1-1.4H8.6l-3.1 4.5H1.4L2.2 14Z" fill="#2563eb"/>
+        </svg>
+        <span class="brand-lockup">
+          <span class="brand-main">SENSUS</span>
+          <span class="brand-sub">PLAY</span>
+        </span>
+      </a>
+      <a class="gnb-gh-mobile" href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+      <nav aria-label="주요 메뉴">
+        <a href="./index.html">홈</a>
+        <a href="./compat.html">지원 차량</a>
+        <a href="./install.html">설치 가이드</a>
+        <a href="./updates.html">업데이트 · 앱</a>
+        <a href="./feedback.html" class="active">커뮤니티 · 제보</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div class="container page-head-in">
+        <div>
+          <h1>커뮤니티 · 버그 제보 게시판</h1>
+          <p>실차 테스트 후기, 질문, 버그 제보와 USB 진단 로그(<code>hud_probe.txt</code>)를 자유롭게 공유해 주세요. 접수된 제보는 확인 후 반영 결과를 안내해 드립니다.</p>
+        </div>
+        <span class="page-head-meta" id="fbMetaCount">불러오는 중</span>
+      </div>
+    </div>
+
+    <section id="board">
+      <div class="container">
+
+        <!-- VIEW 1: 게시판 목록 -->
+        <div id="viewList">
+          <div class="glass-card" style="margin-bottom:14px;">
+            <div class="pane-row filter-bar">
+              <div class="fb-filters" role="tablist" aria-label="게시판 분류 필터">
+                <button type="button" class="fb-chip active" data-fb-cat="전체">전체</button>
+                <button type="button" class="fb-chip" data-fb-cat="버그제보">버그제보</button>
+                <button type="button" class="fb-chip" data-fb-cat="HUD·진단로그">HUD·진단로그</button>
+                <button type="button" class="fb-chip" data-fb-cat="기능제안">기능제안</button>
+                <button type="button" class="fb-chip" data-fb-cat="테스트후기">테스트후기</button>
+                <button type="button" class="fb-chip" data-fb-cat="자유·질문">자유·질문</button>
+              </div>
+              <div class="toolbar-right">
+                <select id="fbStatusFilter" class="mini-select" aria-label="처리 상태 필터">
+                  <option value="all">전체 상태</option>
+                  <option value="received">접수됨</option>
+                  <option value="reviewing">확인중</option>
+                  <option value="resolved">반영완료</option>
+                </select>
+                <input type="search" id="fbSearch" class="search-input" placeholder="제목·차종·작성자 검색" aria-label="게시글 검색" />
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card table-wrap resp-table t-board">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-num">번호</th>
+                  <th class="col-st">상태</th>
+                  <th class="col-cat">분류 · 차량</th>
+                  <th class="col-title">제목</th>
+                  <th class="col-author">작성자</th>
+                  <th class="col-date">등록일 · 조회</th>
+                </tr>
+              </thead>
+              <tbody id="fbTableBody">
+                <tr><td colspan="6" class="board-empty">게시글을 불러오는 중입니다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="board-foot-bar">
+            <div class="board-foot-left">
+              <button type="button" class="btn-link-muted" id="btnAdminAuthOpen">운영자 인증</button>
+              <span class="admin-badge-on" id="adminActiveChip" style="display:none;">뚜따미 운영자 모드 · <button type="button" class="btn-link-inline" id="btnAdminLogout">해제</button></span>
+            </div>
+            <div id="fbPager" class="pager" aria-label="페이지 이동"></div>
+            <div class="board-foot-right">
+              <button type="button" class="btn btn-primary sm" id="btnOpenWrite">글쓰기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: 게시글 상세 + 댓글 -->
+        <div id="viewDetail" style="display:none;">
+          <article class="glass-card post-card">
+            <div class="post-head">
+              <div class="post-badges" id="detailBadges"></div>
+              <h2 class="post-title" id="detailTitle"></h2>
+              <div class="post-meta" id="detailMeta"></div>
+            </div>
+
+            <div class="post-admin-bar" id="detailAdminBar" style="display:none;">
+              <span class="admin-bar-label">운영자 상태 관리</span>
+              <select id="adminStatusSel" class="mini-select" aria-label="상태 변경">
+                <option value="notice">공지</option>
+                <option value="received">접수됨</option>
+                <option value="reviewing">확인중</option>
+                <option value="resolved">반영완료</option>
+              </select>
+              <input type="text" id="adminVerInput" class="mini-input" placeholder="반영 버전 (예: v2.2.9)" maxlength="20" />
+              <label class="fb-check"><input type="checkbox" id="adminPinChk" /> 상단 공지 고정</label>
+              <button type="button" class="btn btn-primary xs" id="btnAdminSaveStatus">적용</button>
+            </div>
+
+            <div class="post-body rich-content" id="detailBody"></div>
+
+            <div class="post-files-box" id="detailFilesBox" style="display:none;">
+              <div class="post-sub-title">첨부파일 · 진단 로그</div>
+              <div class="post-files-list" id="detailFilesList"></div>
+            </div>
+
+            <div class="post-actions">
+              <button type="button" class="btn btn-glass sm" id="btnBackToList">목록으로</button>
+              <div class="post-actions-right">
+                <button type="button" class="btn btn-glass sm" id="btnCopyPostLink">링크 복사</button>
+                <button type="button" class="btn btn-glass sm" id="btnEditPost">수정</button>
+                <button type="button" class="btn btn-glass sm btn-danger-soft" id="btnDeletePost">삭제</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 댓글 영역 -->
+          <section class="glass-card comment-card" aria-label="댓글">
+            <div class="comment-card-head">
+              <h3>댓글 <span id="commentCountNum" class="tabular-nums">0</span></h3>
+              <span class="sec-meta">누구나 자유롭게 댓글·링크·이미지·파일을 남길 수 있습니다.</span>
+            </div>
+
+            <div id="commentList" class="comment-list"></div>
+
+            <form id="commentForm" class="comment-form">
+              <div class="comment-form-top">
+                <input type="text" id="cmAuthor" class="fb-input" maxlength="24" placeholder="닉네임" required />
+                <input type="password" id="cmPin" class="fb-input" maxlength="12" placeholder="삭제 비밀번호 (선택, 4~12자)" />
+                <span class="admin-cm-note" id="cmAdminNote" style="display:none;">운영자 <strong>뚜따미</strong> 공식 답변으로 등록됩니다.</span>
+              </div>
+
+              <div class="cm-toolbar" role="toolbar" aria-label="댓글 서식 도구">
+                <button type="button" class="tb-btn" data-cm-cmd="bold" title="굵게"><strong>B</strong></button>
+                <button type="button" class="tb-btn" data-cm-cmd="italic" title="기울임"><em>I</em></button>
+                <button type="button" class="tb-btn" data-cm-cmd="code" title="인라인 코드">&lt;/&gt;</button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" id="btnCmLink" title="링크 삽입">링크</button>
+                <button type="button" class="tb-btn" id="btnCmImage" title="이미지 첨부">이미지</button>
+                <button type="button" class="tb-btn" id="btnCmFile" title="파일 첨부">파일</button>
+                <input type="file" id="cmImageInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />
+                <input type="file" id="cmFileInput" accept=".txt,.log,.zip,.pdf,.csv,.json,.vbf,.png,.jpg,.jpeg,.webp,.gif" multiple hidden />
+              </div>
+
+              <div id="cmEditor" class="cm-editor" contenteditable="true" data-placeholder="댓글을 입력하거나 이미지를 드래그·붙여넣기(Ctrl+V)하세요. URL은 자동 링크됩니다."></div>
+
+              <div id="cmAttachPreview" class="cm-attach-list" style="display:none;"></div>
+
+              <div class="comment-form-foot">
+                <span class="fb-msg" id="cmMsg" role="status"></span>
+                <button type="submit" class="btn btn-primary sm" id="btnCmSubmit">댓글 등록</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <!-- VIEW 3: 글쓰기 / 수정 (풀 리치 에디터) -->
+        <div id="viewWrite" style="display:none;">
+          <form id="postForm" class="glass-card write-card">
+            <div class="write-head">
+              <h2 id="writeModeTitle">새 글 작성</h2>
+              <button type="button" class="btn btn-glass sm" id="btnCancelWrite">취소</button>
+            </div>
+
+            <div class="write-meta-grid">
+              <label class="field">분류
+                <select id="wrCategory" class="fb-input">
+                  <option value="버그제보">버그제보</option>
+                  <option value="HUD·진단로그">HUD·진단로그</option>
+                  <option value="기능제안">기능제안</option>
+                  <option value="테스트후기">테스트후기</option>
+                  <option value="자유·질문">자유·질문</option>
+                  <option value="공지" id="wrCatNoticeOpt" style="display:none;">공지</option>
+                </select>
+              </label>
+              <label class="field">차종
+                <select id="wrCarModel" class="fb-input">
+                  <option value="XC90">XC90</option>
+                  <option value="XC60">XC60</option>
+                  <option value="S90 · V90">S90 · V90</option>
+                  <option value="S60 · V60">S60 · V60</option>
+                  <option value="XC40">XC40</option>
+                  <option value="전 차종">전 차종</option>
+                  <option value="기타">기타</option>
+                </select>
+              </label>
+              <label class="field">IHU · 연결 방식
+                <select id="wrIhuConn" class="fb-input">
+                  <option value="IHU 3.2 · 유선">IHU 3.2 · 유선</option>
+                  <option value="IHU 3.2 · 무선동글">IHU 3.2 · 무선동글</option>
+                  <option value="IHU 3.0 · 유선">IHU 3.0 · 유선</option>
+                  <option value="IHU 3.0 · 무선동글">IHU 3.0 · 무선동글</option>
+                  <option value="IHU 3.0 · 3.2">IHU 3.0 · 3.2</option>
+                </select>
+              </label>
+              <label class="field">작성자(닉네임)
+                <input type="text" id="wrAuthor" class="fb-input" maxlength="24" placeholder="카페 닉네임" required />
+              </label>
+            </div>
+
+            <div class="write-title-row">
+              <label class="field">제목
+                <input type="text" id="wrTitle" class="fb-input" maxlength="100" placeholder="예: IHU 3.2 분할화면에서 멜론 전환 증상 제보" required />
+              </label>
+              <label class="field" id="wrPinWrap">수정 · 삭제 비밀번호 (선택)
+                <input type="password" id="wrPin" class="fb-input" maxlength="12" placeholder="4~12자 영문/숫자" />
+              </label>
+            </div>
+
+            <div class="write-admin-row" id="wrAdminRow" style="display:none;">
+              <label class="fb-check"><input type="checkbox" id="wrPinned" /> 게시판 상단 공지로 고정</label>
+              <select id="wrStatus" class="mini-select" aria-label="초기 상태">
+                <option value="received">접수됨</option>
+                <option value="reviewing">확인중</option>
+                <option value="resolved">반영완료</option>
+                <option value="notice">공지</option>
+              </select>
+              <input type="text" id="wrResolvedVer" class="mini-input" placeholder="반영 버전(선택)" maxlength="20" />
+            </div>
+
+            <!-- 풀 텍스트 에디터 툴바 -->
+            <div class="editor-shell">
+              <div class="editor-toolbar" role="toolbar" aria-label="본문 서식 도구">
+                <select id="tbBlockStyle" class="tb-select" title="문단 스타일" aria-label="문단 스타일">
+                  <option value="p">본문</option>
+                  <option value="h2">제목 1</option>
+                  <option value="h3">제목 2</option>
+                  <option value="blockquote">인용구</option>
+                  <option value="pre">코드 블록</option>
+                </select>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" data-ed-cmd="bold" title="굵게 (Ctrl+B)"><strong>B</strong></button>
+                <button type="button" class="tb-btn" data-ed-cmd="italic" title="기울임 (Ctrl+I)"><em>I</em></button>
+                <button type="button" class="tb-btn" data-ed-cmd="underline" title="밑줄 (Ctrl+U)"><u>U</u></button>
+                <button type="button" class="tb-btn" data-ed-cmd="strikeThrough" title="취소선"><s>S</s></button>
+                <button type="button" class="tb-btn" data-ed-cmd="inlineCode" title="인라인 코드">&lt;/&gt;</button>
+                <label class="tb-color-wrap" title="글자 색상">
+                  <span>A</span>
+                  <input type="color" id="tbForeColor" value="#0f172a" aria-label="글자 색상" />
+                </label>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" data-ed-cmd="justifyLeft" title="왼쪽 정렬">좌</button>
+                <button type="button" class="tb-btn" data-ed-cmd="justifyCenter" title="가운데 정렬">중</button>
+                <button type="button" class="tb-btn" data-ed-cmd="justifyRight" title="오른쪽 정렬">우</button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" data-ed-cmd="insertUnorderedList" title="글머리 목록">• 목록</button>
+                <button type="button" class="tb-btn" data-ed-cmd="insertOrderedList" title="번호 목록">1. 목록</button>
+                <button type="button" class="tb-btn" data-ed-cmd="insertHorizontalRule" title="구분선">선</button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" id="btnEdLink" title="링크 삽입">링크</button>
+                <button type="button" class="tb-btn tb-btn-accent" id="btnEdImage" title="이미지 삽입 (드래그·복붙 가능)">이미지 삽입</button>
+                <button type="button" class="tb-btn" id="btnEdFile" title="일반·로그 파일 첨부">파일 첨부</button>
+                <button type="button" class="tb-btn" data-ed-cmd="removeFormat" title="서식 초기화">초기화</button>
+                <input type="file" id="wrImageInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden />
+                <input type="file" id="wrFileInput" accept=".txt,.log,.zip,.pdf,.csv,.json,.vbf,.png,.jpg,.jpeg,.webp,.gif" multiple hidden />
+              </div>
+
+              <!-- 선택된 본문 이미지 크기·정렬·순서 플로팅 바 -->
+              <div class="img-tool-bar" id="imgToolBar" style="display:none;" role="toolbar" aria-label="이미지 편집 도구">
+                <span class="img-tool-label">이미지 크기</span>
+                <button type="button" class="it-btn" data-img-w="25%">25%</button>
+                <button type="button" class="it-btn" data-img-w="50%">50%</button>
+                <button type="button" class="it-btn" data-img-w="75%">75%</button>
+                <button type="button" class="it-btn" data-img-w="100%">100%</button>
+                <span class="tb-sep"></span>
+                <span class="img-tool-label">정렬</span>
+                <button type="button" class="it-btn" data-img-align="left">좌</button>
+                <button type="button" class="it-btn" data-img-align="center">중</button>
+                <button type="button" class="it-btn" data-img-align="right">우</button>
+                <span class="tb-sep"></span>
+                <span class="img-tool-label">순서</span>
+                <button type="button" class="it-btn" id="btnImgMoveUp" title="위로 이동">▲</button>
+                <button type="button" class="it-btn" id="btnImgMoveDown" title="아래로 이동">▼</button>
+                <button type="button" class="it-btn it-btn-danger" id="btnImgRemove">삭제</button>
+              </div>
+
+              <div class="editor-drop-wrap" id="editorDropWrap">
+                <div id="editorBody" class="editor-body rich-content" contenteditable="true" data-placeholder="여기에 내용을 작성하세요.&#10;• 이미지를 에디터로 드래그하거나 Ctrl+V(Cmd+V)로 붙여넣으면 자동으로 저용량 최적화되어 서버에 원본 보관됩니다.&#10;• 본문 이미지를 클릭하면 25%~100% 또는 우하단 핸들 드래그로 크기, 좌·중·우 정렬, 위·아래 순서를 바꿀 수 있습니다."></div>
+                <div class="editor-drop-overlay" id="editorDropOverlay">이미지를 놓으면 본문에 자동 업로드·삽입됩니다</div>
+              </div>
+            </div>
+
+            <!-- 이미지 보관함 (드래그/화살표 순서 조정 + 본문 삽입) -->
+            <div class="tray-box">
+              <div class="tray-head">
+                <div>
+                  <strong>이미지 보관함 <span id="imgTrayCount" class="tabular-nums">0</span></strong>
+                  <span class="tray-hint">드래그 또는 ◀/▶ 버튼으로 순서를 조정한 뒤 본문에 삽입할 수 있습니다.</span>
+                </div>
+                <div class="tray-head-acts">
+                  <button type="button" class="btn btn-glass xs" id="btnInsertAllImgs" style="display:none;">순서대로 전체 본문 삽입</button>
+                  <button type="button" class="btn btn-glass xs" id="btnTrayAddImg">+ 이미지 추가</button>
+                </div>
+              </div>
+              <div id="imgTrayDrop" class="img-tray-list">
+                <div class="tray-empty" id="imgTrayEmpty">업로드되거나 본문에 붙여넣은 이미지가 이곳에 표시됩니다.</div>
+              </div>
+            </div>
+
+            <!-- 일반 / 진단 로그 첨부파일 -->
+            <div class="tray-box">
+              <div class="tray-head">
+                <div>
+                  <strong>파일 · 진단 로그 첨부 <span id="fileTrayCount" class="tabular-nums">0</span></strong>
+                  <span class="tray-hint">.txt, .log, .zip, .pdf, .csv, .json 등 (파일당 최대 10MB)</span>
+                </div>
+                <div class="tray-head-acts">
+                  <label class="fb-check">
+                    <input type="checkbox" id="wrLogPrivate" checked />
+                    로그(.txt·.log·.zip) 운영자 전용 비공개 보호
+                  </label>
+                  <button type="button" class="btn btn-glass xs" id="btnTrayAddFile">+ 파일 추가</button>
+                </div>
+              </div>
+              <div id="fileTrayDrop" class="file-tray-list">
+                <div class="tray-empty" id="fileTrayEmpty">여기에 진단 로그(hud_probe.txt)나 파일을 드래그해서 놓으세요.</div>
+              </div>
+            </div>
+
+            <div class="write-foot">
+              <span class="fb-msg" id="wrMsg" role="status"></span>
+              <div class="write-foot-acts">
+                <button type="button" class="btn btn-glass sm" id="btnCancelWriteFoot">취소</button>
+                <button type="submit" class="btn btn-primary sm" id="btnSubmitPost">등록하기</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- 이미지 확대 라이트박스 -->
+  <div id="imgLightbox" class="sp-modal" style="display:none;" role="dialog" aria-modal="true" aria-label="이미지 확대 보기">
+    <div class="sp-modal-backdrop" data-close-modal="imgLightbox"></div>
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="원본 이미지" />
+      <button type="button" class="btn btn-glass sm lightbox-close" data-close-modal="imgLightbox">닫기</button>
+    </div>
+  </div>
+
+  <!-- 운영자 인증 모달 -->
+  <div id="adminModal" class="sp-modal" style="display:none;" role="dialog" aria-modal="true" aria-label="운영자 인증">
+    <div class="sp-modal-backdrop" data-close-modal="adminModal"></div>
+    <div class="sp-modal-card glass-card">
+      <h3>운영자 인증 (뚜따미)</h3>
+      <p>운영자 인증 키를 입력하면 공식 답변이 강조 표시되며, 공지 작성 및 비공개 로그 열람이 가능합니다.</p>
+      <input type="password" id="adminKeyInput" class="fb-input" placeholder="관리자 인증 키 입력" autocomplete="off" />
+      <div class="sp-modal-msg" id="adminModalMsg"></div>
+      <div class="sp-modal-acts">
+        <button type="button" class="btn btn-glass sm" data-close-modal="adminModal">취소</button>
+        <button type="button" class="btn btn-primary sm" id="btnAdminVerifySubmit">인증</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 링크 삽입 모달 -->
+  <div id="linkModal" class="sp-modal" style="display:none;" role="dialog" aria-modal="true" aria-label="링크 삽입">
+    <div class="sp-modal-backdrop" data-close-modal="linkModal"></div>
+    <div class="sp-modal-card glass-card">
+      <h3>링크 삽입</h3>
+      <label class="field">주소 (URL)
+        <input type="url" id="linkUrlInput" class="fb-input" placeholder="https://..." />
+      </label>
+      <label class="field" style="margin-top:10px;">표시 텍스트 (선택)
+        <input type="text" id="linkTextInput" class="fb-input" placeholder="비워 두면 주소가 그대로 표시됩니다" />
+      </label>
+      <div class="sp-modal-acts">
+        <button type="button" class="btn btn-glass sm" data-close-modal="linkModal">취소</button>
+        <button type="button" class="btn btn-primary sm" id="btnInsertLinkConfirm">삽입</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container foot-in">
+      <span class="foot-brand" aria-label="Sensus Play">
+        <svg class="brand-hammer" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <path d="M2.2 2h4.4l3.3 4.7H22.8l-1 1.4H8.6L5.5 3.6H1.4L2.2 2Z" fill="#0b1324"/>
+          <path d="M2.2 14h4.4l3.3-4.7H22.8l-1-1.4H8.6l-3.1 4.5H1.4L2.2 14Z" fill="#2563eb"/>
+        </svg>
+        <span class="brand-lockup">
+          <span class="brand-main">SENSUS</span>
+          <span class="brand-sub">PLAY</span>
+        </span>
+      </span>
+      <div class="foot-meta">
+        <span class="foot-role">Rebuild · 문의</span>
+        <span>네이버 카페 <a href="https://cafe.naver.com/volvocrew" target="_blank" rel="noopener noreferrer">볼보 크루</a> · <strong class="foot-author">뚜따미</strong></span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./site.js"></script>
+  <script src="./board.js"></script>
+</body>
+</html>

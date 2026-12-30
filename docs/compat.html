@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>지원 차량 · 무선 동글 — Sensus Play</title>
+  <meta name="description" content="볼보 Sensus(IHU 3.0·3.2) 차종·연식별 호환 조회, 세대 구별법, 무선 동글 실차 검증표 및 순정 복원 FAQ." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1324'/%3E%3Cpath d='M6 8.5h5.2l3.6 5.2H26.5l-1.1 1.5H13.2L9.8 10.4H5.2z' fill='%23f8fafc'/%3E%3Cpath d='M6 23.5h5.2l3.6-5.2H26.5l-1.1-1.5H13.2l-3.4 4.8H5.2z' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./site.css" />
+</head>
+<body>
+  <div id="stagingBanner" class="staging-banner" style="display:none;" role="status">LOCAL PREVIEW — 로컬 개발 미리보기 화면입니다 (운영 미반영)</div>
+  <div class="canvas-bg" aria-hidden="true"></div>
+
+  <header>
+    <div class="container gnb">
+      <a class="brand" href="./index.html" aria-label="Sensus Play">
+        <svg class="brand-hammer" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <path d="M2.2 2h4.4l3.3 4.7H22.8l-1 1.4H8.6L5.5 3.6H1.4L2.2 2Z" fill="#0b1324"/>
+          <path d="M2.2 14h4.4l3.3-4.7H22.8l-1-1.4H8.6l-3.1 4.5H1.4L2.2 14Z" fill="#2563eb"/>
+        </svg>
+        <span class="brand-lockup">
+          <span class="brand-main">SENSUS</span>
+          <span class="brand-sub">PLAY</span>
+        </span>
+      </a>
+      <a class="gnb-gh-mobile" href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+      <nav aria-label="주요 메뉴">
+        <a href="./index.html">홈</a>
+        <a href="./compat.html" class="active">지원 차량</a>
+        <a href="./install.html">설치 가이드</a>
+        <a href="./updates.html">업데이트 · 앱</a>
+        <a href="./feedback.html">커뮤니티 · 제보</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div class="container page-head-in">
+        <div>
+          <h1>지원 차량 및 무선 동글 호환 안내</h1>
+          <p>내 볼보의 차종·연식에 맞는 IHU 세대와 설치 가능 기능을 즉시 조회하고, 실차 검증된 무선 어댑터 및 순정 복원 안내를 확인하세요.</p>
+        </div>
+        <span class="page-head-meta">2016 ~ 2022 · IHU 3.0 · 3.2</span>
+      </div>
+    </div>
+
+    <!-- Interactive Vehicle Compatibility Checker -->
+    <section id="compat">
+      <div class="container">
+        <div class="sec-head">
+          <h2>지원 차량 즉시 조회</h2>
+          <span class="sec-meta">9인치 세로형 Sensus 기준</span>
+        </div>
+        <div class="glass-card">
+          <div class="pane-row">
+            <div class="compat-grid">
+              <label class="field">
+                차종
+                <select id="selModel">
+                  <option value="xc90" selected>XC90 (2세대)</option>
+                  <option value="s90">S90 · V90 · V90 Cross Country</option>
+                  <option value="xc60">XC60 (2세대)</option>
+                  <option value="v60">S60 (3세대) · V60 · V60 Cross Country</option>
+                  <option value="xc40">XC40 (내연기관 · 마일드 하이브리드)</option>
+                </select>
+              </label>
+              <label class="field">
+                연식
+                <select id="selYear">
+                  <option value="2016">MY16 (2015~2016)</option>
+                  <option value="2017">MY17 (2016~2017)</option>
+                  <option value="2018">MY18 (2017~2018)</option>
+                  <option value="2019">MY19 (2018~2019)</option>
+                  <option value="2020" selected>MY20 (2019~2020)</option>
+                  <option value="2021">MY21 (2020~2021)</option>
+                  <option value="2022">MY22 (2021~2022)</option>
+                  <option value="2023">MY23 이후 (Google AAOS)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="pane-row">
+            <div id="compatResult" class="status-line" role="status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <div>
+                <strong>IHU 3.2 — 전체 기능 지원</strong>
+                <p>Sensus Play, 전체화면 CarPlay·Android Auto 및 계기판 지도 연동을 모두 지원합니다.</p>
+              </div>
+            </div>
+          </div>
+          <div class="pane-row compat-table-wrap table-wrap resp-table table-pad-wide t-compat">
+            <table>
+              <thead>
+                <tr>
+                  <th>차종</th>
+                  <th>IHU 3.0 지원</th>
+                  <th>IHU 3.2 지원</th>
+                  <th>설치 패키지</th>
+                  <th>비고</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="app-name">XC90 (2세대)</span></td>
+                  <td class="tabular-nums nowrap" data-label="IHU 3.0">MY16 ~ MY18</td>
+                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY18 ~ MY22</td>
+                  <td class="nowrap" data-label="패키지">Sensus Play (3.0 / 3.2)</td>
+                  <td>MY23부터 Google AAOS 전환</td>
+                </tr>
+                <tr>
+                  <td><span class="app-name">S90 · V90 · V90 CC</span></td>
+                  <td class="tabular-nums nowrap" data-label="IHU 3.0">MY17 ~ MY18</td>
+                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY18 ~ MY21</td>
+                  <td class="nowrap" data-label="패키지">Sensus Play (3.0 / 3.2)</td>
+                  <td>MY22부터 Google AAOS 전환</td>
+                </tr>
+                <tr>
+                  <td><span class="app-name">XC60 (2세대)</span></td>
+                  <td class="tabular-nums nowrap" data-label="IHU 3.0">MY18</td>
+                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY18 ~ MY21</td>
+                  <td class="nowrap" data-label="패키지">Sensus Play (3.0 / 3.2)</td>
+                  <td>1세대(~MY17) 제외 · MY22부터 AAOS</td>
+                </tr>
+                <tr>
+                  <td><span class="app-name">S60 (3세대) · V60 · V60 CC</span></td>
+                  <td class="nowrap is-empty" data-label="IHU 3.0">해당 없음</td>
+                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY19 ~ MY22</td>
+                  <td class="nowrap" data-label="패키지">Sensus Play</td>
+                  <td>구형(~MY18) 제외 · MY23부터 AAOS</td>
+                </tr>
+                <tr>
+                  <td><span class="app-name">XC40 (내연기관 · MHEV)</span></td>
+                  <td class="nowrap is-empty" data-label="IHU 3.0">해당 없음</td>
+                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY18 ~ MY22</td>
+                  <td class="nowrap" data-label="패키지">Sensus Play</td>
+                  <td>순수 전기차(Recharge) 전 연식 제외</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IHU 3.0 vs 3.2 Guide (Equal-Height 2-Column) -->
+    <section>
+      <div class="container">
+        <div class="sec-head">
+          <h2>IHU 3.0 · 3.2 세대 구별 및 지원 범위</h2>
+        </div>
+        <div class="equal-grid-2">
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">세대 확인 방법</span>
+              <h3>내 차량 IHU 세대 구별하기</h3>
+              <p>MY16~MY17 및 MY18 초반 생산 차량은 주로 IHU&nbsp;3.0, MY18 중후반 이후(MY19~MY22) 차량은 IHU&nbsp;3.2가 탑재됩니다. 센터 콘솔 내부 흰색 테두리 USB 포트가 있는 차량이라면 별도 조회 없이도 통합 설치 파일(<code>Homebrew_KR_install.vbf</code>) 실행 후 Homebrew 스토어가 차량 세대에 맞는 패키지만 자동으로 표시합니다.</p>
+            </div>
+            <div class="card-fill-foot">
+              <span class="sec-meta">잘못된 세대 패키지 오설치 자동 방지</span>
+            </div>
+          </div>
+
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">기능 비교</span>
+              <h3>세대별 지원 기능 차이</h3>
+              <p>IHU&nbsp;3.0과 IHU&nbsp;3.2 모두 9인치 전체화면 CarPlay·Android&nbsp;Auto, 한국형 대시보드, 12.3인치 기본 계기판 및 Android&nbsp;Auto 실시간 지도를 동일하게 지원합니다. IHU&nbsp;3.0에서도 iPhone 화면 분할 투사를 지원하며, iPhone의 네이티브 보조 지도 스트림(Stream&nbsp;111)만 순정 하드웨어 구조상 IHU&nbsp;3.2 전용으로 동작합니다.</p>
+            </div>
+            <div class="card-fill-foot">
+              <a class="btn btn-glass sm" href="./install.html">설치 가이드로 이동</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wireless Dongle Compatibility -->
+    <section id="wireless">
+      <div class="container">
+        <div class="sec-head">
+          <h2>무선 동글 실차 검증 호환표</h2>
+          <span class="sec-meta">altScreen 보조 스트림 기준</span>
+        </div>
+        <div class="glass-card">
+          <div class="pane-row">
+            <p class="compat-note">유선 케이블 직결 시 전 기능이 기본 동작합니다. 무선 카플레이 동글은 9인치 전체화면은 대부분 정상 작동하나, <b>12.3인치 계기판 실시간 지도</b>는 동글 펌웨어가 아이폰의 보조 영상 스트림(altScreen)을 통과시키는지에 따라 지원 여부가 달라집니다. Android 스마트폰은 별도 동글 없이 차량 핫스팟·Wi-Fi 직접 연결도 가능합니다.</p>
+          </div>
+          <div class="pane-row compat-table-wrap table-wrap resp-table table-pad-wide t-wireless">
+            <table>
+              <thead>
+                <tr>
+                  <th>연결 방식 · 어댑터</th>
+                  <th>9인치 전체화면</th>
+                  <th>12.3인치 계기판 지도</th>
+                  <th>동작 방식 및 비고</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="app-name">유선 USB 데이터 케이블</span>
+                    <span class="sub-name">Apple 정품 · MFi 인증 케이블</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-ok" data-label="계기판">지원 (권장)</td>
+                  <td>흰색 테두리 USB 포트 직결 · 지연 및 동글 펌웨어 변수 없음</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">AAWireless TWO+</span>
+                    <span class="sub-name">듀얼 무선 어댑터</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-ok" data-label="계기판">지원</td>
+                  <td>공식 펌웨어 보조 영상 스트림 패스스루 반영 · 전용 앱 최신 업데이트 권장</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">Ottocast Mini Cube 3.0 / Ultra Mini</span>
+                    <span class="sub-name">CP88-T USB-A 규격 권장</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-ok" data-label="계기판">지원 (최신 펌웨어)</td>
+                  <td>볼보 Sensus 실차 무선 연동 확인 · 초소형 직결형 어댑터</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">Carlinkit 5.0 (2air)</span>
+                    <span class="sub-name">CPC200-2air</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-ok" data-label="계기판">지원 (펌웨어별 상이)</td>
+                  <td>볼보 Sensus 실차 무선 연동 확인 · 프로토콜 변환 없는 패스스루 방식</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">일반 단일 스트림 무선 동글</span>
+                    <span class="sub-name">메이튼 · Carlinkit 3.0 / 4.0 등</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-muted" data-label="계기판">미지원</td>
+                  <td>메인 화면 단일 스트림만 중계하여 계기판 보조 지도 신호가 전달되지 않음</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="app-name">안드로이드 AI Box</span>
+                    <span class="sub-name">Carlinkit Pro 2 · TBox 계열</span>
+                  </td>
+                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
+                  <td class="nowrap tone-muted" data-label="계기판">미지원</td>
+                  <td>자체 안드로이드 가상 화면 1개만 송출하는 구조로 계기판 보조 스트림 미전달</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pane-row">
+            <p class="compat-note">실차 동글 호환 결과는 제조사 리비전·펌웨어 버전에 따라 달라질 수 있습니다. 새 어댑터 테스트 결과는 <a href="./feedback.html">피드백 게시판</a>에 남겨 주시면 표에 반영하겠습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ & Factory Restore -->
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <h2>자주 묻는 질문 · 순정 복원 안내</h2>
+        </div>
+        <div class="glass-card">
+          <div class="pane-row faq-item">
+            <h3>Q. 설치 후 마음에 들지 않거나 서비스센터에 갈 때 순정 상태로 되돌릴 수 있나요?</h3>
+            <p>네, 언제든 100% 원복 가능합니다. 설치 가이드의 <code>Homebrew_KR_rescue.vbf</code> 파일을 FAT32 USB 최상위에 넣고 흰색 USB 포트에 연결하면 Homebrew 및 추가 앱이 정리되고 볼보 순정 상태로 복귀합니다.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>Q. 차량 순정 소프트웨어 업데이트나 보증에는 영향이 없나요?</h3>
+            <p>Sensus&nbsp;Play는 순정 내비게이션·공조·주행 보조 시스템(Pilot&nbsp;Assist)을 수정하지 않는 독립 앱 영역에서만 실행됩니다. 다만 공식 서비스센터 정기 점검 또는 IHU 소프트웨어 업데이트 입고 전에는 복구 파일로 정리해 두시는 것을 권장합니다.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>Q. 무선 동글 연결 상태에서 스마트폰으로 넷플릭스나 유튜브를 볼 때 소리가 안 나옵니다.</h3>
+            <p>CarPlay 무선 동글에 Wi-Fi·블루투스로 연결된 상태에서는 스마트폰이 모든 오디오를 CarPlay 채널로 보내기 때문에 발생합니다. 제어센터(화면 우측 상단 쓸어내리기)에서 오디오 출력 대상을 iPhone 스피커 또는 차량 블루투스로 전환하면 정상 출력됩니다.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>Q. 새 버전이 배포되면 매번 USB를 다시 만들어야 하나요?</h3>
+            <p>아니요. 최초 1회만 USB로 Homebrew를 설치해 두면, 이후에는 차량이 인터넷(핫스팟·Wi-Fi·차량 내장 데이터)에 연결되었을 때 Homebrew 스토어가 신규 버전을 자동 감지해 바로 업데이트합니다.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>Q. 단독 Android Auto+나 Lysview 앱도 함께 설치해야 하나요? (엠기어 MStick · 무선 동글 연결 끊김 주의)</h3>
+            <p>아니요. Sensus&nbsp;Play 안에 CarPlay 및 Android&nbsp;Auto 전체 엔진이 이미 통합되어 있습니다. 단독 <code>Android Auto+</code> 또는 <code>Lysview</code>를 함께 설치하면 USB 채널(<code>AOA1:</code>) 경합으로 MStick 및 무선 어댑터가 <code>Unplugged</code>로 끊길 수 있으므로, 기존 단독 앱은 Homebrew에서 삭제하고 Sensus&nbsp;Play만 단독 설치해 주십시오.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>Q. Android Auto에서 네이버 지도는 계기판에 나오지 않나요?</h3>
+            <p>iPhone CarPlay는 티맵·카카오내비·네이버지도 모두 12.3인치 계기판 연동을 지원합니다. 다만 Android&nbsp;Auto에서는 티맵·카카오내비만 Google 계기판 지도 스트림을 송출하며, 네이버지도 앱은 현재 자체 정책상 Android&nbsp;Auto 계기판 스트림을 출력하지 않습니다.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>Q. "지원되지 않는 CarPlay 버전입니다" 문구가 표시됩니다.</h3>
+            <p>MY16~MY18 차량은 <code>Sensus Play (IHU 3.0)</code> 패키지로 설치했는지 먼저 확인해 주십시오. 구형 공장 출고 버전인 경우 공식 서비스센터 센서스 소프트웨어 업데이트 후 정상 호환되며, 화면에 표시되는 <code>0x...</code> 코드를 <a href="./feedback.html">커뮤니티 · 제보</a> 게시판에 남겨 주시면 해당 버전 지원을 추가하겠습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-in">
+      <span class="foot-brand" aria-label="Sensus Play">
+        <svg class="brand-hammer" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <path d="M2.2 2h4.4l3.3 4.7H22.8l-1 1.4H8.6L5.5 3.6H1.4L2.2 2Z" fill="#0b1324"/>
+          <path d="M2.2 14h4.4l3.3-4.7H22.8l-1-1.4H8.6l-3.1 4.5H1.4L2.2 14Z" fill="#2563eb"/>
+        </svg>
+        <span class="brand-lockup">
+          <span class="brand-main">SENSUS</span>
+          <span class="brand-sub">PLAY</span>
+        </span>
+      </span>
+      <div class="foot-meta">
+        <span class="foot-role">Rebuild · 문의</span>
+        <span>네이버 카페 <a href="https://cafe.naver.com/volvocrew" target="_blank" rel="noopener noreferrer">볼보 크루</a> · <strong class="foot-author">뚜따미</strong></span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./site.js"></script>
+  <script>
+    const selModel = document.getElementById('selModel');
+    const selYear = document.getElementById('selYear');
+    const compatResult = document.getElementById('compatResult');
+
+    function updateCompat() {
+      const m = selModel.value, y = parseInt(selYear.value, 10);
+      let cls = '', title = '', desc = '';
+      if (m === 'xc90') {
+        if (y >= 2023) {
+          cls = 'bad';
+          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
+          desc = 'MY23 이후 XC90은 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
+        } else if (y >= 2019) {
+          title = 'IHU 3.2 — 전체 기능 지원';
+          desc = 'MY19~MY22 XC90은 Sensus Play, 전체화면 CarPlay·Android Auto 및 12.3인치 계기판 지도 연동을 모두 지원합니다.';
+        } else if (y === 2018) {
+          title = 'IHU 3.0 / 3.2 전 세대 지원 — Homebrew 자동 판별';
+          desc = '생산 시점에 따라 IHU 3.0 또는 3.2가 탑재되며, 두 세대 모두 전체화면 CarPlay·Android Auto와 한국형 대시보드를 지원합니다.';
+        } else {
+          title = 'IHU 3.0 — Sensus Play (IHU 3.0) 전체 기능 지원';
+          desc = '9인치 전체화면 CarPlay·Android Auto, 12.3인치 기본 계기판·Android Auto 실시간 지도 및 한국형 대시보드를 지원합니다. (iPhone 네이티브 계기판 지도만 IHU 3.2 전용)';
+        }
+      } else if (m === 's90') {
+        if (y >= 2022) {
+          cls = 'bad';
+          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
+          desc = 'MY22 이후 S90·V90·V90 CC는 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
+        } else if (y >= 2019) {
+          title = 'IHU 3.2 — 전체 기능 지원';
+          desc = 'MY19~MY21 S90·V90·V90 CC는 Sensus Play, 전체화면 CarPlay·Android Auto 및 12.3인치 계기판 지도 연동을 모두 지원합니다.';
+        } else if (y === 2018) {
+          title = 'IHU 3.0 / 3.2 전 세대 지원 — Homebrew 자동 판별';
+          desc = '생산 시점에 따라 IHU 3.0 또는 3.2가 탑재되며, 두 세대 모두 전체화면 CarPlay·Android Auto와 한국형 대시보드를 지원합니다.';
+        } else if (y === 2017) {
+          title = 'IHU 3.0 — Sensus Play (IHU 3.0) 전체 기능 지원';
+          desc = '9인치 전체화면 CarPlay·Android Auto, 12.3인치 기본 계기판·Android Auto 실시간 지도 및 한국형 대시보드를 지원합니다. (iPhone 네이티브 계기판 지도만 IHU 3.2 전용)';
+        } else {
+          cls = 'warn';
+          title = '출시 전 연식 안내 — MY17부터 지원';
+          desc = 'S90·V90·V90 CC는 MY17(2016년 하반기)부터 출시되었습니다. MY17~MY21 9인치 세로형 Sensus 탑재 차량에서 지원합니다.';
+        }
+      } else if (m === 'xc60') {
+        if (y >= 2022) {
+          cls = 'bad';
+          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
+          desc = 'MY22 이후 XC60은 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
+        } else if (y >= 2019) {
+          title = 'IHU 3.2 — 전체 기능 지원';
+          desc = 'MY19~MY21 XC60(2세대)은 Sensus Play, 전체화면 CarPlay·Android Auto 및 12.3인치 계기판 지도 연동을 모두 지원합니다.';
+        } else if (y === 2018) {
+          title = 'IHU 3.0 / 3.2 전 세대 지원 — Homebrew 자동 판별';
+          desc = 'MY18 XC60(2세대)은 생산 시점에 따라 IHU 3.0 또는 3.2가 탑재되며, 두 세대 모두 전체화면 CarPlay·Android Auto와 한국형 대시보드를 지원합니다.';
+        } else {
+          cls = 'bad';
+          title = '1세대 P3 (7인치 가로형) — 설치 대상 아님';
+          desc = '9인치 세로형 Sensus가 탑재된 2세대 XC60(MY18~MY21)부터 지원합니다. MY17 이전 1세대 모델은 지원하지 않습니다.';
+        }
+      } else if (m === 'v60') {
+        if (y >= 2023) {
+          cls = 'bad';
+          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
+          desc = 'MY23 이후 S60·V60·V60 CC는 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
+        } else if (y >= 2019) {
+          title = 'IHU 3.2 — 전체 기능 지원';
+          desc = 'MY19~MY22 S60(3세대)·V60·V60 CC는 Sensus Play, 전체화면 CarPlay·Android Auto 및 12.3인치 계기판 지도 연동을 모두 지원합니다.';
+        } else {
+          cls = 'bad';
+          title = '구형 P3 (7인치 가로형) — 설치 대상 아님';
+          desc = '9인치 세로형 Sensus가 탑재된 S60(3세대)·V60·V60 CC(MY19~MY22)부터 지원합니다. MY18 이전 구형 모델은 지원하지 않습니다.';
+        }
+      } else if (m === 'xc40') {
+        if (y >= 2023) {
+          cls = 'bad';
+          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
+          desc = 'MY23 이후 XC40은 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
+        } else if (y >= 2018) {
+          title = 'IHU 3.2 (CMA) — 전체 기능 지원';
+          desc = 'MY18~MY22 내연기관·마일드 하이브리드 XC40은 Sensus Play, 전체화면 CarPlay·Android Auto 및 계기판 지도 연동을 지원합니다. (순수 전기차 Recharge 제외)';
+        } else {
+          cls = 'warn';
+          title = '출시 전 연식 안내 — MY18부터 지원';
+          desc = 'XC40은 MY18(2018년)부터 출시되었습니다. MY18~MY22 내연기관·마일드 하이브리드 모델에서 지원합니다.';
+        }
+      }
+      compatResult.className = 'status-line' + (cls ? ' ' + cls : '');
+      compatResult.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>${title}</strong><p>${desc}</p></div>`;
+    }
+    selModel.addEventListener('change', updateCompat);
+    selYear.addEventListener('change', updateCompat);
+    updateCompat();
+  </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>업데이트 · 수록 앱 — Sensus Play</title>
+  <meta name="description" content="Sensus Play 버전별 업데이트 히스토리 및 Homebrew 스토어 수록 앱 10종 카탈로그." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1324'/%3E%3Cpath d='M6 8.5h5.2l3.6 5.2H26.5l-1.1 1.5H13.2L9.8 10.4H5.2z' fill='%23f8fafc'/%3E%3Cpath d='M6 23.5h5.2l3.6-5.2H26.5l-1.1-1.5H13.2l-3.4 4.8H5.2z' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./site.css" />
+</head>
+<body>
+  <div id="stagingBanner" class="staging-banner" style="display:none;" role="status">LOCAL PREVIEW — 로컬 개발 미리보기 화면입니다 (운영 미반영)</div>
+  <div class="canvas-bg" aria-hidden="true"></div>
+
+  <header>
+    <div class="container gnb">
+      <a class="brand" href="./index.html" aria-label="Sensus Play">
+        <svg class="brand-hammer" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <path d="M2.2 2h4.4l3.3 4.7H22.8l-1 1.4H8.6L5.5 3.6H1.4L2.2 2Z" fill="#0b1324"/>
+          <path d="M2.2 14h4.4l3.3-4.7H22.8l-1-1.4H8.6l-3.1 4.5H1.4L2.2 14Z" fill="#2563eb"/>
+        </svg>
+        <span class="brand-lockup">
+          <span class="brand-main">SENSUS</span>
+          <span class="brand-sub">PLAY</span>
+        </span>
+      </a>
+      <a class="gnb-gh-mobile" href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+      <nav aria-label="주요 메뉴">
+        <a href="./index.html">홈</a>
+        <a href="./compat.html">지원 차량</a>
+        <a href="./install.html">설치 가이드</a>
+        <a href="./updates.html" class="active">업데이트 · 앱</a>
+        <a href="./feedback.html">커뮤니티 · 제보</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div class="container page-head-in">
+        <div>
+          <h1>업데이트 내역 및 수록 앱 카탈로그</h1>
+          <p>차량 네트워크로 자동 배포되는 버전별 변경 사항과 Homebrew 스토어에서 바로 설치할 수 있는 전체 앱 목록입니다.</p>
+        </div>
+        <span class="page-head-meta">최신 버전 v2.2.9 · 2026.12.30</span>
+      </div>
+    </div>
+
+    <!-- Release History -->
+    <section id="updates">
+      <div class="container">
+        <div class="sec-head">
+          <h2>버전별 업데이트 히스토리</h2>
+          <span class="sec-meta" id="upCountMeta">전체 14개 릴리즈</span>
+        </div>
+
+        <div class="glass-card" style="margin-bottom:14px;">
+          <div class="pane-row filter-bar">
+            <div class="fb-filters" role="tablist" aria-label="업데이트 분류 필터">
+              <button type="button" class="fb-chip active" data-up-filter="all">전체</button>
+              <button type="button" class="fb-chip" data-up-filter="cluster">계기판 · 분할</button>
+              <button type="button" class="fb-chip" data-up-filter="audio">오디오 · 연결</button>
+              <button type="button" class="fb-chip" data-up-filter="vehicle">차종 · 리모트</button>
+              <button type="button" class="fb-chip" data-up-filter="core">코어 · 안정화</button>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" id="upSearch" class="search-input" placeholder="버전 또는 키워드 검색" aria-label="업데이트 검색" />
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card table-wrap resp-table t-updates">
+          <table>
+            <thead>
+              <tr>
+                <th>버전</th>
+                <th>배포일</th>
+                <th>구분</th>
+                <th>주요 기능 추가 및 해결 내역</th>
+              </tr>
+            </thead>
+            <tbody id="updatesBody">
+              <tr data-up-cat="audio">
+                <td><span class="app-name tabular-nums">v2.2.9</span></td>
+                <td class="tabular-nums nowrap">2026.12.30</td>
+                <td class="nowrap">오디오 · 클러스터 · 3.0 터치</td>
+                <td>CarPlay 음악 재생 중 홈 이동 시 끊김 해결 및 터치음 볼륨 밸런스 조정 · Android&nbsp;Auto 내비 안내음 증폭 및 핸들 음성 명령 후 미디어 볼륨 자동 복귀 · Android&nbsp;Auto 계기판 한글 TBT 카드 네이티브 표시(물음표 깨짐 해결) 및 MStick 부팅 대기 확장 · Minimalistic 등 전 계기판 테마 지도 테두리 은은한 그라데이션 적용 · 계기판 지도·안내 내 차 아이콘 하단 재배치로 전방 시야 확보 · IHU&nbsp;3.0 화면 크기·화질 전환 시 CarPlay 터치 정합성 완벽 수정 · 정식 멀티페이지 홈페이지 및 풀 에디터 커뮤니티 게시판 개편</td>
+              </tr>
+              <tr data-up-cat="cluster">
+                <td><span class="app-name tabular-nums">v2.2.8</span></td>
+                <td class="tabular-nums nowrap">2026.12.30</td>
+                <td class="nowrap">백그라운드 멜론 유지 · 피드백</td>
+                <td>9인치에서 Sensus&nbsp;Play 홈·주유소·날씨·차량정보 등 다른 화면으로 전환해도 12.3인치 계기판 우측 멜론(CarPlay · Android&nbsp;Auto) 실시간 화면이 꺼지지 않도록 백그라운드 스트림 상시 유지(화면 이탈 시 터치 오입력 차단) · 테스터 버그리포트 및 진단 로그(<code>hud_probe.txt</code>) 전용 게시판 개설</td>
+              </tr>
+              <tr data-up-cat="cluster">
+                <td><span class="app-name tabular-nums">v2.2.7</span></td>
+                <td class="tabular-nums nowrap">2026.12.30</td>
+                <td class="nowrap">계기판 분할화면 · HUD 프로브</td>
+                <td>12.3인치 계기판 대칭 듀얼 분할화면 추가(좌측 티맵·카카오내비·네이버지도 + 우측 9인치 멜론·스포티파이·브라우저 실시간 앱 또는 한글 차량 브리핑 카드, iOS&nbsp;CarPlay · Android&nbsp;Auto 공통) · IHU&nbsp;3.0 아이폰 계기판 분할 투사 지원 · 볼보 순정 W-HUD 연동을 위한 읽기 전용 진단 프로브 내장(유휴 USB 연결 시 <code>hud_probe.txt</code> 자동 저장)</td>
+              </tr>
+              <tr data-up-cat="audio">
+                <td><span class="app-name tabular-nums">v2.2.6</span></td>
+                <td class="tabular-nums nowrap">2026.12.30</td>
+                <td class="nowrap">터치음 · 계기판 한글화</td>
+                <td>보조 오디오 채널 선제 웜업·4슬롯 버퍼링으로 버튼 터치음 누락 해결 및 무클리핑 단일 '딱' 사운드 적용 · 5대 차종별 차량 이미지 상·하 여백 최적화 · 12.3인치 계기판 하단 주행·경고 문구 한글화 · 순정 4분할 하단 CarPlay 타일 화면 깨짐 차단</td>
+              </tr>
+              <tr data-up-cat="audio">
+                <td><span class="app-name tabular-nums">v2.2.5</span></td>
+                <td class="tabular-nums nowrap">2026.12.30</td>
+                <td class="nowrap">CarPlay 자동실행 · 계기판 복구</td>
+                <td>iPhone 연결 시 4분할 대기(접힘) 상태 및 스토어 업데이트 직후에도 Sensus&nbsp;Play 전체화면이 즉시 자동 전환되도록 개선 · 12.3인치 계기판 T&nbsp;map 표시 직후 화면이 닫히거나 기본 화면으로 고정되던 레이어 복구 및 4MB 키프레임 버퍼 확장 (IHU&nbsp;3.2 · 3.0 공통)</td>
+              </tr>
+              <tr data-up-cat="cluster">
+                <td><span class="app-name tabular-nums">v2.2.4</span></td>
+                <td class="tabular-nums nowrap">2026.12.30</td>
+                <td class="nowrap">계기판 확대 지원</td>
+                <td>12.3인치 계기판 화면 크기 100% 기준 상·하 대칭 조절(72%~128%, ±28%, 2% 단위) 지원 및 축소(88%)·기본(100%)·확대(112%) 프리셋 추가(기본화면·CarPlay·Android&nbsp;Auto 내비 공통 적용)</td>
+              </tr>
+              <tr data-up-cat="vehicle">
+                <td><span class="app-name tabular-nums">v2.2.3</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">외장 색상 · 연결 개선</td>
+                <td>5대 차종 실물 비율 보정(XC90→XC60→S90·V90→XC40→S60·V60) 및 볼보 순정 외장 5색상(오닉스 블랙·크리스탈 화이트·실버 던·플래티넘 그레이·데님 블루) 선택 지원, Sensus&nbsp;Remote QR 코드 Version&nbsp;7+ 정렬 패턴 버그 수정 및 고인식률 압축, Android&nbsp;Auto 유선 통신 오류&nbsp;7 경합 방지 및 내비 풀화면 시 스포티파이·유튜브 1초 멈춤 완화</td>
+              </tr>
+              <tr data-up-cat="vehicle">
+                <td><span class="app-name tabular-nums">v2.2.2</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">5대 차종 · 진단 도구</td>
+                <td>볼보 5개 차종(XC90·XC60·S90·V90·S60·V60·XC40) 정면 스튜디오 이미지·웰컴 램프·14개 센서 위치 및 계기판·Sensus&nbsp;Remote 연동, 차대번호(VIN) 기반 최초 자동 인식(수동 변경 가능), IHU&nbsp;3.0 계기판 지도 연구용 읽기 전용 진단 덤퍼 추가</td>
+              </tr>
+              <tr data-up-cat="audio">
+                <td><span class="app-name tabular-nums">v2.2.1</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">오디오 · 연결 개선</td>
+                <td>보조 인포테인먼트 채널(48kHz 스테레오) 기반 버튼 터치음 출력 복원, CarPlay·Android&nbsp;Auto 하단 독 반투명 홈 버튼 정밀 정렬 및 길게 눌러 위치 이동 지원, 시동 시 볼보 CarPlay 승인 팝업 대기 후 자동 전체화면 전환 해결</td>
+              </tr>
+              <tr data-up-cat="core">
+                <td><span class="app-name tabular-nums">v2.2.0</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">전 세대 확장 · 안정화</td>
+                <td>IHU&nbsp;3.0(2016~2018년식) 전용 패키지 신설로 전 기능 동등 지원 확대, 장시간 주행 중 간헐적 화면 꺼짐·재시작을 유발하던 디스플레이 레지스터 및 비디오 디코더 경합 원인 전수 해결</td>
+              </tr>
+              <tr data-up-cat="cluster">
+                <td><span class="app-name tabular-nums">v2.1.7 ~ v2.1.9</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">계기판 화면 맞춤</td>
+                <td>차량 내 12.3인치 계기판 실시간 화면 맞춤(크기·상하좌우 위치·차량 크기·배경 프리셋 및 USB 배경 이미지) 탑재, 기본화면 좌우 대칭 보정 및 순정 4분할 타일 복귀 시 하단 화면 깨짐 수정</td>
+              </tr>
+              <tr data-up-cat="vehicle">
+                <td><span class="app-name tabular-nums">v2.1.0 ~ v2.1.5</span></td>
+                <td class="tabular-nums nowrap">2026.12.29</td>
+                <td class="nowrap">기능 확장 · 실차 보정</td>
+                <td>QR 기반 Sensus&nbsp;Remote 스마트폰 상태 조회·목적지 전송, 6자리 코드 설정 백업·복원, 주변 최저가 주유소·세차 브리핑 추가 및 좌핸들(LHD) 차량 센서 방향·한글 줄바꿈 전수 교정</td>
+              </tr>
+              <tr data-up-cat="core">
+                <td><span class="app-name tabular-nums">v2.0.5 ~ v2.0.7</span></td>
+                <td class="tabular-nums nowrap">2026.12.28</td>
+                <td class="nowrap">자동 부팅 · 인터페이스</td>
+                <td>시동 시 무터치 전체화면 자동 시작(SPBoot) 및 CarPlay 즉시 전환, CarPlay 내 원탭 홈 복귀 버튼, 순정 공조바·미디어 화면 비율 정비</td>
+              </tr>
+              <tr data-up-cat="core">
+                <td><span class="app-name tabular-nums">v2.0.0</span></td>
+                <td class="tabular-nums nowrap">2026.12.28</td>
+                <td class="nowrap">코어 아키텍처 출시</td>
+                <td>WinCE&nbsp;7 · OpenGL&nbsp;ES&nbsp;2 네이티브 엔진 기반 9인치 전체화면 CarPlay(748×856 · 60fps)·Android&nbsp;Auto, 12.3인치 계기판 실시간 지도 연동 및 한국형 대시보드 정식 배포</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live App Catalog -->
+    <section id="catalog">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Homebrew 수록 앱 목록</h2>
+          <span class="sec-meta" id="syncBadge"></span>
+        </div>
+        <div class="glass-card table-wrap resp-table t-catalog">
+          <table>
+            <thead>
+              <tr>
+                <th>애플리케이션</th>
+                <th>버전</th>
+                <th>지원 사양</th>
+                <th>용량</th>
+                <th>주요 설명</th>
+              </tr>
+            </thead>
+            <tbody id="catalogBody">
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">카탈로그를 불러오는 중입니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-in">
+      <span class="foot-brand" aria-label="Sensus Play">
+        <svg class="brand-hammer" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <path d="M2.2 2h4.4l3.3 4.7H22.8l-1 1.4H8.6L5.5 3.6H1.4L2.2 2Z" fill="#0b1324"/>
+          <path d="M2.2 14h4.4l3.3-4.7H22.8l-1-1.4H8.6l-3.1 4.5H1.4L2.2 14Z" fill="#2563eb"/>
+        </svg>
+        <span class="brand-lockup">
+          <span class="brand-main">SENSUS</span>
+          <span class="brand-sub">PLAY</span>
+        </span>
+      </span>
+      <div class="foot-meta">
+        <span class="foot-role">Rebuild · 문의</span>
+        <span>네이버 카페 <a href="https://cafe.naver.com/volvocrew" target="_blank" rel="noopener noreferrer">볼보 크루</a> · <strong class="foot-author">뚜따미</strong></span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./site.js"></script>
+  <script>
+    const esc = window.SP_SITE.esc;
+
+    // Release history filter + search
+    let upCat = 'all';
+    const upRows = [...document.querySelectorAll('#updatesBody tr')];
+    const upMeta = document.getElementById('upCountMeta');
+    function filterUpdates() {
+      const q = document.getElementById('upSearch').value.trim().toLowerCase();
+      let shown = 0;
+      for (const tr of upRows) {
+        const matchCat = upCat === 'all' || tr.dataset.upCat === upCat;
+        const matchQ = !q || tr.textContent.toLowerCase().includes(q);
+        const ok = matchCat && matchQ;
+        tr.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      }
+      upMeta.textContent = shown === upRows.length ? `전체 ${shown}개 릴리즈` : `검색 결과 ${shown}개 / 전체 ${upRows.length}개`;
+    }
+    document.querySelectorAll('[data-up-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        upCat = btn.dataset.upFilter;
+        document.querySelectorAll('[data-up-filter]').forEach(b => b.classList.toggle('active', b === btn));
+        filterUpdates();
+      });
+    });
+    document.getElementById('upSearch').addEventListener('input', filterUpdates);
+
+    // Live Homebrew catalog
+    function cleanSummary(s) {
+      return String(s || '').replace(/^\[[^\]]+\]\s*/g, '').trim();
+    }
+    async function loadCatalog() {
+      const tbody = document.getElementById('catalogBody');
+      const meta = document.getElementById('syncBadge');
+      let data = null;
+      for (const u of ['./catalog.json', '../spappstore.json']) {
+        try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { data = await r.json(); break; } } catch {}
+      }
+      if (!data || !Array.isArray(data.apps)) {
+        meta.textContent = '';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">카탈로그를 불러오지 못했습니다.</td></tr>';
+        return;
+      }
+      meta.textContent = `총 ${data.apps.length}종`;
+      tbody.innerHTML = data.apps.map(a => `
+        <tr>
+          <td><span class="app-name">${esc(a.name)}</span></td>
+          <td class="tabular-nums nowrap" data-label="버전">v${esc(a.version)}</td>
+          <td class="tabular-nums nowrap" data-label="지원">IHU ${esc((a.ihu || ['3.2']).join(', '))}</td>
+          <td class="tabular-nums nowrap" data-label="용량">${((a.size || 0) / 1024).toFixed(0)} KB</td>
+          <td>${esc(cleanSummary(a.summary))}</td>
+        </tr>`).join('');
+    }
+    loadCatalog();
+  </script>
+</body>
+</html>

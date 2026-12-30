@@ -3,484 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sensus Play</title>
+  <title>Sensus Play — 볼보 Sensus 9인치 전체화면 디스플레이</title>
   <meta name="description" content="2016~2022년식 볼보 Sensus(IHU 3.0·3.2) 9인치 전체화면 CarPlay·Android Auto 및 12.3인치 계기판 실시간 연동." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1324'/%3E%3Cpath d='M6 8.5h5.2l3.6 5.2H26.5l-1.1 1.5H13.2L9.8 10.4H5.2z' fill='%23f8fafc'/%3E%3Cpath d='M6 23.5h5.2l3.6-5.2H26.5l-1.1-1.5H13.2l-3.4 4.8H5.2z' fill='%233b82f6'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./cockpit.css" />
-  <style>
-    :root {
-      --ink: #0f172a;
-      --ink-2: #334155;
-      --muted: #64748b;
-      --hairline: rgba(15, 23, 42, 0.08);
-      --glass: rgba(255, 255, 255, 0.72);
-      --glass-edge: rgba(255, 255, 255, 0.92);
-      --accent: #2563eb;
-      --accent-soft: #3182f6;
-      --ok: #047857;
-      --ok-dot: #10b981;
-      --warn: #92400e;
-      --warn-dot: #f59e0b;
-      --bad: #b91c1c;
-      --bad-dot: #ef4444;
-      --shadow-glass: 0 20px 48px -28px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
-      --shadow-sm: 0 4px 14px -6px rgba(15, 23, 42, 0.12);
-      --max: 1140px;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; background: #eef2f7; }
-    html, body {
-      margin: 0; padding: 0; color: var(--ink);
-      font-family: "Pretendard", "Apple SD Gothic Neo", "SF Pro Display", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 14px; line-height: 1.55;
-      word-break: keep-all; overflow-wrap: break-word;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      background: #eef2f7;
-      overflow-x: clip;
-    }
-    .canvas-bg {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background:
-        radial-gradient(960px 540px at 50% -120px, rgba(49, 130, 246, 0.09), transparent 72%),
-        linear-gradient(180deg, #f5f7fb 0%, #edf1f7 100%);
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    h1, h2, h3 { margin: 0; letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
-    p { margin: 0; text-wrap: pretty; }
-    .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
-
-    /* Sticky Frosted Header */
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(245, 247, 251, 0.78);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border-bottom: 1px solid var(--hairline);
-    }
-    .gnb { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .brand {
-      display: inline-flex; align-items: center; gap: 9px;
-      color: var(--ink); white-space: nowrap; flex-shrink: 0;
-      text-decoration: none;
-    }
-    .brand:hover { text-decoration: none; opacity: 0.92; }
-    .brand-hammer { width: 24px; height: 16px; flex-shrink: 0; display: block; }
-    .brand-lockup { display: inline-flex; align-items: center; gap: 7px; line-height: 1; }
-    .brand-main, .brand-sub {
-      font-family: inherit;
-      font-size: 17.5px;
-      letter-spacing: 0.12em;
-      font-weight: 800;
-      line-height: 1;
-    }
-    .brand-main { color: #0b1324; }
-    .brand-sub { color: #1d4ed8; font-weight: 600; }
-    .gnb-gh-mobile { display: none; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
-    nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
-    nav a {
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      color: var(--muted); white-space: nowrap; flex-shrink: 0; transition: color 0.15s ease, background 0.15s ease;
-    }
-    nav a:hover { background: rgba(15, 23, 42, 0.05); color: var(--ink); text-decoration: none; }
-
-    /* Glass Surface (single layer only) */
-    .glass-card {
-      background: var(--glass);
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
-      border: 1px solid var(--glass-edge);
-      border-radius: 24px;
-      box-shadow: var(--shadow-glass);
-      overflow: hidden;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      height: 44px; padding: 0 22px; border-radius: 999px;
-      font-size: 14px; font-weight: 600; cursor: pointer;
-      white-space: nowrap; flex-shrink: 0; font-family: inherit;
-      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
-    }
-    .btn:hover { text-decoration: none; transform: translateY(-1px); }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      border: 0; color: #fff;
-      background: var(--ink);
-      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.45);
-    }
-    .btn-primary:hover { filter: brightness(1.12); }
-    .btn-glass {
-      background: rgba(255, 255, 255, 0.86);
-      border: 1px solid var(--hairline);
-      box-shadow: var(--shadow-sm);
-      color: var(--ink);
-    }
-    .btn-glass:hover { background: #fff; }
-    .btn.sm { height: 36px; padding: 0 16px; font-size: 13px; }
-    .btn.blue {
-      border: 0; color: #fff;
-      background: var(--accent);
-      box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.5);
-    }
-
-    /* Sections */
-    section { padding: 48px 0; scroll-margin-top: 96px; }
-    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-    .sec-head h2 { font-size: clamp(22px, 2.4vw, 26px); font-weight: 700; letter-spacing: -0.03em; }
-    .sec-meta { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-    /* Hero */
-    .hero { padding: 28px 0 40px; }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 468px; gap: 48px; align-items: stretch; }
-    .hero-left { display: flex; flex-direction: column; justify-content: space-between; padding-top: 36px; min-width: 0; }
-    .hero .sensus-screen { height: 536px; }
-    .hero h1 {
-      font-size: clamp(34px, 4vw, 46px);
-      font-weight: 700; line-height: 1.15; letter-spacing: -0.035em;
-    }
-    .hero-desc {
-      font-size: 15.5px; color: var(--ink-2); margin-top: 18px;
-      max-width: 520px; line-height: 1.62; font-weight: 400;
-    }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .hero-dim-wrap { margin-top: auto; padding-top: 28px; width: 100%; }
-    .hero-dim-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      margin-bottom: 8px; padding: 0 4px;
-      font-size: 12px; font-weight: 600; color: var(--muted);
-    }
-    .hero-dim-title { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
-    .hero-dim-meta { font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-    /* Single-layer hairlined sections */
-    .pane-row {
-      padding: 26px 32px;
-      border-top: 1px solid var(--hairline);
-    }
-    .pane-row:first-child { border-top: 0; }
-    .pane-split {
-      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-    }
-    .pane-info { flex: 1; min-width: 0; }
-    .pane-info h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
-    .pane-info p { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
-    .pane-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-    /* Compat */
-    .compat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    .field { display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
-    select {
-      height: 46px; padding: 0 16px; border-radius: 14px;
-      border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.88);
-      font-size: 14.5px; font-weight: 600; color: var(--ink); font-family: inherit;
-    }
-    .status-line {
-      display: flex; align-items: flex-start; gap: 12px;
-    }
-    .status-dot {
-      width: 9px; height: 9px; border-radius: 999px; margin-top: 7px; flex-shrink: 0;
-      background: var(--ok-dot);
-    }
-    .status-line.warn .status-dot { background: var(--warn-dot); }
-    .status-line.bad .status-dot { background: var(--bad-dot); }
-    .status-line strong { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
-    .status-line.warn strong { color: var(--warn); }
-    .status-line.bad strong { color: var(--bad); }
-    .status-line p { margin-top: 3px; font-size: 13.5px; color: var(--ink-2); }
-
-    /* Mac inline command */
-    .cmd-bar {
-      display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap;
-    }
-    .cmd-bar code {
-      flex: 1; min-width: 240px; padding: 11px 15px; border-radius: 12px;
-      background: rgba(15, 23, 42, 0.055);
-      color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
-      overflow-x: auto; white-space: nowrap;
-    }
-
-    /* Typographic 3-step row (no boxes, no numbered circles) */
-    .steps-row {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px;
-    }
-    .step-item strong { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
-    .step-item p { font-size: 13px; color: var(--muted); line-height: 1.58; }
-
-    /* Extra file inline links */
-    .files-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-      font-size: 13.5px;
-    }
-    .files-label { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-    .files-links { display: flex; flex-wrap: wrap; gap: 10px 22px; }
-    .files-links a { font-weight: 600; color: var(--ink); white-space: nowrap; }
-    .files-links a span { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 4px; }
-    .files-links a:hover { color: var(--accent); text-decoration: none; }
-
-    /* Single-surface dropzone */
-    .drop-panel {
-      display: block; width: 100%; padding: 40px 28px; text-align: center; cursor: pointer;
-      transition: border-color 0.16s ease, background 0.16s ease;
-    }
-    .drop-panel:hover, .drop-panel.drag {
-      border-color: var(--accent-soft);
-      background: rgba(255, 255, 255, 0.88);
-    }
-    .drop-panel input { display: none; }
-    .drop-panel strong { display: block; font-size: 15.5px; font-weight: 700; color: var(--ink); text-wrap: balance; }
-    .drop-panel span { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
-    .drop-result { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hairline); text-align: left; }
-
-    /* OS-neutral USB guide (Windows / macOS) */
-    .os-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-    .os-col { min-width: 0; }
-    .os-col strong { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
-    .os-col p { font-size: 13px; color: var(--muted); line-height: 1.58; }
-    .os-details { margin-top: 10px; }
-    .os-details summary { font-size: 12.5px; font-weight: 600; color: var(--accent); cursor: pointer; user-select: none; }
-    .os-details summary:hover { text-decoration: underline; }
-    .os-details p { margin-top: 6px; font-size: 12.5px; }
-    .os-details .cmd-bar { margin-top: 8px; }
-    .os-details .cmd-bar code { min-width: 0; width: 100%; }
-
-    /* Catalog Table */
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    thead { border-bottom: 1px solid var(--hairline); }
-    th, td { padding: 15px 22px; text-align: left; border-bottom: 1px solid rgba(15, 23, 42, 0.055); vertical-align: middle; }
-    tbody tr:last-child td { border-bottom: 0; }
-    table th, table td.tabular-nums { white-space: nowrap; }
-    th { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .nowrap { white-space: nowrap; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .app-name { display: block; font-weight: 700; color: var(--ink); white-space: nowrap; }
-
-    /* Compat & Wireless summary tables (match catalog hairline style) */
-    .pane-row.compat-table-wrap { padding: 0; }
-    #compat th:first-child, #compat td:first-child,
-    #wireless th:first-child, #wireless td:first-child { padding-left: 32px; }
-    #compat th:last-child, #compat td:last-child,
-    #wireless th:last-child, #wireless td:last-child { padding-right: 32px; }
-    .compat-note { font-size: 13px; color: var(--muted); line-height: 1.58; }
-    .sub-name { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; white-space: nowrap; }
-    .tone-ok { color: var(--ok); font-weight: 600; }
-    .tone-muted { color: var(--muted); }
-
-    /* Quiet Footer */
-    footer { padding: 28px 0 44px; border-top: 1px solid var(--hairline); margin-top: 32px; color: var(--muted); font-size: 13px; }
-    .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
-    .foot-brand { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
-    .foot-brand .brand-hammer { width: 20px; height: 13px; }
-    .foot-brand .brand-lockup { gap: 5px; }
-    .foot-brand .brand-main, .foot-brand .brand-sub { font-size: 14.5px; letter-spacing: 0.12em; }
-    .foot-meta {
-      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
-      color: var(--muted); font-size: 13px;
-    }
-    .foot-role {
-      font-size: 12px; font-weight: 600; color: var(--ink-2);
-      padding: 2px 9px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.055);
-      white-space: nowrap;
-    }
-    .foot-meta a { color: var(--ink); font-weight: 600; }
-    .foot-meta a:hover { color: var(--accent); text-decoration: underline; }
-    .foot-author { color: var(--ink); font-weight: 600; }
-    .foot-links { display: flex; gap: 18px; }
-    .foot-links a { color: var(--muted); font-weight: 500; }
-    .foot-links a:hover { color: var(--ink); text-decoration: none; }
-
-    @media (max-width: 1020px) {
-      .hero { padding: 32px 0; }
-      .hero-grid { grid-template-columns: 1fr; gap: 18px; }
-      .hero-left { max-width: 468px; width: 100%; margin: 0 auto; padding-top: 0; }
-      .hero .sensus-screen { height: 560px; }
-      .hero-dim-wrap { margin-top: 28px; padding-top: 0; }
-      .steps-row { grid-template-columns: 1fr; gap: 18px; }
-    }
-    @media (max-width: 520px) {
-      .hero .sensus-screen { height: 548px; }
-    }
-    @media (max-width: 680px) {
-      .container { padding: 0 18px; }
-      section { padding: 34px 0; scroll-margin-top: 108px; }
-      .gnb { flex-wrap: wrap; padding-top: 11px; padding-bottom: 7px; gap: 7px; min-height: 0; }
-      .gnb-gh-mobile {
-        display: inline-flex; align-items: center; justify-content: center;
-        height: 30px; padding: 0 11px; border-radius: 999px;
-        background: rgba(15, 23, 42, 0.055); color: var(--ink-2);
-        font-size: 12px; font-weight: 600;
-      }
-      .gnb-gh-mobile:hover { background: rgba(15, 23, 42, 0.09); color: var(--ink); text-decoration: none; }
-      nav {
-        width: 100%; display: flex; align-items: center; justify-content: space-between;
-        gap: 2px; border-top: 1px solid var(--hairline); padding-top: 5px; overflow-x: visible;
-      }
-      nav a[href*="github.com"] { display: none; }
-      nav a {
-        flex: 0 0 auto; min-height: 34px; display: inline-flex; align-items: center;
-        justify-content: center; padding: 0 4px; font-size: 11.5px;
-      }
-      nav a:first-child { padding-left: 0; justify-content: flex-start; }
-      nav a:nth-child(6) { padding-right: 0; justify-content: flex-end; }
-      nav a:hover { background: transparent; color: var(--ink); }
-      select { font-size: 16px; height: 48px; }
-      .compat-grid, .os-grid { grid-template-columns: 1fr; }
-      .os-grid { gap: 18px; }
-      .pane-row { padding: 20px 18px; }
-      #features .pane-acts, #install .pane-acts { width: 100%; display: grid; grid-template-columns: 1fr; gap: 8px; }
-      #features .pane-acts .btn, #install .pane-acts .btn { width: 100%; height: 46px; }
-      .files-links { gap: 8px 16px; }
-      /* Card-row table layout on mobile (zero horizontal scroll) */
-      #catalog thead { display: none; }
-      #catalog table, #catalog tbody { display: block; width: 100%; }
-      #catalog tbody tr {
-        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
-        padding: 15px 18px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-      }
-      #catalog tbody tr:last-child { border-bottom: 0; }
-      #catalog td { border: 0; padding: 0; font-size: 12px; color: var(--muted); }
-      #catalog td:nth-child(1) { font-size: 14.5px; margin-right: auto; }
-      #catalog td:nth-child(5) { flex-basis: 100%; width: 100%; margin-top: 4px; font-size: 13px; color: var(--ink-2); line-height: 1.52; }
-      #compat thead { display: none; }
-      #compat table, #compat tbody { display: block; width: 100%; }
-      #compat tbody tr {
-        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
-        padding: 15px 18px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-      }
-      #compat tbody tr:last-child { border-bottom: 0; }
-      #compat td, #compat td:first-child, #compat td:last-child {
-        border: 0; padding: 0; font-size: 12.5px; color: var(--ink-2);
-      }
-      #compat td:nth-child(1) { flex-basis: 100%; width: 100%; font-size: 14.5px; margin-bottom: 2px; }
-      #compat td[data-label]::before { content: attr(data-label) " "; color: var(--muted); font-weight: 500; }
-      #compat td.is-empty { display: none; }
-      #compat td:nth-child(5) { flex-basis: 100%; width: 100%; margin-top: 2px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-      #wireless thead, #updates thead { display: none; }
-      #wireless table, #wireless tbody, #updates table, #updates tbody { display: block; width: 100%; }
-      #wireless tbody tr {
-        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
-        padding: 15px 18px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-      }
-      #wireless tbody tr:last-child { border-bottom: 0; }
-      #wireless td, #wireless td:first-child, #wireless td:last-child {
-        border: 0; padding: 0; font-size: 12.5px; color: var(--ink-2);
-      }
-      #wireless td:nth-child(1) { flex-basis: 100%; width: 100%; font-size: 14.5px; margin-bottom: 2px; }
-      #wireless td[data-label]::before { content: attr(data-label) " "; color: var(--muted); font-weight: 500; }
-      #wireless td:nth-child(4) { flex-basis: 100%; width: 100%; margin-top: 2px; font-size: 12.5px; color: var(--muted); line-height: 1.52; }
-      #updates tbody tr {
-        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
-        padding: 15px 18px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-      }
-      #updates tbody tr:last-child { border-bottom: 0; }
-      #updates td { border: 0; padding: 0; font-size: 12px; color: var(--muted); }
-      #updates td:nth-child(1) { font-size: 14.5px; margin-right: auto; }
-      #updates td:nth-child(4) { flex-basis: 100%; width: 100%; margin-top: 4px; font-size: 13px; color: var(--ink-2); line-height: 1.54; }
-      .foot-in { flex-direction: column; align-items: flex-start; gap: 10px; }
-    }
-    @media (max-width: 390px) {
-      .container { padding: 0 16px; }
-      .brand { gap: 7px; }
-      .brand-hammer { width: 21px; height: 14px; }
-      .brand-main, .brand-sub { font-size: 15.5px; letter-spacing: 0.11em; }
-      nav a { padding: 0 3px; font-size: 11px; }
-    }
-    @media (max-width: 560px) {
-      .cta-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-      .cta-row .btn { width: 100%; height: 46px; padding: 0 10px; }
-    }
-
-    /* Staging Preview Banner (shown only on sensus.kimty.net or /preview/) */
-    .staging-banner {
-      background: #0f172a; color: #f8fafc;
-      font-size: 12px; font-weight: 600; text-align: center;
-      padding: 7px 16px; letter-spacing: 0.01em;
-    }
-
-    /* Tester Feedback & Diagnostic Log Board (100% sibling parity) */
-    .fb-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .fb-chip {
-      height: 32px; padding: 0 13px; border-radius: 999px;
-      border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.72);
-      color: var(--ink-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
-      white-space: nowrap; flex-shrink: 0; font-family: inherit;
-    }
-    .fb-chip:hover { background: #fff; color: var(--ink); }
-    .fb-chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
-    .fb-form { display: flex; flex-direction: column; gap: 14px; }
-    .fb-form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .fb-input, .fb-textarea {
-      width: 100%; padding: 0 14px; height: 42px; border-radius: 12px;
-      border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.9);
-      font-size: 13.5px; color: var(--ink); font-family: inherit;
-    }
-    .fb-textarea { height: auto; min-height: 110px; padding: 12px 14px; resize: vertical; line-height: 1.55; }
-    .fb-title-pin-grid { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 12px; }
-    .fb-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .fb-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
-    .fb-msg { font-size: 13px; font-weight: 600; }
-    .fb-msg.ok { color: var(--ok); }
-    .fb-msg.bad { color: var(--bad); }
-    .fb-status {
-      display: inline-flex; align-items: center; height: 24px; padding: 0 9px;
-      border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
-      background: rgba(15, 23, 42, 0.06); color: var(--ink-2);
-    }
-    .fb-status.notice { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
-    .fb-status.received { background: rgba(100, 116, 139, 0.12); color: #334155; }
-    .fb-status.reviewing { background: rgba(245, 158, 11, 0.16); color: #92400e; }
-    .fb-status.resolved { background: rgba(16, 185, 129, 0.14); color: #047857; }
-    .fb-row-main { cursor: pointer; transition: background 0.12s ease; }
-    .fb-row-main:hover { background: rgba(255, 255, 255, 0.55); }
-    .fb-title-cell { font-weight: 600; color: var(--ink); }
-    .fb-title-meta { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-    .fb-detail-row td { background: rgba(248, 250, 252, 0.85); padding: 18px 22px; }
-    .fb-detail-body { font-size: 13.5px; color: var(--ink-2); white-space: pre-wrap; line-height: 1.62; }
-    .fb-detail-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .fb-file-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
-      border-radius: 10px; border: 1px solid var(--hairline); background: #fff;
-      font-size: 12px; color: var(--ink-2); white-space: nowrap;
-    }
-    .fb-file-img { max-width: 320px; max-height: 240px; border-radius: 10px; border: 1px solid var(--hairline); margin-top: 10px; display: block; }
-    .fb-reply-box {
-      margin-top: 14px; padding: 12px 15px; border-radius: 12px;
-      background: rgba(37, 99, 235, 0.06); border: 1px solid rgba(37, 99, 235, 0.16);
-      font-size: 13px; color: var(--ink); line-height: 1.55; white-space: pre-wrap;
-    }
-    .fb-reply-head { font-size: 12px; font-weight: 700; color: #1d4ed8; margin-bottom: 4px; }
-    .fb-detail-acts { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; }
-    .fb-del-btn {
-      border: 1px solid var(--hairline); background: #fff; color: var(--muted);
-      height: 30px; padding: 0 11px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; font-family: inherit;
-    }
-    .fb-del-btn:hover { color: var(--bad); border-color: rgba(185, 28, 28, 0.35); }
-    @media (max-width: 900px) {
-      .fb-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 680px) {
-      .fb-form-grid, .fb-title-pin-grid { grid-template-columns: 1fr; }
-      #feedback thead { display: none; }
-      #feedback table, #feedback tbody { display: block; width: 100%; }
-      #feedback tbody tr.fb-row-main {
-        display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
-        padding: 15px 18px; border-bottom: 1px solid rgba(15, 23, 42, 0.06);
-      }
-      #feedback tbody tr.fb-detail-row { display: block; }
-      #feedback tbody tr.fb-detail-row td { display: block; padding: 14px 18px; }
-      #feedback tbody tr.fb-row-main td { border: 0; padding: 0; font-size: 12px; color: var(--muted); }
-      #feedback tbody tr.fb-row-main td:nth-child(3) { flex-basis: 100%; width: 100%; order: 1; font-size: 14px; margin-bottom: 2px; }
-      #feedback tbody tr.fb-row-main td:nth-child(1) { order: 2; }
-      #feedback tbody tr.fb-row-main td:nth-child(2) { order: 3; }
-      #feedback tbody tr.fb-row-main td:nth-child(4) { order: 4; margin-left: auto; }
-      #feedback tbody tr.fb-row-main td:nth-child(5) { order: 5; }
-    }
-  </style>
+  <link rel="stylesheet" href="./site.css" />
 </head>
 <body>
   <div id="stagingBanner" class="staging-banner" style="display:none;" role="status">LOCAL PREVIEW — 로컬 개발 미리보기 화면입니다 (운영 미반영)</div>
@@ -488,7 +15,7 @@
 
   <header>
     <div class="container gnb">
-      <a class="brand" href="#" aria-label="Sensus Play">
+      <a class="brand" href="./index.html" aria-label="Sensus Play">
         <svg class="brand-hammer" viewBox="0 0 24 16" fill="none" aria-hidden="true">
           <path d="M2.2 2h4.4l3.3 4.7H22.8l-1 1.4H8.6L5.5 3.6H1.4L2.2 2Z" fill="#0b1324"/>
           <path d="M2.2 14h4.4l3.3-4.7H22.8l-1-1.4H8.6l-3.1 4.5H1.4L2.2 14Z" fill="#2563eb"/>
@@ -500,29 +27,31 @@
       </a>
       <a class="gnb-gh-mobile" href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
       <nav aria-label="주요 메뉴">
-        <a href="#features">주요 기능</a>
-        <a href="#compat">지원 차량</a>
-        <a href="#install">설치 안내</a>
-        <a href="#catalog">지원 앱</a>
-        <a href="#updates">업데이트</a>
-        <a href="#feedback">버그제보</a>
+        <a href="./index.html" class="active">홈</a>
+        <a href="./compat.html">지원 차량</a>
+        <a href="./install.html">설치 가이드</a>
+        <a href="./updates.html">업데이트 · 앱</a>
+        <a href="./feedback.html">커뮤니티 · 제보</a>
         <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- Hero -->
+    <!-- Hero with Live 9" & 12.3" Interactive Simulators -->
     <section class="hero" id="preview">
       <div class="container hero-grid">
         <div class="hero-left">
-          <h1>볼보 Sensus 9인치<br />전체화면 디스플레이</h1>
-          <p class="hero-desc">
-            2016~2022년식 볼보 Sensus(IHU&nbsp;3.0·3.2) 전 세대에서 9인치 전체화면 CarPlay·Android&nbsp;Auto와 12.3인치 계기판 연동을 지원합니다. 최초 USB 설치 후 차량 네트워크로 간편하게 자동&nbsp;업데이트됩니다.
-          </p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="#install">설치 파일 준비</a>
-            <a class="btn btn-glass" href="#compat">지원 차량 조회</a>
+          <div>
+            <div class="hero-meta-line">정식 배포 v2.2.9 · 2016~2022 볼보 Sensus (IHU 3.0 · 3.2)</div>
+            <h1>볼보 Sensus 9인치<br />전체화면 디스플레이</h1>
+            <p class="hero-desc">
+              2016~2022년식 볼보 Sensus 전 세대에서 9인치 전체화면 CarPlay·Android&nbsp;Auto와 12.3인치 계기판 연동을 지원합니다. 최초 USB 설치 후 차량 네트워크로 자동 업데이트됩니다.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="./install.html">설치 가이드</a>
+              <a class="btn btn-glass" href="./compat.html">지원 차량 조회</a>
+            </div>
           </div>
 
           <div class="hero-dim-wrap">
@@ -540,7 +69,6 @@
 
         <div class="cockpit-stage" aria-label="Sensus Play 9인치 센터 디스플레이 시뮬레이터">
           <div class="cockpit-toast" id="cockpitToast" role="status"></div>
-
           <div class="sensus-wrap">
             <div class="sensus-mode-bar">
               <div class="mini-seg" role="tablist" aria-label="화면 상태">
@@ -555,7 +83,6 @@
               </div>
             </div>
             <div class="sim-sensor-pop" id="simSensorPop" hidden></div>
-
             <div class="sensus-bezel">
               <div class="sensus-screen">
                 <div class="sensus-status">
@@ -565,9 +92,7 @@
                     <span id="simConnBadge">카링킷 · LTE</span>
                   </div>
                 </div>
-
                 <div class="sp-viewport" id="spViewport"></div>
-
                 <div class="sensus-climate">
                   <span>21.0°</span>
                   <span class="clim-mid">AUTO</span>
@@ -583,552 +108,96 @@
       </div>
     </section>
 
-    <!-- Core Features -->
+    <!-- Core Features (2x2 Equal-Height Cards) -->
     <section id="features">
       <div class="container">
         <div class="sec-head">
-          <h2>주요 기능</h2>
+          <h2>핵심 기능</h2>
+          <span class="sec-meta">IHU 3.0 · 3.2 네이티브 엔진</span>
         </div>
-        <div class="glass-card">
-          <div class="pane-row pane-split">
-            <div class="pane-info">
-              <h3>Sensus&nbsp;Remote 스마트폰 연동</h3>
-              <p>차량 화면의 QR 코드를 스캔하면 별도 앱 설치 없이 스마트폰에서 도어·창문·트렁크 닫힘 상태, 주행 가능 거리, 마지막 주차 위치를 확인하고 다음 주행 목적지를 차량으로 미리 전송(Send-to-Car)할 수&nbsp;있습니다.</p>
+        <div class="equal-grid-2">
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">디스플레이 · 계기판</span>
+              <h3>9인치 전체화면 · 12.3인치 듀얼 분할</h3>
+              <p>반쪽 화면으로 제한되던 CarPlay·Android&nbsp;Auto를 9인치 전체화면(748×856 · 60fps)과 12.3인치 계기판으로 확장합니다. 좌측 실시간 내비와 우측 멜론 또는 차량 정보 카드를 동시에 표시하며, 9인치에서 Sensus&nbsp;Play 화면으로 전환해도 계기판 우측 멜론은 끊김 없이 유지됩니다.</p>
             </div>
-            <div class="pane-acts">
-              <a class="btn btn-glass" href="./companion.html" target="_blank" rel="noopener">Sensus&nbsp;Remote 미리보기</a>
-            </div>
-          </div>
-
-          <div class="pane-row">
-            <div class="steps-row">
-              <div class="step-item">
-                <strong>9인치 전체화면 · 실시간 계기판 화면 맞춤</strong>
-                <p>반쪽 화면으로 제한되던 CarPlay·Android&nbsp;Auto를 9인치 전체화면(748×856 · 60fps)과 12.3인치 계기판으로 확장하며, 차량 안에서 크기·위치·배경·차량 크기를 실시간으로 조절할 수&nbsp;있습니다.</p>
-              </div>
-              <div class="step-item">
-                <strong>한국형 실시간 유가 · 세차 브리핑</strong>
-                <p>주행 경로 주변의 최저가 주유소(고급휘발유·셀프·세차장 여부 및 50L 주유 절약액)와 초미세먼지·48시간 강수 예보 기반 세차 지수를 대시보드에서 바로&nbsp;안내합니다.</p>
-              </div>
-              <div class="step-item">
-                <strong>6자리 코드 1초 설정 백업 · 복원</strong>
-                <p>화면 테마, 하단 바로가기, 계기판 화면 맞춤 수치와 연결 옵션을 클라우드에 백업하고 6자리 페어링 코드 입력만으로 즉시 복원할 수&nbsp;있습니다.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Compatibility Checker -->
-    <section id="compat">
-      <div class="container">
-        <div class="sec-head">
-          <h2>지원 차량 조회</h2>
-          <span class="sec-meta">2016 ~ 2022 · IHU 3.0 · 3.2</span>
-        </div>
-        <div class="glass-card">
-          <div class="pane-row">
-            <div class="compat-grid">
-              <label class="field">
-                차종
-                <select id="selModel">
-                  <option value="xc90" selected>XC90 (2세대)</option>
-                  <option value="s90">S90 · V90 · V90 Cross Country</option>
-                  <option value="xc60">XC60 (2세대)</option>
-                  <option value="v60">S60 (3세대) · V60 · V60 Cross Country</option>
-                  <option value="xc40">XC40 (내연기관 · 마일드 하이브리드)</option>
-                </select>
-              </label>
-              <label class="field">
-                연식
-                <select id="selYear">
-                  <option value="2016">MY16 (2015~2016)</option>
-                  <option value="2017">MY17 (2016~2017)</option>
-                  <option value="2018">MY18 (2017~2018)</option>
-                  <option value="2019">MY19 (2018~2019)</option>
-                  <option value="2020" selected>MY20 (2019~2020)</option>
-                  <option value="2021">MY21 (2020~2021)</option>
-                  <option value="2022">MY22 (2021~2022)</option>
-                  <option value="2023">MY23 이후 (Google AAOS)</option>
-                </select>
-              </label>
-            </div>
-          </div>
-          <div class="pane-row">
-            <div id="compatResult" class="status-line" role="status">
-              <span class="status-dot" aria-hidden="true"></span>
-              <div>
-                <strong>IHU 3.2 — 전체 기능 지원</strong>
-                <p>Sensus Play, 전체화면 CarPlay·Android Auto 및 계기판 지도 연동을 모두 지원합니다.</p>
-              </div>
-            </div>
-          </div>
-          <div class="pane-row compat-table-wrap table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>차종</th>
-                  <th>IHU 3.0 지원</th>
-                  <th>IHU 3.2 지원</th>
-                  <th>설치 패키지</th>
-                  <th>비고</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="app-name">XC90 (2세대)</span></td>
-                  <td class="tabular-nums nowrap" data-label="IHU 3.0">MY16 ~ MY18</td>
-                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY18 ~ MY22</td>
-                  <td class="tabular-nums nowrap" data-label="패키지">Sensus Play (3.0 / 3.2)</td>
-                  <td>MY23부터 Google AAOS 전환</td>
-                </tr>
-                <tr>
-                  <td><span class="app-name">S90 · V90 · V90 CC</span></td>
-                  <td class="tabular-nums nowrap" data-label="IHU 3.0">MY17 ~ MY18</td>
-                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY18 ~ MY21</td>
-                  <td class="tabular-nums nowrap" data-label="패키지">Sensus Play (3.0 / 3.2)</td>
-                  <td>MY22부터 Google AAOS 전환</td>
-                </tr>
-                <tr>
-                  <td><span class="app-name">XC60 (2세대)</span></td>
-                  <td class="tabular-nums nowrap" data-label="IHU 3.0">MY18</td>
-                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY18 ~ MY21</td>
-                  <td class="tabular-nums nowrap" data-label="패키지">Sensus Play (3.0 / 3.2)</td>
-                  <td>1세대(~MY17) 제외 · MY22부터 AAOS</td>
-                </tr>
-                <tr>
-                  <td><span class="app-name">S60 (3세대) · V60 · V60 CC</span></td>
-                  <td class="nowrap is-empty" data-label="IHU 3.0">해당 없음</td>
-                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY19 ~ MY22</td>
-                  <td class="nowrap" data-label="패키지">Sensus Play</td>
-                  <td>구형(~MY18) 제외 · MY23부터 AAOS</td>
-                </tr>
-                <tr>
-                  <td><span class="app-name">XC40 (내연기관 · MHEV)</span></td>
-                  <td class="nowrap is-empty" data-label="IHU 3.0">해당 없음</td>
-                  <td class="tabular-nums nowrap" data-label="IHU 3.2">MY18 ~ MY22</td>
-                  <td class="nowrap" data-label="패키지">Sensus Play</td>
-                  <td>순수 전기차(Recharge) 전 연식 제외</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="pane-row">
-            <p class="compat-note">9인치 세로형 Sensus 디스플레이 탑재 차량 기준입니다. IHU&nbsp;3.0과 IHU&nbsp;3.2 모두 9인치 전체화면 CarPlay·Android&nbsp;Auto, 12.3인치 기본 계기판·Android&nbsp;Auto 지도 및 한국형 대시보드를 동일하게 지원하며, iPhone&nbsp;CarPlay의 12.3인치 계기판 지도 송출만 볼보 순정 하드웨어 구조상 IHU&nbsp;3.2에서&nbsp;지원됩니다.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Wireless Dongle Compatibility -->
-    <section id="wireless">
-      <div class="container">
-        <div class="sec-head">
-          <h2>무선 동글 호환 안내</h2>
-          <span class="sec-meta">9인치 전체화면 · 12.3인치 계기판</span>
-        </div>
-        <div class="glass-card">
-          <div class="pane-row">
-            <p class="compat-note">유선 케이블 직결 시 전 기능이 기본 동작합니다. 무선 카플레이 동글은 9인치 전체화면은 대부분 정상 작동하나, <b>12.3인치 계기판 실시간 지도</b>는 동글 펌웨어가 아이폰의 보조 영상 스트림(altScreen)을 통과시키는지에 따라 지원 여부가 달라집니다. Android 스마트폰은 별도 동글 없이 차량 핫스팟·Wi-Fi 직접 연결도&nbsp;가능합니다.</p>
-          </div>
-          <div class="pane-row compat-table-wrap table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>연결 방식 · 어댑터</th>
-                  <th>9인치 전체화면</th>
-                  <th>12.3인치 계기판 지도</th>
-                  <th>동작 방식 및 비고</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <span class="app-name">유선 USB 데이터 케이블</span>
-                    <span class="sub-name">Apple 정품 · MFi 인증 케이블</span>
-                  </td>
-                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
-                  <td class="nowrap tone-ok" data-label="계기판">지원 (권장)</td>
-                  <td>흰색 테두리 USB 포트 직결 · 지연 및 동글 펌웨어 변수&nbsp;없음</td>
-                </tr>
-                <tr>
-                  <td>
-                    <span class="app-name">AAWireless TWO+</span>
-                    <span class="sub-name">듀얼 무선 어댑터</span>
-                  </td>
-                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
-                  <td class="nowrap tone-ok" data-label="계기판">지원</td>
-                  <td>공식 펌웨어 보조 영상 스트림 패스스루 반영 · 전용 앱 최신 업데이트&nbsp;권장</td>
-                </tr>
-                <tr>
-                  <td>
-                    <span class="app-name">Ottocast Mini Cube 3.0 / Ultra Mini</span>
-                    <span class="sub-name">CP88-T USB-A 규격 권장</span>
-                  </td>
-                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
-                  <td class="nowrap tone-ok" data-label="계기판">지원 (최신 펌웨어)</td>
-                  <td>볼보 Sensus 실차 무선 연동 확인 · 초소형 직결형&nbsp;어댑터</td>
-                </tr>
-                <tr>
-                  <td>
-                    <span class="app-name">Carlinkit 5.0 (2air)</span>
-                    <span class="sub-name">CPC200-2air</span>
-                  </td>
-                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
-                  <td class="nowrap tone-ok" data-label="계기판">지원 (펌웨어별 상이)</td>
-                  <td>볼보 Sensus 실차 무선 연동 확인 · 프로토콜 변환 없는 패스스루&nbsp;방식</td>
-                </tr>
-                <tr>
-                  <td>
-                    <span class="app-name">일반 단일 스트림 무선 동글</span>
-                    <span class="sub-name">메이튼 · Carlinkit 3.0 / 4.0 등</span>
-                  </td>
-                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
-                  <td class="nowrap tone-muted" data-label="계기판">미지원</td>
-                  <td>메인 화면 단일 스트림만 중계하여 계기판 보조 지도 신호가 전달되지&nbsp;않음</td>
-                </tr>
-                <tr>
-                  <td>
-                    <span class="app-name">안드로이드 AI Box</span>
-                    <span class="sub-name">Carlinkit Pro 2 · TBox 계열</span>
-                  </td>
-                  <td class="nowrap tone-ok" data-label="9인치">지원</td>
-                  <td class="nowrap tone-muted" data-label="계기판">미지원</td>
-                  <td>자체 안드로이드 가상 화면 1개만 송출하는 구조로 계기판 보조 스트림&nbsp;미전달</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="pane-row">
-            <p class="compat-note">IHU&nbsp;3.0 차량의 iPhone&nbsp;CarPlay 계기판 지도는 볼보 순정 하드웨어 구조상 유·무선 구분 없이 제외됩니다(Android&nbsp;Auto 계기판 지도는 지원). 동글 제조사의 하드웨어 리비전 및 펌웨어 버전에 따라 동작이 달라질 수 있으며, 실차 사용 제보를 바탕으로 목록을 지속&nbsp;갱신합니다.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- USB Installer (single glass card, hairline rows) -->
-    <section id="install">
-      <div class="container">
-        <div class="sec-head">
-          <h2>설치 안내</h2>
-        </div>
-        <div class="glass-card">
-          <div class="pane-row pane-split">
-            <div class="pane-info">
-              <h3>통합 설치 패키지 (Homebrew_KR_install.vbf)</h3>
-              <p>FAT32(MBR) 형식의 USB 드라이브 최상위 경로에 파일을 저장합니다. Chrome·Edge에서는 연결된 USB 폴더로 직접 전송하고 숨김파일을 함께 정리할 수&nbsp;있습니다.</p>
-            </div>
-            <div class="pane-acts">
-              <button class="btn btn-primary" id="btnDirectUsb">USB 드라이브에 저장</button>
-              <a class="btn btn-glass" href="./downloads/Homebrew_KR_install.vbf" download>설치 파일 다운로드</a>
+            <div class="card-fill-foot">
+              <span class="sec-meta">72%~128% 계기판 화면 맞춤 지원</span>
             </div>
           </div>
 
-          <div class="pane-row" id="directUsbWrap" style="display:none;">
-            <div id="directUsbResult" class="status-line" role="status"></div>
-          </div>
-
-          <div class="pane-row">
-            <div class="os-grid">
-              <div class="os-col">
-                <strong>Windows</strong>
-                <p>파일 탐색기에서 USB 드라이브 우클릭 → 포맷 → 파일 시스템 <b>FAT32</b>로 초기화한 뒤 설치 파일 1개를 최상위 경로에 저장합니다. (32GB 이하 USB 권장)</p>
-              </div>
-              <div class="os-col">
-                <strong>macOS</strong>
-                <p>디스크 유틸리티에서 포맷 <b>MS-DOS(FAT)</b>, 설계 <b>마스터 부트 레코드(MBR)</b>로 지운 뒤 설치 파일을 저장합니다.</p>
-                <details class="os-details" id="macScriptDetails">
-                  <summary>macOS 터미널 설치 스크립트 (드라이브 선택 · 숨김파일 정리)</summary>
-                  <p>연결된 외장 USB 목록에서 대상 드라이브를 직접 확인·선택한 뒤 포맷 여부 선택, 파일 전송 및 숨김파일(<code>._*</code>) 정리를 대화형으로 진행합니다.</p>
-                  <div class="cmd-bar">
-                    <code id="macCmd">curl -fsSL https://tykim3493.github.io/SPAppstore-KR/downloads/make-usb-mac.sh | bash</code>
-                    <button class="btn btn-glass sm" id="btnCopyMac">복사</button>
-                  </div>
-                </details>
-              </div>
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">차량 연동</span>
+              <h3>5대 차종 · 순정 5색상 · 한글 계기판</h3>
+              <p>차대번호(VIN) 기반으로 차종을 자동 인식해 XC90·XC60·S90·V90·S60·V60·XC40 정면 스튜디오 이미지와 순정 외장 5색상을 적용합니다. 좌핸들(LHD) 기준 14개 도어·창문·트렁크·타이어 경고 비콘과 한글 주행 상태 브리핑을 계기판에 직관적으로 표시합니다.</p>
+            </div>
+            <div class="card-fill-foot">
+              <span class="sec-meta">실차 비율 보정 및 수동 변경 지원</span>
             </div>
           </div>
 
-          <div class="pane-row">
-            <div class="steps-row">
-              <div class="step-item">
-                <strong>USB 포트 연결</strong>
-                <p>센터 콘솔 내부의 흰색 테두리 USB 포트에 드라이브를 연결하면 화면에 업데이트 안내가&nbsp;표시됩니다.</p>
-              </div>
-              <div class="step-item">
-                <strong>설치 후 전원 재시작</strong>
-                <p>설치 완료 안내가 표시되면 시동을 끄고 차량을 잠근 상태로 약&nbsp;5분간 대기한 뒤&nbsp;재시동합니다.</p>
-              </div>
-              <div class="step-item">
-                <strong>Sensus&nbsp;Play 설치 및 자동 업데이트</strong>
-                <p>재시동 후 Homebrew에서 <b>Sensus&nbsp;Play</b>(IHU&nbsp;3.0 차량은 <b>Sensus&nbsp;Play&nbsp;(IHU&nbsp;3.0)</b>)를 설치합니다. 이후 신규 버전은 차량 네트워크 연결만으로 자동&nbsp;업데이트됩니다.</p>
-              </div>
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">한국형 편의 기능</span>
+              <h3>실시간 유가 · 세차 지수 · 1초 백업</h3>
+              <p>주행 경로 주변의 최저가 주유소(고급휘발유·셀프·세차장 여부)와 초미세먼지·48시간 강수 예보 기반 세차 지수를 대시보드에서 바로 안내합니다. 화면 테마, 하단 바로가기, 계기판 맞춤 수치는 6자리 페어링 코드로 백업하고 1초 만에 복원할 수 있습니다.</p>
+            </div>
+            <div class="card-fill-foot">
+              <span class="sec-meta">차량 내 네이버 초고속 허브 내장</span>
             </div>
           </div>
 
-          <div class="pane-row files-row">
-            <span class="files-label">개별 패키지</span>
-            <div class="files-links">
-              <a href="./downloads/Homebrew_KR_rescue.vbf" download>초기화 · 복구<span>rescue.vbf</span></a>
-              <a href="./downloads/Homebrew_KR_update.vbf" download>스토어 업데이트<span>update.vbf</span></a>
-              <a href="./downloads/SensusPlay_latest.vbf" download>Sensus Play (IHU 3.2)<span>.vbf</span></a>
-              <a href="./downloads/SensusPlay_IHU30_latest.vbf" download>Sensus Play (IHU 3.0)<span>.vbf</span></a>
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">모바일 연동</span>
+              <h3>Sensus Remote 스마트폰 연동</h3>
+              <p>차량 화면의 QR 코드를 스캔하면 별도 앱 설치 없이 스마트폰 브라우저에서 도어·창문·트렁크 닫힘 상태, 주행 가능 거리, 마지막 주차 위치를 확인하고 다음 목적지를 차량으로 미리 전송(Send-to-Car)할 수 있습니다.</p>
+            </div>
+            <div class="card-fill-foot">
+              <a class="btn btn-glass sm" href="./companion.html" target="_blank" rel="noopener">Sensus Remote 미리보기</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Browser VBF Verifier (single surface) -->
-    <section id="verifier">
+    <!-- Quick Start & Latest Updates Summary -->
+    <section>
       <div class="container">
-        <div class="sec-head">
-          <h2>파일 무결성 검증</h2>
-        </div>
-        <label class="glass-card drop-panel" id="dropzone" for="vbfInput">
-          <input type="file" id="vbfInput" accept=".vbf" />
-          <strong>검증할 .vbf 파일을 끌어다 놓거나 선택해 주십시오</strong>
-          <span>헤더 구조 및 CRC-32 체크섬 일치 여부를 즉시 확인합니다.</span>
-          <div id="vbfStatus" class="drop-result" style="display:none;" role="status">
-            <div class="status-line" id="vbfLine">
-              <span class="status-dot" aria-hidden="true"></span>
-              <div>
-                <strong id="vbfTitle"></strong>
-                <p id="vbfDesc"></p>
-              </div>
+        <div class="equal-grid-2">
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">처음 시작하기</span>
+              <h3>3단계 간편 설치 흐름</h3>
+              <ul class="mini-list">
+                <li><strong>1단계</strong><span>차종·연식과 무선 동글의 계기판 지도 지원 여부를 먼저 확인합니다.</span></li>
+                <li><strong>2단계</strong><span>FAT32(MBR) USB에 통합 설치 파일 1개를 담아 센터 콘솔 흰색 포트에 꽂습니다.</span></li>
+                <li><strong>3단계</strong><span>5분 대기 후 Homebrew에서 Sensus&nbsp;Play를 설치하면 이후 무선으로 자동 업데이트됩니다.</span></li>
+              </ul>
+            </div>
+            <div class="card-fill-foot">
+              <a class="btn btn-primary sm" href="./install.html">설치 가이드 보기</a>
+              <a class="btn btn-glass sm" href="./compat.html">지원 차량 · 동글</a>
             </div>
           </div>
-        </label>
-      </div>
-    </section>
 
-    <!-- Live Catalog -->
-    <section id="catalog">
-      <div class="container">
-        <div class="sec-head">
-          <h2>지원 앱 목록</h2>
-          <span class="sec-meta" id="syncBadge"></span>
-        </div>
-        <div class="glass-card table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>애플리케이션</th>
-                <th>버전</th>
-                <th>지원 사양</th>
-                <th>용량</th>
-                <th>주요 기능</th>
-              </tr>
-            </thead>
-            <tbody id="catalogBody">
-              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">불러오는 중입니다.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Release History -->
-    <section id="updates">
-      <div class="container">
-        <div class="sec-head">
-          <h2>업데이트 내역</h2>
-          <span class="sec-meta">차량 네트워크 자동 업데이트</span>
-        </div>
-        <div class="glass-card table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>버전</th>
-                <th>배포일</th>
-                <th>구분</th>
-                <th>주요 기능 추가 및 해결 내역</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.2.8</span></td>
-                <td class="tabular-nums nowrap">2026.12.30</td>
-                <td class="nowrap">백그라운드 멜론 유지 · 피드백</td>
-                <td>9인치에서 Sensus&nbsp;Play 홈·주유소·날씨·차량정보 등 다른 화면으로 전환해도 12.3인치 계기판 우측 멜론(CarPlay · Android&nbsp;Auto) 실시간 화면이 꺼지지 않도록 백그라운드 스트림 상시 유지(화면 이탈 시 터치 오입력 차단) · 테스터 버그리포트 및 진단 로그(<code>hud_probe.txt</code>) 전용 게시판&nbsp;개설</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.2.7</span></td>
-                <td class="tabular-nums nowrap">2026.12.30</td>
-                <td class="nowrap">계기판 분할화면 · HUD 프로브</td>
-                <td>12.3인치 계기판 대칭 듀얼 분할화면 추가(좌측 티맵·카카오내비·네이버지도 + 우측 9인치 멜론·스포티파이·브라우저 실시간 앱 또는 한글 차량 브리핑 카드, iOS&nbsp;CarPlay · Android&nbsp;Auto 공통) · IHU&nbsp;3.0 아이폰 계기판 분할 투사 지원 · 볼보 순정 W-HUD 연동을 위한 읽기 전용 진단 프로브 내장(유휴 USB 연결 시 <code>hud_probe.txt</code> 자동&nbsp;저장)</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.2.6</span></td>
-                <td class="tabular-nums nowrap">2026.12.30</td>
-                <td class="nowrap">터치음 · 계기판 한글화</td>
-                <td>보조 오디오 채널 선제 웜업·4슬롯 버퍼링으로 버튼 터치음 누락 해결 및 무클리핑 단일 '딱' 사운드 적용 · 5대 차종별 차량 이미지 상·하 여백 최적화 · 12.3인치 계기판 하단 주행·경고 문구 한글화 · 순정 4분할 하단 CarPlay 타일 화면 깨짐&nbsp;차단</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.2.5</span></td>
-                <td class="tabular-nums nowrap">2026.12.30</td>
-                <td class="nowrap">CarPlay 자동실행 · 계기판&nbsp;복구</td>
-                <td>iPhone 연결 시 4분할 대기(접힘) 상태 및 스토어 업데이트 직후에도 Sensus&nbsp;Play 전체화면이 즉시 자동 전환되도록 개선 · 12.3인치 계기판 T&nbsp;map 표시 직후 화면이 닫히거나 기본 화면으로 고정되던 레이어 복구 및 4MB 키프레임 버퍼 확장 (IHU&nbsp;3.2 · 3.0 공통)</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.2.4</span></td>
-                <td class="tabular-nums nowrap">2026.12.30</td>
-                <td class="nowrap">계기판 확대 지원</td>
-                <td>12.3인치 계기판 화면 크기 100% 기준 상·하 대칭 조절(72%~128%, ±28%, 2% 단위) 지원 및 축소(88%)·기본(100%)·확대(112%) 프리셋 추가(기본화면·CarPlay·Android&nbsp;Auto 내비 공통&nbsp;적용)</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.2.3</span></td>
-                <td class="tabular-nums nowrap">2026.12.29</td>
-                <td class="nowrap">외장 색상 · 연결 개선</td>
-                <td>5대 차종 실물 비율 보정(XC90→XC60→S90·V90→XC40→S60·V60) 및 볼보 순정 외장 5색상(오닉스 블랙·크리스탈 화이트·실버 던·플래티넘 그레이·데님 블루) 선택 지원, Sensus&nbsp;Remote QR 코드 Version&nbsp;7+ 정렬 패턴 버그 수정 및 고인식률 압축, Android&nbsp;Auto 유선 통신 오류&nbsp;7 경합 방지 및 내비 풀화면 시 스포티파이·유튜브 1초 멈춤&nbsp;완화</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.2.2</span></td>
-                <td class="tabular-nums nowrap">2026.12.29</td>
-                <td class="nowrap">5대 차종 · 진단 도구</td>
-                <td>볼보 5개 차종(XC90·XC60·S90·V90·S60·V60·XC40) 정면 스튜디오 이미지·웰컴 램프·14개 센서 위치 및 계기판·Sensus&nbsp;Remote 연동, 차대번호(VIN) 기반 최초 자동 인식(수동 변경 가능), IHU&nbsp;3.0 계기판 지도 연구용 읽기 전용 진단 덤퍼&nbsp;추가</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.2.1</span></td>
-                <td class="tabular-nums nowrap">2026.12.29</td>
-                <td class="nowrap">오디오 · 연결 개선</td>
-                <td>보조 인포테인먼트 채널(48kHz 스테레오) 기반 버튼 터치음 출력 복원, CarPlay·Android&nbsp;Auto 하단 독 반투명 홈 버튼 정밀 정렬 및 길게 눌러 위치 이동 지원, 시동 시 볼보 CarPlay 승인 팝업 대기 후 자동 전체화면 전환&nbsp;해결</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.2.0</span></td>
-                <td class="tabular-nums nowrap">2026.12.29</td>
-                <td class="nowrap">전 세대 확장 · 안정화</td>
-                <td>IHU&nbsp;3.0(2016~2018년식) 전용 패키지 신설로 전 기능 동등 지원 확대, 장시간 주행 중 간헐적 화면 꺼짐·재시작을 유발하던 디스플레이 레지스터 및 비디오 디코더 경합 원인 전수&nbsp;해결</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.1.7 ~ v2.1.9</span></td>
-                <td class="tabular-nums nowrap">2026.12.29</td>
-                <td class="nowrap">계기판 화면 맞춤</td>
-                <td>차량 내 12.3인치 계기판 실시간 화면 맞춤(크기·상하좌우 위치·차량 크기·배경 프리셋 및 USB 배경 이미지) 탑재, 기본화면 좌우 대칭 보정 및 순정 4분할 타일 복귀 시 하단 화면 깨짐&nbsp;수정</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.1.0 ~ v2.1.5</span></td>
-                <td class="tabular-nums nowrap">2026.12.29</td>
-                <td class="nowrap">기능 확장 · 실차 보정</td>
-                <td>QR 기반 Sensus&nbsp;Remote 스마트폰 상태 조회·목적지 전송, 6자리 코드 설정 백업·복원, 주변 최저가 주유소·세차 브리핑 추가 및 좌핸들(LHD) 차량 센서 방향·한글 줄바꿈 전수&nbsp;교정</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.0.5 ~ v2.0.7</span></td>
-                <td class="tabular-nums nowrap">2026.12.28</td>
-                <td class="nowrap">자동 부팅 · 인터페이스</td>
-                <td>시동 시 무터치 전체화면 자동 시작(SPBoot) 및 CarPlay 즉시 전환, CarPlay 내 원탭 홈 복귀 버튼, 순정 공조바·미디어 화면 비율&nbsp;정비</td>
-              </tr>
-              <tr>
-                <td><span class="app-name tabular-nums">v2.0.0</span></td>
-                <td class="tabular-nums nowrap">2026.12.28</td>
-                <td class="nowrap">코어 아키텍처 출시</td>
-                <td>WinCE&nbsp;7 · OpenGL&nbsp;ES&nbsp;2 네이티브 엔진 기반 9인치 전체화면 CarPlay(748×856 · 60fps)·Android&nbsp;Auto, 12.3인치 계기판 실시간 지도 연동 및 한국형 대시보드 정식&nbsp;배포</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tester Feedback & Diagnostic Log Board -->
-    <section id="feedback">
-      <div class="container">
-        <div class="sec-head">
-          <h2>테스터 피드백 · 로그 제보</h2>
-          <span class="sec-meta" id="fbMetaCount">실시간 제보 게시판</span>
-        </div>
-
-        <div class="glass-card">
-          <div class="pane-row pane-split">
-            <div class="fb-filters" role="tablist" aria-label="제보 분류 필터">
-              <button type="button" class="fb-chip active" data-fb-cat="전체">전체</button>
-              <button type="button" class="fb-chip" data-fb-cat="버그제보">버그제보</button>
-              <button type="button" class="fb-chip" data-fb-cat="HUD·진단로그">HUD·진단로그</button>
-              <button type="button" class="fb-chip" data-fb-cat="기능제안">기능제안</button>
-              <button type="button" class="fb-chip" data-fb-cat="테스트후기">테스트후기</button>
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">최신 소식</span>
+              <h3>최근 업데이트 요약</h3>
+              <ul class="mini-list">
+                <li><strong>v2.2.9</strong><span>CarPlay 홈 음악 유지 · AA 한글 카드/음량 복구 · IHU 3.0 터치 수정</span></li>
+                <li><strong>v2.2.8</strong><span>9인치 화면 전환 시 계기판 우측 멜론 상시 유지 및 피드백 게시판 개설</span></li>
+                <li><strong>v2.2.7</strong><span>12.3인치 계기판 대칭 듀얼 분할화면 및 읽기 전용 HUD 진단 프로브 내장</span></li>
+              </ul>
             </div>
-            <button type="button" class="btn btn-primary sm" id="btnFbToggleForm">제보 등록</button>
+            <div class="card-fill-foot">
+              <a class="btn btn-glass sm" href="./updates.html">전체 업데이트 · 앱</a>
+              <a class="btn btn-glass sm" href="./feedback.html">피드백 · 로그 제보</a>
+            </div>
           </div>
-
-          <div class="pane-row" id="fbFormWrap" style="display:none;">
-            <form class="fb-form" id="fbForm">
-              <div class="fb-form-grid">
-                <label class="field">분류
-                  <select id="fbCategory" class="fb-input">
-                    <option value="버그제보">버그제보</option>
-                    <option value="HUD·진단로그">HUD·진단로그</option>
-                    <option value="기능제안">기능제안</option>
-                    <option value="테스트후기">테스트후기</option>
-                  </select>
-                </label>
-                <label class="field">차종
-                  <select id="fbCarModel" class="fb-input">
-                    <option value="XC90">XC90</option>
-                    <option value="XC60">XC60</option>
-                    <option value="S90 · V90">S90 · V90</option>
-                    <option value="S60 · V60">S60 · V60</option>
-                    <option value="XC40">XC40</option>
-                    <option value="기타">기타</option>
-                  </select>
-                </label>
-                <label class="field">IHU · 연결 방식
-                  <select id="fbIhuConn" class="fb-input">
-                    <option value="IHU 3.2 · 유선">IHU 3.2 · 유선</option>
-                    <option value="IHU 3.2 · 무선동글">IHU 3.2 · 무선동글</option>
-                    <option value="IHU 3.0 · 유선">IHU 3.0 · 유선</option>
-                    <option value="IHU 3.0 · 무선동글">IHU 3.0 · 무선동글</option>
-                  </select>
-                </label>
-                <label class="field">작성자(닉네임)
-                  <input type="text" id="fbAuthor" class="fb-input" maxlength="24" placeholder="카페 닉네임" required />
-                </label>
-              </div>
-              <div class="fb-title-pin-grid">
-                <label class="field">제목
-                  <input type="text" id="fbTitle" class="fb-input" maxlength="80" placeholder="예: 분할화면에서 멜론 전환 시 증상 / HUD 로그 첨부" required />
-                </label>
-                <label class="field">삭제 비밀번호(선택)
-                  <input type="password" id="fbPin" class="fb-input" maxlength="12" placeholder="4~12자" />
-                </label>
-              </div>
-              <label class="field">상세 내용 (재현 순서 · 버전 · 스마트폰 기종)
-                <textarea id="fbContent" class="fb-textarea" maxlength="3000" placeholder="버전(예: v2.2.8), 발생 상황, 스마트폰 기종(예: iPhone 16 Pro / 갤럭시 S25+) 등을 적어 주시면 빠르게 분석할 수 있습니다." required></textarea>
-              </label>
-              <div class="fb-form-foot">
-                <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;">
-                  <label class="fb-check">
-                    <input type="file" id="fbFiles" multiple accept=".txt,.log,.zip,.png,.jpg,.jpeg,.webp" style="font-size:12px;max-width:240px;" />
-                  </label>
-                  <label class="fb-check">
-                    <input type="checkbox" id="fbShareImages" checked />
-                    스크린샷 공개 (로그 파일은 항상 운영자 전용 비공개)
-                  </label>
-                </div>
-                <div style="display:flex;align-items:center;gap:10px;">
-                  <span class="fb-msg" id="fbMsg" role="status"></span>
-                  <button type="submit" class="btn btn-primary sm" id="btnFbSubmit">등록하기</button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <div class="glass-card table-wrap" style="margin-top:14px;">
-          <table>
-            <thead>
-              <tr>
-                <th>상태</th>
-                <th>분류 · 차량</th>
-                <th>제보 내용 · 답변</th>
-                <th>작성자</th>
-                <th>등록일</th>
-              </tr>
-            </thead>
-            <tbody id="fbTableBody">
-              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px;">제보 목록을 불러오는 중입니다.</td></tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -1157,412 +226,21 @@
     </div>
   </footer>
 
+  <script>
+    // Preserve legacy single-page hash links by forwarding to dedicated pages
+    (function () {
+      const h = location.hash;
+      if (h === '#compat') location.replace('./compat.html');
+      else if (h === '#wireless') location.replace('./compat.html#wireless');
+      else if (h === '#install') location.replace('./install.html');
+      else if (h === '#verifier') location.replace('./install.html#verifier');
+      else if (h === '#catalog') location.replace('./updates.html#catalog');
+      else if (h === '#updates') location.replace('./updates.html');
+      else if (h === '#feedback') location.replace('./feedback.html');
+    })();
+  </script>
+  <script src="./site.js"></script>
   <script src="./qr.js"></script>
   <script src="./cockpit.js"></script>
-  <script>
-    // --- Compatibility Checker ---
-    const selModel = document.getElementById('selModel'), selYear = document.getElementById('selYear'), compatResult = document.getElementById('compatResult');
-    function updateCompat() {
-      const m = selModel.value, y = parseInt(selYear.value, 10);
-      let cls = '', title = '', desc = '';
-      if (m === 'xc90') {
-        if (y >= 2023) {
-          cls = 'bad';
-          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
-          desc = 'MY23 이후 XC90은 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
-        } else if (y >= 2019) {
-          title = 'IHU 3.2 — 전체 기능 지원';
-          desc = 'MY19~MY22 XC90은 Sensus Play, 전체화면 CarPlay·Android Auto 및 12.3인치 계기판 지도 연동을 모두 지원합니다.';
-        } else if (y === 2018) {
-          title = 'IHU 3.0 / 3.2 전 세대 지원 — Homebrew 자동 판별';
-          desc = '생산 시점에 따라 IHU 3.0 또는 3.2가 탑재되며, 두 세대 모두 전체화면 CarPlay·Android Auto와 한국형 대시보드를 지원합니다. Homebrew에서 차량에 맞는 패키지가 자동으로 표시됩니다.';
-        } else {
-          title = 'IHU 3.0 — Sensus Play (IHU 3.0) 전체 기능 지원';
-          desc = '9인치 전체화면 CarPlay·Android Auto, 12.3인치 기본 계기판·Android Auto 실시간 지도 및 한국형 대시보드를 모두 지원합니다. (iPhone CarPlay 계기판 지도만 IHU 3.2 전용)';
-        }
-      } else if (m === 's90') {
-        if (y >= 2022) {
-          cls = 'bad';
-          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
-          desc = 'MY22 이후 S90·V90·V90 CC는 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
-        } else if (y >= 2019) {
-          title = 'IHU 3.2 — 전체 기능 지원';
-          desc = 'MY19~MY21 S90·V90·V90 CC는 Sensus Play, 전체화면 CarPlay·Android Auto 및 12.3인치 계기판 지도 연동을 모두 지원합니다.';
-        } else if (y === 2018) {
-          title = 'IHU 3.0 / 3.2 전 세대 지원 — Homebrew 자동 판별';
-          desc = '생산 시점에 따라 IHU 3.0 또는 3.2가 탑재되며, 두 세대 모두 전체화면 CarPlay·Android Auto와 한국형 대시보드를 지원합니다. Homebrew에서 차량에 맞는 패키지가 자동으로 표시됩니다.';
-        } else if (y === 2017) {
-          title = 'IHU 3.0 — Sensus Play (IHU 3.0) 전체 기능 지원';
-          desc = '9인치 전체화면 CarPlay·Android Auto, 12.3인치 기본 계기판·Android Auto 실시간 지도 및 한국형 대시보드를 모두 지원합니다. (iPhone CarPlay 계기판 지도만 IHU 3.2 전용)';
-        } else {
-          cls = 'warn';
-          title = '출시 전 연식 안내 — MY17부터 지원';
-          desc = 'S90·V90·V90 CC는 MY17(2016년 하반기)부터 출시되었습니다. MY17~MY21 9인치 세로형 Sensus 탑재 차량에서 지원합니다.';
-        }
-      } else if (m === 'xc60') {
-        if (y >= 2022) {
-          cls = 'bad';
-          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
-          desc = 'MY22 이후 XC60은 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
-        } else if (y >= 2019) {
-          title = 'IHU 3.2 — 전체 기능 지원';
-          desc = 'MY19~MY21 XC60(2세대)은 Sensus Play, 전체화면 CarPlay·Android Auto 및 12.3인치 계기판 지도 연동을 모두 지원합니다.';
-        } else if (y === 2018) {
-          title = 'IHU 3.0 / 3.2 전 세대 지원 — Homebrew 자동 판별';
-          desc = 'MY18 XC60(2세대)은 생산 시점에 따라 IHU 3.0(Sensus Play (IHU 3.0)) 또는 3.2(Sensus Play)가 탑재되며, 두 세대 모두 전체화면 CarPlay·Android Auto와 한국형 대시보드를 지원합니다.';
-        } else {
-          cls = 'bad';
-          title = '1세대 P3 (7인치 가로형) — 설치 대상 아님';
-          desc = '9인치 세로형 Sensus가 탑재된 2세대 XC60(MY18~MY21)부터 지원합니다. MY17 이전 1세대 모델은 지원하지 않습니다.';
-        }
-      } else if (m === 'v60') {
-        if (y >= 2023) {
-          cls = 'bad';
-          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
-          desc = 'MY23 이후 S60·V60·V60 CC는 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
-        } else if (y >= 2019) {
-          title = 'IHU 3.2 — 전체 기능 지원';
-          desc = 'MY19~MY22 S60(3세대)·V60·V60 CC는 Sensus Play, 전체화면 CarPlay·Android Auto 및 12.3인치 계기판 지도 연동을 모두 지원합니다.';
-        } else {
-          cls = 'bad';
-          title = '구형 P3 (7인치 가로형) — 설치 대상 아님';
-          desc = '9인치 세로형 Sensus가 탑재된 S60(3세대)·V60·V60 CC(MY19~MY22)부터 지원합니다. MY18 이전 구형 모델은 지원하지 않습니다.';
-        }
-      } else if (m === 'xc40') {
-        if (y >= 2023) {
-          cls = 'bad';
-          title = 'Google AAOS 탑재 차량 — 설치 대상 아님';
-          desc = 'MY23 이후 XC40은 Google 내장형 인포테인먼트가 탑재되어 Sensus 기반 소프트웨어를 지원하지 않습니다.';
-        } else if (y >= 2018) {
-          title = 'IHU 3.2 (CMA) — 전체 기능 지원';
-          desc = 'MY18~MY22 내연기관·마일드 하이브리드 XC40은 Sensus Play, 전체화면 CarPlay·Android Auto 및 계기판 지도 연동을 지원합니다. (순수 전기차 XC40 Recharge는 전 연식 Google AAOS로 제외)';
-        } else {
-          cls = 'warn';
-          title = '출시 전 연식 안내 — MY18부터 지원';
-          desc = 'XC40은 MY18(2018년)부터 출시되었습니다. MY18~MY22 내연기관·마일드 하이브리드 모델에서 지원하며, 순수 전기차(XC40 Recharge)는 제외됩니다.';
-        }
-      }
-      compatResult.className = 'status-line' + (cls ? ' ' + cls : '');
-      compatResult.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>${title}</strong><p>${desc}</p></div>`;
-    }
-    selModel.addEventListener('change', updateCompat);
-    selYear.addEventListener('change', updateCompat);
-    updateCompat();
-
-    // --- Pure-JS VBF CRC-32 Verifier ---
-    const CRC32_TABLE = new Uint32Array(256);
-    for (let i = 0; i < 256; i++) {
-      let c = i;
-      for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-      CRC32_TABLE[i] = c >>> 0;
-    }
-    function calcCrc32(bytes, start) {
-      let c = 0xFFFFFFFF;
-      for (let i = start; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
-      return (c ^ 0xFFFFFFFF) >>> 0;
-    }
-    function hex8(n) { return '0x' + (n >>> 0).toString(16).toUpperCase().padStart(8, '0'); }
-    function inspectVbf(buffer) {
-      const bytes = new Uint8Array(buffer);
-      let depth = 0, opened = false, headerEnd = -1;
-      for (let i = 0; i < Math.min(bytes.length, 65536); i++) {
-        if (bytes[i] === 0x7B) { depth++; opened = true; }
-        else if (bytes[i] === 0x7D) { depth--; if (opened && depth === 0) { headerEnd = i + 1; break; } }
-      }
-      if (headerEnd < 0) return { ok: false, reason: '유효한 VBF 헤더를 찾을 수 없습니다.' };
-      const hdr = new TextDecoder('ascii', { fatal: false }).decode(bytes.subarray(0, headerEnd));
-      const chk = hdr.match(/file_checksum\s*=\s*0x([0-9a-fA-F]+)/i);
-      const expected = chk ? parseInt(chk[1], 16) >>> 0 : null;
-      const actual = calcCrc32(bytes, headerEnd);
-      return { ok: expected !== null && expected === actual, size: bytes.length, expected: expected !== null ? hex8(expected) : '-', actual: hex8(actual) };
-    }
-
-    // --- Direct USB Writer & Cleaner ---
-    document.getElementById('btnDirectUsb').addEventListener('click', async () => {
-      const wrap = document.getElementById('directUsbWrap');
-      const box = document.getElementById('directUsbResult');
-      wrap.style.display = 'block';
-      if (!window.showDirectoryPicker) {
-        box.className = 'status-line warn';
-        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>브라우저 제한 안내</strong><p>현재 브라우저는 USB 폴더 직접 접근을 지원하지 않습니다. Chrome·Edge 브라우저를 이용하거나 설치 파일을 직접 다운로드해 주십시오.</p></div>';
-        return;
-      }
-      try {
-        const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
-        box.className = 'status-line';
-        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>설치 파일 검증 중</strong><p>패키지 무결성을 확인하고 있습니다.</p></div>';
-        const resp = await fetch('./downloads/Homebrew_KR_install.vbf');
-        if (!resp.ok) throw new Error('다운로드 실패');
-        const buf = await resp.arrayBuffer();
-        const ck = inspectVbf(buf);
-        if (!ck.ok) throw new Error('파일 체크섬 불일치');
-
-        let cleaned = 0;
-        for await (const [name, handle] of dir.entries()) {
-          if (handle.kind === 'file' && (name.startsWith('._') || name === '.DS_Store' || (name.toLowerCase().endsWith('.vbf') && name !== 'Homebrew_KR_install.vbf'))) {
-            try { await dir.removeEntry(name); cleaned++; } catch {}
-          }
-        }
-        const fh = await dir.getFileHandle('Homebrew_KR_install.vbf', { create: true });
-        const w = await fh.createWritable();
-        await w.write(buf);
-        await w.close();
-        const back = inspectVbf(await (await fh.getFile()).arrayBuffer());
-        if (!back.ok || back.size !== ck.size) throw new Error('USB 검증 실패');
-
-        box.className = 'status-line';
-        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 설치 미디어 준비 완료</strong><p>'${dir.name}' 드라이브에 Homebrew_KR_install.vbf (${(ck.size/1024).toFixed(1)} KB) 전송 및 검증이 완료되었습니다.</p></div>`;
-      } catch (e) {
-        if (e && e.name === 'AbortError') { wrap.style.display = 'none'; return; }
-        box.className = 'status-line bad';
-        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 기록 오류</strong><p>${e.message} — FAT32(MBR) 형식으로 포맷된 드라이브인지 확인해 주십시오.</p></div>`;
-      }
-    });
-
-    // Copy Mac command
-    document.getElementById('btnCopyMac').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(document.getElementById('macCmd').textContent.trim()); } catch {}
-      const b = document.getElementById('btnCopyMac');
-      b.textContent = '복사됨';
-      setTimeout(() => { b.textContent = '복사'; }, 1600);
-    });
-
-    // Drag-and-drop verifier
-    const vbfInput = document.getElementById('vbfInput'), dz = document.getElementById('dropzone');
-    async function runVerify(f) {
-      if (!f) return;
-      const r = inspectVbf(await f.arrayBuffer());
-      const box = document.getElementById('vbfStatus');
-      const line = document.getElementById('vbfLine');
-      box.style.display = 'block';
-      line.className = 'status-line' + (r.ok ? '' : ' bad');
-      document.getElementById('vbfTitle').textContent = r.ok ? '무결성 검증 통과 (CRC-32 일치)' : '파일 손상 또는 체크섬 불일치';
-      document.getElementById('vbfDesc').textContent = r.ok
-        ? `${f.name} · ${(r.size/1024).toFixed(1)} KB · ${r.actual}`
-        : (r.reason || `체크섬 불일치 (기대 ${r.expected} / 실제 ${r.actual}). 다시 다운로드해 주십시오.`);
-    }
-    vbfInput.addEventListener('change', e => runVerify(e.target.files && e.target.files[0]));
-    ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
-    ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
-    dz.addEventListener('drop', e => runVerify(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]));
-
-    // Live catalog
-    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    function cleanSummary(s) {
-      return String(s || '')
-        .replace(/^\[[^\]]+\]\s*/g, '')
-        .trim();
-    }
-    async function loadCatalog() {
-      const tbody = document.getElementById('catalogBody'), meta = document.getElementById('syncBadge');
-      let data = null;
-      for (const u of ['./catalog.json', '../spappstore.json']) {
-        try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { data = await r.json(); break; } } catch {}
-      }
-      if (!data || !Array.isArray(data.apps)) {
-        meta.textContent = '';
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">카탈로그를 불러오지 못했습니다.</td></tr>';
-        return;
-      }
-      window.__SP_CATALOG_APPS__ = data.apps;
-      if (typeof window.__SP_REFRESH_STORE__ === 'function') window.__SP_REFRESH_STORE__();
-      meta.textContent = `총 ${data.apps.length}종`;
-      tbody.innerHTML = data.apps.map(a => `
-        <tr>
-          <td><span class="app-name">${esc(a.name)}</span></td>
-          <td class="tabular-nums nowrap">v${esc(a.version)}</td>
-          <td class="tabular-nums nowrap">IHU ${esc((a.ihu || ['3.2']).join(', '))}</td>
-          <td class="tabular-nums nowrap">${((a.size || 0) / 1024).toFixed(0)} KB</td>
-          <td>${esc(cleanSummary(a.summary))}</td>
-        </tr>`).join('');
-    }
-    loadCatalog();
-
-    // --- Local Preview Banner Detection (ONLY on /preview/) ---
-    if (location.pathname.startsWith('/preview')) {
-      const sb = document.getElementById('stagingBanner');
-      if (sb) sb.style.display = 'block';
-    }
-
-    // --- Tester Feedback & Diagnostic Log Board ---
-    const FB_API_BASE = (location.hostname === 'sensus.kimty.net')
-      ? '/api/feedback'
-      : 'https://sensus.kimty.net/api/feedback';
-    const FB_STATUS_LABEL = {
-      notice: '공지',
-      received: '접수됨',
-      reviewing: '확인중',
-      resolved: '반영완료',
-    };
-    let fbActiveCat = '전체';
-    let fbOpenId = 'notice-1';
-    let fbPostsCache = [];
-
-    function fmtBytes(n) {
-      n = Number(n || 0);
-      if (n < 1024) return n + ' B';
-      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
-      return (n / (1024 * 1024)).toFixed(2) + ' MB';
-    }
-
-    async function loadFeedback() {
-      const tbody = document.getElementById('fbTableBody');
-      const meta = document.getElementById('fbMetaCount');
-      try {
-        const qs = fbActiveCat && fbActiveCat !== '전체' ? '?category=' + encodeURIComponent(fbActiveCat) : '';
-        const r = await fetch(FB_API_BASE + '/posts' + qs, { cache: 'no-store' });
-        const data = await r.json();
-        if (!r.ok || !data.ok) throw new Error(data.error || '조회 실패');
-        fbPostsCache = data.posts || [];
-        meta.textContent = `총 ${data.total}건 · 로그 비공개 보호`;
-        renderFeedbackRows();
-      } catch (e) {
-        meta.textContent = '연결 대기';
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px;">피드백 서버에 연결하지 못했습니다. 잠시 후 다시 확인해 주십시오.</td></tr>';
-      }
-    }
-
-    function renderFeedbackRows() {
-      const tbody = document.getElementById('fbTableBody');
-      if (!fbPostsCache.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px;">해당 분류에 등록된 제보가 없습니다.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = fbPostsCache.map(p => {
-        const stCls = p.status || 'received';
-        const stTxt = FB_STATUS_LABEL[stCls] || '접수됨';
-        const stFull = stCls === 'resolved' && p.resolvedVer ? `${stTxt} ${esc(p.resolvedVer)}` : stTxt;
-        const fileCount = (p.files || []).length;
-        const badges = [];
-        if (fileCount > 0) badges.push(`첨부 ${fileCount}`);
-        if (p.reply) badges.push('답변완료');
-        const isOpen = fbOpenId === p.id;
-        let html = `<tr class="fb-row-main" data-fb-row="${esc(p.id)}">
-          <td class="nowrap"><span class="fb-status ${esc(stCls)}">${stFull}</span></td>
-          <td class="nowrap"><span class="app-name" style="font-size:12.5px;">${esc(p.category)}</span><span class="sub-name">${esc(p.carModel)} · ${esc(p.ihuConn)}</span></td>
-          <td><span class="fb-title-cell">${esc(p.title)}</span>${badges.length ? `<span class="fb-title-meta">${badges.join(' · ')}</span>` : ''}</td>
-          <td class="nowrap">${esc(p.author)}</td>
-          <td class="tabular-nums nowrap">${esc(p.createdAtKst || '')}</td>
-        </tr>`;
-        if (isOpen) {
-          const filesHtml = (p.files || []).length ? `<div class="fb-detail-files">${p.files.map(f => {
-            const url = f.publicUrl ? (FB_API_BASE.replace('/api/feedback', '') + f.publicUrl) : '';
-            if (f.isImage && url) {
-              return `<div><span class="fb-file-pill">사진 · ${esc(f.origName)} (${fmtBytes(f.size)})</span><img class="fb-file-img" src="${esc(url)}" alt="${esc(f.origName)}" loading="lazy" /></div>`;
-            }
-            return `<span class="fb-file-pill">비공개 로그 · ${esc(f.origName)} (${fmtBytes(f.size)})</span>`;
-          }).join('')}</div>` : '';
-          const replyHtml = p.reply ? `<div class="fb-reply-box"><div class="fb-reply-head">뚜따미 답변 · ${esc(p.repliedAtKst || '')}</div>${esc(p.reply)}</div>` : '';
-          const delHtml = (!p.pinned && p.hasPin) ? `<div class="fb-detail-acts"><button type="button" class="fb-del-btn" data-fb-del="${esc(p.id)}">작성자 삭제</button></div>` : '';
-          html += `<tr class="fb-detail-row"><td colspan="5"><div class="fb-detail-body">${esc(p.content)}</div>${filesHtml}${replyHtml}${delHtml}</td></tr>`;
-        }
-        return html;
-      }).join('');
-
-      tbody.querySelectorAll('[data-fb-row]').forEach(tr => {
-        tr.addEventListener('click', () => {
-          const id = tr.dataset.fbRow;
-          fbOpenId = fbOpenId === id ? '' : id;
-          renderFeedbackRows();
-        });
-      });
-      tbody.querySelectorAll('[data-fb-del]').forEach(btn => {
-        btn.addEventListener('click', async (ev) => {
-          ev.stopPropagation();
-          const pin = prompt('등록 시 입력한 삭제 비밀번호를 입력해 주십시오.');
-          if (!pin) return;
-          const r = await fetch(FB_API_BASE + '/posts/' + encodeURIComponent(btn.dataset.fbDel), {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pin }),
-          });
-          const data = await r.json().catch(() => ({}));
-          if (!r.ok || !data.ok) { alert(data.error || '삭제에 실패했습니다.'); return; }
-          fbOpenId = '';
-          loadFeedback();
-        });
-      });
-    }
-
-    document.querySelectorAll('[data-fb-cat]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        fbActiveCat = btn.dataset.fbCat;
-        document.querySelectorAll('[data-fb-cat]').forEach(b => b.classList.toggle('active', b === btn));
-        loadFeedback();
-      });
-    });
-
-    document.getElementById('btnFbToggleForm').addEventListener('click', () => {
-      const wrap = document.getElementById('fbFormWrap');
-      const open = wrap.style.display === 'none';
-      wrap.style.display = open ? 'block' : 'none';
-      document.getElementById('btnFbToggleForm').textContent = open ? '닫기' : '제보 등록';
-    });
-
-    function readFileAsBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('파일 읽기 실패'));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    document.getElementById('fbForm').addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const msg = document.getElementById('fbMsg');
-      const btn = document.getElementById('btnFbSubmit');
-      msg.className = 'fb-msg';
-      msg.textContent = '전송 중...';
-      btn.disabled = true;
-      try {
-        const fileInput = document.getElementById('fbFiles');
-        const chosen = [...(fileInput.files || [])];
-        if (chosen.length > 3) throw new Error('첨부파일은 최대 3개까지 가능합니다.');
-        const files = [];
-        for (const f of chosen) {
-          if (f.size > 4 * 1024 * 1024) throw new Error(`${f.name} 용량이 4MB를 초과합니다.`);
-          files.push({ name: f.name, type: f.type, dataBase64: await readFileAsBase64(f) });
-        }
-        const payload = {
-          category: document.getElementById('fbCategory').value,
-          carModel: document.getElementById('fbCarModel').value,
-          ihuConn: document.getElementById('fbIhuConn').value,
-          author: document.getElementById('fbAuthor').value.trim(),
-          title: document.getElementById('fbTitle').value.trim(),
-          content: document.getElementById('fbContent').value.trim(),
-          pin: document.getElementById('fbPin').value.trim(),
-          shareImages: document.getElementById('fbShareImages').checked,
-          files,
-        };
-        const r = await fetch(FB_API_BASE + '/posts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok || !data.ok) throw new Error(data.error || '등록 실패');
-        ev.target.reset();
-        msg.className = 'fb-msg ok';
-        msg.textContent = '등록 완료되었습니다.';
-        fbOpenId = data.post.id;
-        fbActiveCat = '전체';
-        document.querySelectorAll('[data-fb-cat]').forEach(b => b.classList.toggle('active', b.dataset.fbCat === '전체'));
-        await loadFeedback();
-        setTimeout(() => {
-          document.getElementById('fbFormWrap').style.display = 'none';
-          document.getElementById('btnFbToggleForm').textContent = '제보 등록';
-          msg.textContent = '';
-        }, 1200);
-      } catch (e) {
-        msg.className = 'fb-msg bad';
-        msg.textContent = e.message || '오류가 발생했습니다.';
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    loadFeedback();
-  </script>
 </body>
 </html>

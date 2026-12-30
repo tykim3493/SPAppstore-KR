@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>설치 가이드 — Sensus Play</title>
+  <meta name="description" content="FAT32(MBR) USB 자동 제작, VBF CRC-32 무결성 검증 및 볼보 Sensus Play 실차 초기 설정 가이드." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1324'/%3E%3Cpath d='M6 8.5h5.2l3.6 5.2H26.5l-1.1 1.5H13.2L9.8 10.4H5.2z' fill='%23f8fafc'/%3E%3Cpath d='M6 23.5h5.2l3.6-5.2H26.5l-1.1-1.5H13.2l-3.4 4.8H5.2z' fill='%233b82f6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./site.css" />
+</head>
+<body>
+  <div id="stagingBanner" class="staging-banner" style="display:none;" role="status">LOCAL PREVIEW — 로컬 개발 미리보기 화면입니다 (운영 미반영)</div>
+  <div class="canvas-bg" aria-hidden="true"></div>
+
+  <header>
+    <div class="container gnb">
+      <a class="brand" href="./index.html" aria-label="Sensus Play">
+        <svg class="brand-hammer" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <path d="M2.2 2h4.4l3.3 4.7H22.8l-1 1.4H8.6L5.5 3.6H1.4L2.2 2Z" fill="#0b1324"/>
+          <path d="M2.2 14h4.4l3.3-4.7H22.8l-1-1.4H8.6l-3.1 4.5H1.4L2.2 14Z" fill="#2563eb"/>
+        </svg>
+        <span class="brand-lockup">
+          <span class="brand-main">SENSUS</span>
+          <span class="brand-sub">PLAY</span>
+        </span>
+      </a>
+      <a class="gnb-gh-mobile" href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+      <nav aria-label="주요 메뉴">
+        <a href="./index.html">홈</a>
+        <a href="./compat.html">지원 차량</a>
+        <a href="./install.html" class="active">설치 가이드</a>
+        <a href="./updates.html">업데이트 · 앱</a>
+        <a href="./feedback.html">커뮤니티 · 제보</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div class="container page-head-in">
+        <div>
+          <h1>설치 및 실차 초기 설정 가이드</h1>
+          <p>최초 1회 FAT32(MBR) USB로 Homebrew를 설치하면, 이후 Sensus Play 신규 버전은 차량 네트워크로 간편하게 자동 업데이트됩니다.</p>
+        </div>
+        <span class="page-head-meta">1회 USB 설치 · 무선 자동 업데이트</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Prepare USB -->
+    <section id="install">
+      <div class="container">
+        <div class="sec-head">
+          <h2>1단계 · 통합 설치 USB 준비</h2>
+          <span class="sec-meta">32GB 이하 FAT32(MBR) 권장</span>
+        </div>
+        <div class="glass-card">
+          <div class="pane-row pane-split">
+            <div class="pane-info">
+              <h3>통합 설치 패키지 (Homebrew_KR_install.vbf)</h3>
+              <p>FAT32(MBR) 형식의 USB 드라이브 최상위 경로에 파일을 저장합니다. Chrome·Edge에서는 연결된 USB 폴더로 직접 전송하고 macOS 숨김파일까지 함께 정리할 수 있습니다.</p>
+            </div>
+            <div class="pane-acts">
+              <button class="btn btn-primary" id="btnDirectUsb">USB 드라이브에 저장</button>
+              <a class="btn btn-glass" href="./downloads/Homebrew_KR_install.vbf" download>설치 파일 다운로드</a>
+            </div>
+          </div>
+
+          <div class="pane-row" id="directUsbWrap" style="display:none;">
+            <div id="directUsbResult" class="status-line" role="status"></div>
+          </div>
+
+          <div class="pane-row">
+            <div class="os-grid">
+              <div class="os-col">
+                <strong>Windows</strong>
+                <p>파일 탐색기에서 USB 드라이브 우클릭 → 포맷 → 파일 시스템 <b>FAT32</b>로 초기화한 뒤 <code>Homebrew_KR_install.vbf</code> 파일 1개를 최상위 경로에 저장합니다.</p>
+              </div>
+              <div class="os-col">
+                <strong>macOS</strong>
+                <p>디스크 유틸리티에서 포맷 <b>MS-DOS(FAT)</b>, 설계 <b>마스터 부트 레코드(MBR)</b>로 지운 뒤 설치 파일을 저장합니다.</p>
+                <details class="os-details">
+                  <summary>macOS 터미널 설치 스크립트 (드라이브 선택 · 숨김파일 정리)</summary>
+                  <p>연결된 외장 USB 목록에서 대상 드라이브를 직접 확인·선택한 뒤 포맷 여부 선택, 파일 전송 및 숨김파일(<code>._*</code>) 정리를 대화형으로 진행합니다.</p>
+                  <div class="cmd-bar">
+                    <code id="macCmd">curl -fsSL https://tykim3493.github.io/SPAppstore-KR/downloads/make-usb-mac.sh | bash</code>
+                    <button class="btn btn-glass sm" id="btnCopyMac">복사</button>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane-row files-row">
+            <span class="files-label">개별 패키지</span>
+            <div class="files-links">
+              <a href="./downloads/Homebrew_KR_rescue.vbf" download>초기화 · 복구<span>rescue.vbf</span></a>
+              <a href="./downloads/Homebrew_KR_update.vbf" download>스토어 업데이트<span>update.vbf</span></a>
+              <a href="./downloads/SensusPlay_latest.vbf" download>Sensus Play (IHU 3.2)<span>.vbf</span></a>
+              <a href="./downloads/SensusPlay_IHU30_latest.vbf" download>Sensus Play (IHU 3.0)<span>.vbf</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Browser VBF Integrity Verifier -->
+    <section id="verifier">
+      <div class="container">
+        <div class="sec-head">
+          <h2>설치 파일 무결성 검증 (CRC-32)</h2>
+          <span class="sec-meta">브라우저 내 즉시 확인</span>
+        </div>
+        <label class="glass-card drop-panel" id="dropzone" for="vbfInput">
+          <input type="file" id="vbfInput" accept=".vbf" />
+          <strong>검증할 .vbf 파일을 끌어다 놓거나 선택해 주십시오</strong>
+          <span>헤더 구조 및 CRC-32 체크섬 일치 여부를 서버 전송 없이 즉시 확인합니다.</span>
+          <div id="vbfStatus" class="drop-result" style="display:none;" role="status">
+            <div class="status-line" id="vbfLine">
+              <span class="status-dot" aria-hidden="true"></span>
+              <div>
+                <strong id="vbfTitle"></strong>
+                <p id="vbfDesc"></p>
+              </div>
+            </div>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- Step 2: In-Car Install Procedure (2x2 Equal-Height Cards) -->
+    <section>
+      <div class="container">
+        <div class="sec-head">
+          <h2>2단계 · 차량 내 설치 과정</h2>
+        </div>
+        <div class="equal-grid-2">
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">순서 1</span>
+              <h3>흰색 테두리 USB 포트 연결</h3>
+              <p>센터 콘솔 수납함 내부의 흰색 테두리 CarPlay 전용 USB 포트에 준비한 FAT32 USB를 꽂습니다. 수 초 내 화면 상단에 소프트웨어 업데이트 확인 팝업이 표시되면 안내에 따라 설치를 시작합니다.</p>
+            </div>
+          </div>
+
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">순서 2</span>
+              <h3>시동 종료 및 약 5분 슬립 대기</h3>
+              <p>설치 완료 문구가 표시되면 USB를 분리하고 시동을 끈 뒤 차량 문을 잠근 상태로 약 5분간 대기합니다. 인포테인먼트 유닛이 완전히 슬립 후 재부팅되어야 홈 화면에 Homebrew 아이콘이 나타납니다.</p>
+            </div>
+          </div>
+
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">순서 3</span>
+              <h3>Homebrew에서 Sensus Play 설치</h3>
+              <p>재시동 후 앱 화면에서 Homebrew 아이콘을 열고 차량을 핫스팟·Wi-Fi에 연결합니다. 목록에 자동 표시되는 <b>Sensus&nbsp;Play</b>(IHU&nbsp;3.0 차량은 <b>Sensus&nbsp;Play (IHU&nbsp;3.0)</b>) <b>1개만</b> 선택해 설치하십시오. 단독 <code>Android Auto+</code>·<code>Lysview</code> 중복 설치 시 USB 연결 경합이 발생할 수 있습니다.</p>
+            </div>
+          </div>
+
+          <div class="glass-card card-fill">
+            <div class="card-fill-body">
+              <span class="card-kicker">순서 4</span>
+              <h3>자동 전체화면 · 무선 업데이트</h3>
+              <p>설치 완료 후 앱을 한 번 실행하면 시동 시 자동으로 전체화면이 열립니다. 이후 신규 버전이 배포되면 차량이 네트워크에 연결될 때 Homebrew가 자동으로 업데이트를 확인·적용합니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Essential First-Run Tips -->
+    <section>
+      <div class="container">
+        <div class="sec-head">
+          <h2>3단계 · 실차 필수 초기 세팅 팁</h2>
+        </div>
+        <div class="glass-card">
+          <div class="pane-row faq-item">
+            <h3>1. 12.3인치 계기판 지도 연동을 위한 순정 설정</h3>
+            <p>계기판 중앙에 티맵·카카오내비·네이버지도 또는 분할화면을 표시하려면 먼저 볼보 순정 계기판 설정에서 <b>내비게이션 지도 표시</b>를 켜 두어야 합니다. 순정 지도가 꺼진 상태에서는 Sensus&nbsp;Play의 기본 계기판 카드가 표시됩니다.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>2. 계기판 화면 크기 맞춤 (72% ~ 128%)</h3>
+            <p>차종·연식별 계기판 베젤 여백에 맞춰 <b>설정 → 계기판 → 화면 맞춤 · 배경</b> 메뉴에서 크기(72%~128%, 2% 단위), 상하좌우 위치, 차량 크기 및 배경 스타일을 차량 안에서 실시간으로 보면서 조정할 수 있습니다.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>3. CarPlay · Android Auto 홈 복귀 버튼 위치 이동</h3>
+            <p>전체화면 CarPlay·Android&nbsp;Auto 하단 독에 표시되는 반투명 홈 버튼을 짧게 누르면 Sensus&nbsp;Play 대시보드로 즉시 복귀합니다. 차량 해상도나 독 구성에 따라 위치가 어긋난다면 버튼을 길게 눌러 원하는 자리로 드래그해 저장하세요.</p>
+          </div>
+          <div class="pane-row faq-item">
+            <h3>4. 듀얼 분할화면 (왼쪽 티맵 · 오른쪽 멜론) 사용 팁</h3>
+            <p><b>설정 → 계기판 → 계기판 분할화면</b>에서 <b>지도+앱(멜론)</b>을 선택하면 왼쪽에 실시간 내비, 오른쪽에 9인치 CarPlay/AA 앱 화면이 나란히 투사됩니다. 9인치에서 Sensus&nbsp;Play 홈·주유소·날씨·차량정보로 전환해도 계기판 우측 멜론 화면은 그대로 유지됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-in">
+      <span class="foot-brand" aria-label="Sensus Play">
+        <svg class="brand-hammer" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+          <path d="M2.2 2h4.4l3.3 4.7H22.8l-1 1.4H8.6L5.5 3.6H1.4L2.2 2Z" fill="#0b1324"/>
+          <path d="M2.2 14h4.4l3.3-4.7H22.8l-1-1.4H8.6l-3.1 4.5H1.4L2.2 14Z" fill="#2563eb"/>
+        </svg>
+        <span class="brand-lockup">
+          <span class="brand-main">SENSUS</span>
+          <span class="brand-sub">PLAY</span>
+        </span>
+      </span>
+      <div class="foot-meta">
+        <span class="foot-role">Rebuild · 문의</span>
+        <span>네이버 카페 <a href="https://cafe.naver.com/volvocrew" target="_blank" rel="noopener noreferrer">볼보 크루</a> · <strong class="foot-author">뚜따미</strong></span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/tykim3493/SPAppstore-KR" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/tykim3493/SPAppstore-KR/releases" target="_blank" rel="noopener">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./site.js"></script>
+  <script>
+    const CRC32_TABLE = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC32_TABLE[i] = c >>> 0;
+    }
+    function calcCrc32(bytes, start) {
+      let c = 0xFFFFFFFF;
+      for (let i = start; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function hex8(n) { return '0x' + (n >>> 0).toString(16).toUpperCase().padStart(8, '0'); }
+    function inspectVbf(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let depth = 0, opened = false, headerEnd = -1;
+      for (let i = 0; i < Math.min(bytes.length, 65536); i++) {
+        if (bytes[i] === 0x7B) { depth++; opened = true; }
+        else if (bytes[i] === 0x7D) { depth--; if (opened && depth === 0) { headerEnd = i + 1; break; } }
+      }
+      if (headerEnd < 0) return { ok: false, reason: '유효한 VBF 헤더를 찾을 수 없습니다.' };
+      const hdr = new TextDecoder('ascii', { fatal: false }).decode(bytes.subarray(0, headerEnd));
+      const chk = hdr.match(/file_checksum\s*=\s*0x([0-9a-fA-F]+)/i);
+      const expected = chk ? parseInt(chk[1], 16) >>> 0 : null;
+      const actual = calcCrc32(bytes, headerEnd);
+      return { ok: expected !== null && expected === actual, size: bytes.length, expected: expected !== null ? hex8(expected) : '-', actual: hex8(actual) };
+    }
+
+    document.getElementById('btnDirectUsb').addEventListener('click', async () => {
+      const wrap = document.getElementById('directUsbWrap');
+      const box = document.getElementById('directUsbResult');
+      wrap.style.display = 'block';
+      if (!window.showDirectoryPicker) {
+        box.className = 'status-line warn';
+        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>브라우저 제한 안내</strong><p>현재 브라우저는 USB 폴더 직접 접근을 지원하지 않습니다. Chrome·Edge 브라우저를 이용하거나 설치 파일을 직접 다운로드해 주십시오.</p></div>';
+        return;
+      }
+      try {
+        const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+        box.className = 'status-line';
+        box.innerHTML = '<span class="status-dot" aria-hidden="true"></span><div><strong>설치 파일 검증 중</strong><p>패키지 무결성을 확인하고 있습니다.</p></div>';
+        const resp = await fetch('./downloads/Homebrew_KR_install.vbf');
+        if (!resp.ok) throw new Error('다운로드 실패');
+        const buf = await resp.arrayBuffer();
+        const ck = inspectVbf(buf);
+        if (!ck.ok) throw new Error('파일 체크섬 불일치');
+        for await (const [name, handle] of dir.entries()) {
+          if (handle.kind === 'file' && (name.startsWith('._') || name === '.DS_Store' || (name.toLowerCase().endsWith('.vbf') && name !== 'Homebrew_KR_install.vbf'))) {
+            try { await dir.removeEntry(name); } catch {}
+          }
+        }
+        const fh = await dir.getFileHandle('Homebrew_KR_install.vbf', { create: true });
+        const w = await fh.createWritable();
+        await w.write(buf);
+        await w.close();
+        const back = inspectVbf(await (await fh.getFile()).arrayBuffer());
+        if (!back.ok || back.size !== ck.size) throw new Error('USB 검증 실패');
+        box.className = 'status-line';
+        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 설치 미디어 준비 완료</strong><p>'${dir.name}' 드라이브에 Homebrew_KR_install.vbf (${(ck.size/1024).toFixed(1)} KB) 전송 및 검증이 완료되었습니다.</p></div>`;
+      } catch (e) {
+        if (e && e.name === 'AbortError') { wrap.style.display = 'none'; return; }
+        box.className = 'status-line bad';
+        box.innerHTML = `<span class="status-dot" aria-hidden="true"></span><div><strong>USB 기록 오류</strong><p>${e.message} — FAT32(MBR) 형식으로 포맷된 드라이브인지 확인해 주십시오.</p></div>`;
+      }
+    });
+
+    document.getElementById('btnCopyMac').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('macCmd').textContent.trim()); } catch {}
+      const b = document.getElementById('btnCopyMac');
+      b.textContent = '복사됨';
+      setTimeout(() => { b.textContent = '복사'; }, 1600);
+    });
+
+    const vbfInput = document.getElementById('vbfInput'), dz = document.getElementById('dropzone');
+    async function runVerify(f) {
+      if (!f) return;
+      const r = inspectVbf(await f.arrayBuffer());
+      const box = document.getElementById('vbfStatus');
+      const line = document.getElementById('vbfLine');
+      box.style.display = 'block';
+      line.className = 'status-line' + (r.ok ? '' : ' bad');
+      document.getElementById('vbfTitle').textContent = r.ok ? '무결성 검증 통과 (CRC-32 일치)' : '파일 손상 또는 체크섬 불일치';
+      document.getElementById('vbfDesc').textContent = r.ok
+        ? `${f.name} · ${(r.size/1024).toFixed(1)} KB · ${r.actual}`
+        : (r.reason || `체크섬 불일치 (기대 ${r.expected} / 실제 ${r.actual}). 다시 다운로드해 주십시오.`);
+    }
+    vbfInput.addEventListener('change', e => runVerify(e.target.files && e.target.files[0]));
+    ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+    ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+    dz.addEventListener('drop', e => runVerify(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]));
+  </script>
+</body>
+</html>
