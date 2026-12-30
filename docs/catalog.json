@@ -1,7 +1,7 @@
 {
   "repo": "tykim3493/SPAppstore-KR",
   "name": "OpenIHU Korea (SPAppstore-KR)",
-  "syncedAtKst": "2026-12-30 18:30 KST",
+  "syncedAtKst": "2026-12-30 18:44 KST",
   "updatedAppsCount": 0,
   "upstreamStoreRelease": {
     "tag": "1.7.0",
@@ -14,7 +14,7 @@
       "sub": "IHU 3.2 · IHU 3.0 동시 지원"
     },
     "homebrewKr": {
-      "version": "1.7.0",
+      "version": "1.7.0.1",
       "upstreamTag": "1.7.0",
       "sub": "SPAppstore v1.7.0 원소스 동기화"
     },
