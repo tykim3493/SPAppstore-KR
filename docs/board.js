@@ -307,7 +307,7 @@
       if (p.hasOfficialReply) badges.push('<span class="row-ico-official">뚜따미 답변</span>');
       const cmBadge = p.commentCount > 0 ? `<span class="row-cm-cnt tabular-nums">[${p.commentCount}]</span>` : '';
       const authorHtml = p.isOfficial
-        ? `<span class="author-official">운영자 ${esc(p.author)}</span>`
+        ? `<span class="author-official">${esc(p.author)}</span>`
         : esc(p.author);
 
       return `<tr class="fb-row-main ${p.pinned ? 'is-pinned' : ''}" data-post-id="${esc(p.id)}">
@@ -397,7 +397,6 @@
       return `<div class="comment-item ${isOff ? 'is-official' : ''}">
         <div class="comment-head">
           <div class="comment-author-wrap">
-            ${isOff ? '<span class="official-badge">운영자</span>' : ''}
             <strong class="comment-author ${isOff ? 'is-official' : ''}">${esc(c.author)}</strong>
             ${isOff ? '<span class="official-sub">공식 답변</span>' : ''}
           </div>
@@ -448,7 +447,7 @@
     ].join('');
     document.getElementById('detailTitle').textContent = p.title;
     const authorHtml = p.isOfficial
-      ? `<strong class="author-official">운영자 ${esc(p.author)}</strong>`
+      ? `<strong class="author-official">${esc(p.author)}</strong>`
       : `<strong>${esc(p.author)}</strong>`;
     document.getElementById('detailMeta').innerHTML = [
       authorHtml,
