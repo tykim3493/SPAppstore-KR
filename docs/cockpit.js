@@ -2409,11 +2409,11 @@
       ctx.fillText('표시 꺼짐', DIM_PANEL_W / 2, DIM_PANEL_H / 2);
     }
 
-    // Draw opaque Volvo XC90 Dynamic round dials OVER the curved map edges!
+    // Draw opaque Volvo XC90 Dynamic round dials OVER the curved map edges (zero numeral clipping!)
     const speedNum = Number(routeState.speed) || 58;
     const rpmVal = 1.1 + speedNum * 0.014;
-    drawDial(ctx, 196, 274, 248, speedNum, 260, true);
-    drawDial(ctx, 1244, 274, 248, rpmVal, 7, false);
+    drawDial(ctx, 238, 270, 230, speedNum, 260, true);
+    drawDial(ctx, 1202, 270, 230, rpmVal, 7, false);
 
     // Volvo authentic top status bar (2°C ❄ · low-beam · 3D wireframe car · / \ LKA · 10:42 PM)
     const ct = getCity();
@@ -2443,15 +2443,15 @@
     // Volvo authentic bottom odometer & range bar
     ctx.fillStyle = '#cbd5e1';
     ctx.textAlign = 'left';
-    ctx.font = '600 20px Inter, sans-serif';
-    ctx.fillText('904 km', 298, 506);
+    ctx.font = '600 19px Inter, sans-serif';
+    ctx.fillText('904 km', 48, 514);
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = '600 20px SensusPlayKR, Pretendard, sans-serif';
-    ctx.fillText('위치  ---', 474, 506);
+    ctx.font = '600 19px SensusPlayKR, Pretendard, sans-serif';
+    ctx.fillText('위치  ---', 494, 512);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#f1f5f9';
-    ctx.font = '700 20px Inter, sans-serif';
-    ctx.fillText(`→ ⛽ ${externalRangeKm} km`, 1142, 506);
+    ctx.font = '700 19px Inter, sans-serif';
+    ctx.fillText(`→ ⛽ ${externalRangeKm} km`, 1392, 514);
     // ZERO debug guide lines rendered!
   }
 

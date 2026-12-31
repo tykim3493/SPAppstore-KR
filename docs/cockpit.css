@@ -3287,7 +3287,9 @@
   align-items: stretch;
   margin-top: auto;
 }
-.lv-blank-cta .lv-cta-card { height: 100%; }
+.lv-blank-cta .lv-cta-card { height: 100%; padding: 12px 12px 12px 14px; }
+.lv-blank-cta .lv-cta-sub { font-size: 9.8px; }
+.lv-blank-cta .lv-cta-circle { width: 25px; height: 25px; flex-shrink: 0; }
 .lv-blank-bar {
   position: relative;
   z-index: 2;
