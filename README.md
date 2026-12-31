@@ -15,7 +15,7 @@
    - 연결 기기에 따른 `CarPlay` ↔ `Android Auto` 메인 카드 자동 전환, 토스·애플 글라스모피즘 UI, 주야간 테마 및 5색 포인트 지원
    - 실시간 날씨·초미세먼지(Open-Meteo HTTPS), 주변 주유소(OpenStreetMap Overpass), 한국형 내장 브라우저(네이버·다음·뉴스·볼보 커뮤니티) 및 8대 주요 도시 원탭 선택
    - 서브셋 한글 폰트(`SensusPlayKR.ttf`, NanumGothic SIL OFL 1.1) 내장, 전체 통합 소스 공개(`sources/SensusPlay-2.3.1.zip`)
-2. **`Homebrew KR` (`v1.7.0.3` Release · `SPAppstore v1.7.0` 기반)**
+2. **`Homebrew KR` (`v1.7.0` Release · `SPAppstore v1.7.0` 기반)**
    - `tykim3493/SPAppstore-KR` 및 `aaayd/SPAppstore-Repo` 기본 저장소 등록
    - 차량 네트워크 연결 시 설치된 애플리케이션 자동 업데이트 (`Settings`에서 해제 가능)
    - `SPAppstore-KR/releases/latest` 기반 스토어 본체 버전 확인 및 갱신

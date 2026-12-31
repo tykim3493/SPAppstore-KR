@@ -337,6 +337,7 @@
             </tbody>
           </table>
         </div>
+        <div id="upPager" class="pager" aria-label="업데이트 내역 페이지 이동"></div>
       </div>
     </section>
 
@@ -363,6 +364,7 @@
             </tbody>
           </table>
         </div>
+        <div id="catPager" class="pager" aria-label="수록 앱 페이지 이동"></div>
       </div>
     </section>
   </main>
@@ -394,32 +396,83 @@
   <script>
     const esc = window.SP_SITE.esc;
 
-    // Release history filter + search
+    // Release history filter + search + pagination (6 items/page)
+    const UP_PAGE_SIZE = 6;
+    let upPage = 1;
     let upCat = 'all';
     const upRows = [...document.querySelectorAll('#updatesBody tr')];
     const upMeta = document.getElementById('upCountMeta');
-    function filterUpdates() {
+    const upPager = document.getElementById('upPager');
+
+    function renderPagerBtns(el, curPage, totalPages, onPick) {
+      if (!el) return;
+      if (totalPages <= 1) { el.innerHTML = ''; return; }
+      const btns = [`<button type="button" class="page-btn" data-pg="${Math.max(1, curPage - 1)}" ${curPage <= 1 ? 'disabled' : ''} aria-label="이전 페이지">‹</button>`];
+      for (let i = 1; i <= totalPages; i++) {
+        btns.push(`<button type="button" class="page-btn ${i === curPage ? 'active' : ''}" data-pg="${i}">${i}</button>`);
+      }
+      btns.push(`<button type="button" class="page-btn" data-pg="${Math.min(totalPages, curPage + 1)}" ${curPage >= totalPages ? 'disabled' : ''} aria-label="다음 페이지">›</button>`);
+      el.innerHTML = btns.join('');
+      el.querySelectorAll('[data-pg]').forEach(b => {
+        b.addEventListener('click', () => {
+          const p = Number(b.dataset.pg);
+          if (p >= 1 && p <= totalPages && p !== curPage) onPick(p);
+        });
+      });
+    }
+
+    function filterUpdates(resetPage = false) {
+      if (resetPage) upPage = 1;
       const q = document.getElementById('upSearch').value.trim().toLowerCase();
-      let shown = 0;
+      const matched = [];
       for (const tr of upRows) {
         const matchCat = upCat === 'all' || tr.dataset.upCat === upCat;
         const matchQ = !q || tr.textContent.toLowerCase().includes(q);
-        const ok = matchCat && matchQ;
-        tr.style.display = ok ? '' : 'none';
-        if (ok) shown++;
+        if (matchCat && matchQ) matched.push(tr);
+        else tr.style.display = 'none';
       }
-      upMeta.textContent = shown === upRows.length ? `전체 ${shown}개 릴리즈` : `검색 결과 ${shown}개 / 전체 ${upRows.length}개`;
+      const totalPages = Math.max(1, Math.ceil(matched.length / UP_PAGE_SIZE));
+      if (upPage > totalPages) upPage = totalPages;
+      const start = (upPage - 1) * UP_PAGE_SIZE;
+      const end = start + UP_PAGE_SIZE;
+      matched.forEach((tr, idx) => { tr.style.display = (idx >= start && idx < end) ? '' : 'none'; });
+      const baseLbl = matched.length === upRows.length
+        ? `전체 ${matched.length}개 릴리즈`
+        : `검색 결과 ${matched.length}개 / 전체 ${upRows.length}개`;
+      upMeta.textContent = totalPages > 1 ? `${baseLbl} · ${upPage} / ${totalPages} 페이지` : baseLbl;
+      renderPagerBtns(upPager, upPage, totalPages, (p) => { upPage = p; filterUpdates(false); });
     }
     document.querySelectorAll('[data-up-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
         upCat = btn.dataset.upFilter;
         document.querySelectorAll('[data-up-filter]').forEach(b => b.classList.toggle('active', b === btn));
-        filterUpdates();
+        filterUpdates(true);
       });
     });
-    document.getElementById('upSearch').addEventListener('input', filterUpdates);
+    document.getElementById('upSearch').addEventListener('input', () => filterUpdates(true));
+    filterUpdates(true);
 
-    // Live Homebrew catalog
+    // Live Homebrew catalog with pagination (6 items/page)
+    const CAT_PAGE_SIZE = 6;
+    let catPage = 1;
+    let catApps = [];
+    const catPager = document.getElementById('catPager');
+    function renderCatalogPage() {
+      const tbody = document.getElementById('catalogBody');
+      const totalPages = Math.max(1, Math.ceil(catApps.length / CAT_PAGE_SIZE));
+      if (catPage > totalPages) catPage = totalPages;
+      const start = (catPage - 1) * CAT_PAGE_SIZE;
+      const slice = catApps.slice(start, start + CAT_PAGE_SIZE);
+      tbody.innerHTML = slice.map(a => `
+        <tr>
+          <td><span class="app-name">${esc(a.name)}</span></td>
+          <td class="tabular-nums nowrap" data-label="버전">v${esc(a.version)}</td>
+          <td class="tabular-nums nowrap" data-label="지원">IHU ${esc((a.ihu || ['3.2']).join(', '))}</td>
+          <td class="tabular-nums nowrap" data-label="용량">${((a.size || 0) / 1024).toFixed(0)} KB</td>
+          <td>${esc(cleanSummary(a.summary))}</td>
+        </tr>`).join('');
+      renderPagerBtns(catPager, catPage, totalPages, (p) => { catPage = p; renderCatalogPage(); });
+    }
     function cleanSummary(s) {
       return String(s || '').replace(/^\[[^\]]+\]\s*/g, '').trim();
     }
@@ -435,15 +488,10 @@
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">카탈로그를 불러오지 못했습니다.</td></tr>';
         return;
       }
-      meta.textContent = `총 ${data.apps.length}종`;
-      tbody.innerHTML = data.apps.map(a => `
-        <tr>
-          <td><span class="app-name">${esc(a.name)}</span></td>
-          <td class="tabular-nums nowrap" data-label="버전">v${esc(a.version)}</td>
-          <td class="tabular-nums nowrap" data-label="지원">IHU ${esc((a.ihu || ['3.2']).join(', '))}</td>
-          <td class="tabular-nums nowrap" data-label="용량">${((a.size || 0) / 1024).toFixed(0)} KB</td>
-          <td>${esc(cleanSummary(a.summary))}</td>
-        </tr>`).join('');
+      catApps = data.apps;
+      meta.textContent = `총 ${catApps.length}종`;
+      catPage = 1;
+      renderCatalogPage();
     }
     loadCatalog();
   </script>

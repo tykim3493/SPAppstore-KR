@@ -183,10 +183,26 @@
   --sp-status-bg: rgba(20, 22, 26, 0.92);
 }
 
-/* Volvo OEM top status bar (exact 56/1024 = 5.46875%, IMG_4710.jpg) */
+/* Locked 768x1024 (432x576 = 9/16) hardware LCD stage — scales uniformly like a real panel */
+.sensus-stage-768 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 432px;
+  height: 576px;
+  transform-origin: 0 0;
+  transform: scale(var(--sensus-scale, 1));
+  display: flex;
+  flex-direction: column;
+  background: #05070b;
+  will-change: transform;
+}
+
+/* Volvo OEM top status bar (exact 56/1024 = 31.5px in 432x576 stage, IMG_4710.jpg) */
 .sensus-status {
-  height: 5.46875%;
-  padding: 0 2.6%;
+  flex: 0 0 31.5px;
+  height: 31.5px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -196,7 +212,6 @@
   background: #040507;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
   position: relative;
 }
 .st-left { display: inline-flex; align-items: center; gap: 7px; }
@@ -218,48 +233,46 @@
   border-radius: 2px;
   background: rgba(241, 245, 249, 0.55);
 }
-.st-right { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; color: #f8fafc; white-space: nowrap; }
+.st-right { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #f8fafc; white-space: nowrap; }
 .st-play { font-size: 8.5px; opacity: 0.72; letter-spacing: -1px; }
-.st-clock { color: #ffffff; font-weight: 700; letter-spacing: -0.02em; }
-.st-clock small { font-size: 8.5px; font-weight: 600; color: rgba(241, 245, 249, 0.8); margin-left: 1px; }
+.st-clock { color: #ffffff; font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
+.st-clock small { font-size: 9px; font-weight: 600; color: rgba(241, 245, 249, 0.86); margin-left: 1px; }
 
 .sp-viewport {
-  flex: 0 0 83.59375%;
-  height: 83.59375%;
-  padding: 0 1.302083%;
+  flex: 0 0 481.5px;
+  height: 481.5px;
+  padding: 0 5.625px;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   position: relative;
   background: #05070b;
-  container-type: inline-size;
-  --q: calc(100cqw / 748);
+  --q: calc(420.75px / 748);
 }
 
-/* Volvo SPA Sensus authentic persistent bottom climate bar (exact 112/1024 = 10.9375%, IMG_4710.jpg) */
+/* Volvo SPA Sensus authentic persistent bottom climate bar (exact 112/1024 = 63px in 432x576 stage, IMG_4710.jpg) */
 .sensus-climate {
-  flex: 0 0 10.9375%;
-  height: 10.9375%;
-  padding: 0 2.4%;
+  flex: 0 0 63px;
+  height: 63px;
+  padding: 0 14px;
   background: #040507;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   color: #f8fafc;
   font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
 }
-.sc-zone { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.sc-zone { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .sc-zone.left { justify-content: flex-start; }
 .sc-zone.right { justify-content: flex-end; }
 .sc-seat-btn {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 4px 4px;
+  gap: 3px;
+  padding: 4px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -268,31 +281,28 @@
   transition: background 0.14s ease;
 }
 .sc-seat-btn:hover { background: rgba(255, 255, 255, 0.08); }
-.sc-seat-svg { width: 22px; height: 20px; display: block; }
-.sc-heat-bars { display: inline-flex; flex-direction: column-reverse; gap: 2px; }
-.sc-heat-bars i { width: 4px; height: 2.5px; border-radius: 1px; background: rgba(255, 255, 255, 0.16); display: block; }
+.sc-seat-svg { width: 25px; height: 22px; display: block; }
+.sc-heat-bars { display: inline-flex; flex-direction: column-reverse; gap: 2.5px; }
+.sc-heat-bars i { width: 4px; height: 3px; border-radius: 1px; background: rgba(255, 255, 255, 0.16); display: block; }
 .sc-heat-bars i.on { background: #f97316; }
-.sc-temp-ctrl { display: inline-flex; align-items: center; gap: 1px; }
-.sc-step {
-  width: 18px;
-  height: 28px;
-  padding: 0;
+.sc-temp-btn {
   border: 0;
-  border-radius: 6px;
   background: transparent;
-  color: rgba(203, 213, 225, 0.62);
-  font-size: 13px;
-  font-weight: 500;
+  padding: 2px 4px;
   cursor: pointer;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-family: inherit;
+  line-height: 1;
+  border-radius: 8px;
 }
-.sc-step:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-.sc-temp-val { display: inline-flex; flex-direction: column; align-items: center; min-width: 40px; line-height: 1; }
-.sc-temp-val strong { font-size: 16.5px; font-weight: 600; letter-spacing: -0.03em; color: #f8fafc; white-space: nowrap; }
-.sc-temp-val i { width: 12px; height: 2px; border-radius: 999px; margin-top: 3px; opacity: 0.78; display: block; }
+.sc-temp-btn:hover { background: rgba(255, 255, 255, 0.06); }
+.sc-temp-val { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+.sc-temp-val strong { font-size: 22px; font-weight: 700; letter-spacing: -0.04em; color: #f8fafc; white-space: nowrap; }
+.sc-temp-val strong small { font-size: 11px; font-weight: 600; vertical-align: super; margin-left: 1px; color: rgba(248, 250, 252, 0.85); }
+.sc-temp-bars { display: inline-flex; gap: 3px; margin-top: 4px; }
+.sc-temp-bars i { width: 10px; height: 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.28); display: block; }
+.sc-temp-bars i.on { background: #ffffff; }
 .sc-center {
   display: inline-flex;
   align-items: center;
@@ -426,7 +436,7 @@
 }
 .lv-clock {
   justify-self: start;
-  font-size: 26px;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: -0.04em;
   color: var(--sp-text);
@@ -1707,10 +1717,8 @@
 .cp-eta-card {
   border-radius: 15px;
   padding: 9px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(18, 24, 40, 0.8);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(28, 28, 32, 0.94);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1755,15 +1763,19 @@
   min-height: 0;
   border-radius: 15px;
   padding: 8px 10px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(18, 24, 40, 0.8);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(28, 28, 32, 0.94);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: 1fr auto;
   align-items: center;
   gap: 5px 8px;
+}
+.cp-live-map-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
 }
 .cp-np-main {
   border: 0;
@@ -1897,9 +1909,8 @@
   height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(12, 18, 30, 0.82);
-  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 24, 34, 0.92);
   color: #f8fafc;
   font-size: 11px;
   font-weight: 700;
@@ -1911,9 +1922,8 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(12, 18, 30, 0.82);
-  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 24, 34, 0.92);
   color: #f8fafc;
   display: inline-flex;
   align-items: center;
@@ -1932,9 +1942,8 @@
   flex-direction: column;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(12, 18, 30, 0.8);
-  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 24, 34, 0.92);
 }
 .cp-map-zoom button {
   width: 30px;
@@ -1958,9 +1967,8 @@
   bottom: 8px;
   padding: 8px 11px;
   border-radius: 13px;
-  background: rgba(10, 15, 26, 0.9);
-  backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 24, 34, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2025,10 +2033,49 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding-top: 8px;
+  padding: 12px 14px 10px;
 }
+.cp-melon-now.ios-np {
+  padding: 16px 18px 14px;
+}
+.cp-np-top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cp-np-back, .cp-np-list-btn {
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+}
+.cp-np-back { width: 28px; padding: 0; font-size: 15px; line-height: 1; }
+.cp-np-list-btn { padding: 0 11px; }
+.cp-np-art-center .cp-art-svg { width: 122px; height: 122px; border-radius: 14px; box-shadow: 0 14px 32px rgba(0,0,0,0.45); display: block; }
+.cp-np-title-stack { text-align: center; width: 100%; min-width: 0; }
+.cp-np-title-stack strong { display: block; font-size: 18px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-np-title-stack span { display: block; font-size: 12.5px; font-weight: 600; color: rgba(226, 232, 240, 0.85); margin-top: 2px; }
+.cp-np-icons-row { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.cp-np-mini-btn {
+  width: 32px; height: 32px; border-radius: 999px; border: 0;
+  background: rgba(255, 255, 255, 0.08); color: rgba(255,255,255,0.82);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.cp-np-mini-btn svg { width: 16px; height: 16px; }
+.cp-np-mini-btn.active { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+.cp-np-mini-btn.active-g { background: rgba(0, 205, 60, 0.22); color: #86efac; }
 .cp-melon-hero { display: flex; align-items: center; gap: 13px; }
 .cp-melon-meta { min-width: 0; flex: 1; }
 .cp-melon-tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; margin-bottom: 3px; }
@@ -2357,9 +2404,8 @@
   min-height: 0;
   border-radius: 18px;
   padding: 18px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(15, 23, 42, 0.78);
-  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(24, 28, 38, 0.94);
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
@@ -2375,19 +2421,23 @@
 .cp-siri-btn.primary { background: #3b82f6; border-color: transparent; color: #fff; }
 .cp-dock-sq.calling { box-shadow: 0 0 0 2px #30d158, 0 0 12px rgba(48, 209, 88, 0.65); }
 
-/* Authentic iOS CarPlay App Grid */
+/* Authentic iOS CarPlay App Grid (4x3 cobalt wave wallpaper, IMG_4707.jpg) */
 .cp-apps-wrap {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 12px 10px 8px;
+  padding: 16px 14px 10px;
+  background:
+    radial-gradient(ellipse 90% 45% at 15% 22%, rgba(59, 130, 246, 0.42), transparent 68%),
+    radial-gradient(ellipse 80% 50% at 88% 72%, rgba(30, 64, 175, 0.5), transparent 72%),
+    linear-gradient(155deg, #090e26 0%, #101b48 48%, #070b1a 100%);
 }
 .cp-apps-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px 6px;
+  gap: 20px 8px;
 }
 .cp-app-tile {
   border: 0;
@@ -2402,43 +2452,47 @@
   padding: 0;
 }
 .cp-brand-sq { display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 9px; flex-shrink: 0; }
-.cp-brand-sq.lg { width: 52px; height: 52px; border-radius: 13px; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.75); }
+.cp-brand-sq.lg { width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.72); }
 .cp-sq-svg { width: 100%; height: 100%; display: block; }
-.cp-app-tile span:last-child { font-size: 10.5px; font-weight: 600; color: #f8fafc; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
-.cp-page-dots { display: flex; justify-content: center; gap: 6px; margin-top: 18px; }
+.cp-app-tile span:last-child { font-size: 10.5px; font-weight: 600; color: #f8fafc; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
+.cp-page-dots { display: flex; justify-content: center; gap: 6px; margin-top: 22px; }
 .cp-page-dots i { width: 6px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.3); display: block; }
 .cp-page-dots i.on { background: #fff; }
 
-/* Authentic iOS CarPlay Portrait Bottom Dock Rail */
+/* Authentic iOS CarPlay Portrait Bottom Dock Rail (exact 88/856 = 50px in 481.5px stage, IMG_4707.jpg) */
 .cp-dock {
-  height: 46px;
-  padding: 0 9px;
-  background: rgba(12, 16, 26, 0.88);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  height: 50px;
+  padding: 0 10px;
+  background: rgba(24, 26, 32, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 82px 1fr 94px;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
 }
-.cp-dock-status { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 44px; line-height: 1; }
-.cp-dock-status strong { font-size: 12px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.cp-dock-sig { display: inline-flex; align-items: center; gap: 3px; margin-top: 2px; font-size: 8px; font-weight: 700; color: #cbd5e1; }
+.cp-dock-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.cp-dock-status { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; line-height: 1; gap: 2px; }
+.cp-dock-status strong { font-size: 11px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.cp-dock-sig { display: inline-flex; align-items: center; gap: 3px; font-size: 8px; font-weight: 700; color: #cbd5e1; }
 .cp-sig-bars { display: inline-flex; align-items: flex-end; gap: 1px; height: 7px; }
 .cp-sig-bars i { width: 1.8px; border-radius: 0.8px; background: #fff; display: block; }
 .cp-sig-bars i:nth-child(1) { height: 2px; }
 .cp-sig-bars i:nth-child(2) { height: 3.5px; }
 .cp-sig-bars i:nth-child(3) { height: 5px; }
 .cp-sig-bars i:nth-child(4) { height: 6.5px; }
-.cp-dock-apps { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.cp-batt {
+  width: 14px; height: 7px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.6);
+  display: inline-flex; align-items: center; padding: 1px; position: relative;
+}
+.cp-batt i { display: block; width: 78%; height: 100%; background: #4ade80; border-radius: 0.5px; }
+.cp-dock-apps { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .cp-dock-sq {
-  width: 31px;
-  height: 31px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 8.5px;
   background: transparent;
   cursor: pointer;
   display: inline-flex;
@@ -2448,38 +2502,45 @@
   transition: transform 0.12s ease;
 }
 .cp-dock-sq:hover { transform: scale(1.06); }
-.cp-dock-sq.active { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75); }
-.cp-dock-sq .cp-brand-sq { width: 31px; height: 31px; border-radius: 8px; }
-.cp-dock-right { display: inline-flex; align-items: center; gap: 6px; }
-/* Mirrors real-car v2.2.1 OpenGL ES 2 76x40 translucent frosted glass HOME_PILL_RGBA */
-.cp-sp-home-pill {
-  height: 24px;
-  padding: 0 9px;
+.cp-dock-sq.active { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.78); }
+.cp-dock-sq .cp-brand-sq { width: 34px; height: 34px; border-radius: 8.5px; }
+.cp-dock-right { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
+
+/* Single 60fps GPU-draggable Sensus Play Floating Home Pill (exact 76x40 @ 564,834 in 768x1024) */
+.sp-floating-home-pill {
+  position: absolute;
+  z-index: 60;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  background: rgba(18, 24, 38, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  background: rgba(18, 24, 38, 0.86);
   color: #ffffff;
   font-size: 10.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  cursor: pointer;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  cursor: grab;
   white-space: nowrap;
-  flex-shrink: 0;
   font-family: inherit;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  transition: background 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+  touch-action: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  will-change: transform;
 }
-.cp-sp-home-pill:hover { background: rgba(30, 41, 59, 0.84); border-color: rgba(255, 255, 255, 0.5); }
-.cp-sp-pill-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
+.sp-floating-home-pill:hover { background: rgba(30, 41, 59, 0.94); border-color: rgba(255, 255, 255, 0.6); }
+.sp-floating-home-pill.dragging {
+  cursor: grabbing;
+  border: 2px solid #7dd3fc;
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.42);
+}
+.sp-floating-home-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
   background: #ffffff;
-  opacity: 0.92;
+  opacity: 0.95;
   display: inline-block;
   flex-shrink: 0;
 }
@@ -2577,47 +2638,20 @@
 }
 .oem-sp-btn:hover { filter: brightness(1.06); }
 
-/* ---------- RESPONSIVE ---------- */
+/* ---------- RESPONSIVE (outer bezel only — inner .sensus-stage-768 scales uniformly!) ---------- */
 @media (max-width: 1020px) {
-  .cockpit-stage { margin: 0 auto; max-width: 468px; }
+  .cockpit-stage { margin: 0 auto; max-width: 444px; }
 }
 @media (max-width: 680px) {
-  .sensus-screen { height: 548px; }
   .seg-btn { padding: 5px 9px; font-size: 11px; }
   .net-btn { padding: 0 8px; font-size: 10.5px; }
-  .lv-clock { font-size: 22px; }
-  .lv-pill { padding: 0 11px; font-size: 11.5px; height: 33px; }
-  .lv-cta-card { height: 90px; padding: 12px 13px; border-radius: 20px; }
-  .lv-cta-title { font-size: 18px; }
-  .lv-cta-sub { font-size: 11.5px; }
-  .lv-range-num { font-size: 25px; }
-  .lv-range-unit { font-size: 13.5px; }
-  .lv-cta-circle { width: 30px; height: 30px; }
-  .lv-tab { font-size: 11px; }
-  .lv-bar-item span { font-size: 10.5px; }
-  .cp-brand-sq.lg { width: 46px; height: 46px; border-radius: 11px; }
-  .cp-sp-home-pill { padding: 0 7px; font-size: 10.5px; }
-  .sc-temp-val strong { font-size: 15px; }
-  .sc-temp-val { min-width: 36px; }
-  .oem-sp-car { width: 132px; }
-  .oem-sp-car .lv-car-frame { max-width: 132px; }
-  .oem-sp-clock { font-size: 32px; }
 }
 @media (max-width: 390px) {
   .sensus-wrap { position: relative; }
-.sensus-mode-bar { gap: 4px; }
+  .sensus-mode-bar { gap: 4px; }
   .seg-btn { padding: 4px 7px; font-size: 10.5px; }
   .net-btn { padding: 0 7px; font-size: 10px; height: 26px; }
-  .lv-home { padding: 10px 10px 9px; }
-  .lv-subpage { padding: 9px 10px 10px; }
-  .lv-tab { font-size: 10.5px; height: 32px; }
-  .lv-sc-btn span { font-size: 10.5px; }
-  .lv-swatch span { font-size: 10px; }
-  .lv-pill { padding: 0 9px; font-size: 11px; height: 32px; }
-  .lv-status-btn { font-size: 11px; padding: 4px 8px; }
-  .lv-cta-card { height: 86px; padding: 11px 11px; gap: 6px; }
-  .lv-cta-title { font-size: 16.5px; }
-  .lv-cta-sub { font-size: 10.5px; }
+}
   .lv-range-num { font-size: 23px; }
   .lv-range-unit { font-size: 12.5px; }
   .lv-cta-circle { width: 27px; height: 27px; }

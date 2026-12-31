@@ -435,6 +435,9 @@
   let lastClusterKey = '';
   let qmlSettleTimer = null;
   let prefRenderTimer = null;
+  let isDraggingPill = false;
+  let pillDragRef = { x: 564, y: 834 };
+  let cpMapCache = { key: '', canvas: null };
 
   function showVehicleOnlyTip(targetEl, msg) {
     let tip = document.getElementById('spVehTooltip');
@@ -1160,15 +1163,12 @@
 
     const climEl = document.querySelector('.sensus-climate');
     if (climEl) {
-      const lt = climateState.leftTemp, rt = climateState.rightTemp;
-      const dotCol = (t) => t <= 19.0 ? '#38bdf8' : t >= 23.0 ? '#fb923c' : '#cbd5e1';
+      const lt = Math.round(climateState.leftTemp), rt = Math.round(climateState.rightTemp);
       climEl.innerHTML = `
         <div class="sc-zone left">
-          <div class="sc-temp-ctrl">
-            <button class="sc-step" data-clim="l-dn" aria-label="운전석 온도 내림">−</button>
-            <span class="sc-temp-val"><strong>${fmtClimateTemp(lt).replace('°', '°C')}</strong><i style="background:${dotCol(lt)}"></i></span>
-            <button class="sc-step" data-clim="l-up" aria-label="운전석 온도 올림">+</button>
-          </div>
+          <button class="sc-temp-btn" data-clim="l-cycle" aria-label="운전석 온도 변경">
+            <span class="sc-temp-val"><strong>${lt}<small>°C</small></strong><span class="sc-temp-bars"><i class="${lt <= 21 ? 'on' : ''}"></i><i class="${lt >= 22 ? 'on' : ''}"></i></span></span>
+          </button>
           <button class="sc-seat-btn ${climateState.leftSeat > 0 ? 'lit' : ''}" data-clim="l-seat" aria-label="운전석 열선시트 ${climateState.leftSeat}단">
             ${renderVolvoSeatSvg(climateState.leftSeat, false)}
             <span class="sc-heat-bars">${[1,2,3].map(n => `<i class="${climateState.leftSeat >= n ? 'on' : ''}"></i>`).join('')}</span>
@@ -1191,19 +1191,15 @@
             <span class="sc-heat-bars">${[1,2,3].map(n => `<i class="${climateState.rightSeat >= n ? 'on' : ''}"></i>`).join('')}</span>
             ${renderVolvoSeatSvg(climateState.rightSeat, true)}
           </button>
-          <div class="sc-temp-ctrl">
-            <button class="sc-step" data-clim="r-dn" aria-label="동승석 온도 내림">−</button>
-            <span class="sc-temp-val"><strong>${fmtClimateTemp(rt).replace('°', '°C')}</strong><i style="background:${dotCol(rt)}"></i></span>
-            <button class="sc-step" data-clim="r-up" aria-label="동승석 온도 올림">+</button>
-          </div>
+          <button class="sc-temp-btn" data-clim="r-cycle" aria-label="동승석 온도 변경">
+            <span class="sc-temp-val"><strong>${rt}<small>°C</small></strong><span class="sc-temp-bars"><i class="${rt <= 21 ? 'on' : ''}"></i><i class="${rt >= 22 ? 'on' : ''}"></i></span></span>
+          </button>
         </div>`;
       climEl.querySelectorAll('[data-clim]').forEach(btn => {
         btn.onclick = () => {
           const act = btn.dataset.clim;
-          if (act === 'l-dn') climateState.leftTemp = Math.max(16.0, +(climateState.leftTemp - 0.5).toFixed(1));
-          else if (act === 'l-up') climateState.leftTemp = Math.min(28.0, +(climateState.leftTemp + 0.5).toFixed(1));
-          else if (act === 'r-dn') climateState.rightTemp = Math.max(16.0, +(climateState.rightTemp - 0.5).toFixed(1));
-          else if (act === 'r-up') climateState.rightTemp = Math.min(28.0, +(climateState.rightTemp + 0.5).toFixed(1));
+          if (act === 'l-cycle') climateState.leftTemp = climateState.leftTemp >= 25 ? 19 : Math.round(climateState.leftTemp) + 1;
+          else if (act === 'r-cycle') climateState.rightTemp = climateState.rightTemp >= 25 ? 19 : Math.round(climateState.rightTemp) + 1;
           else if (act === 'l-seat') climateState.leftSeat = (climateState.leftSeat + 3) % 4;
           else if (act === 'r-seat') climateState.rightSeat = (climateState.rightSeat + 3) % 4;
           else if (act === 'fan') {
@@ -2236,26 +2232,26 @@
         const mbg = fctx.createLinearGradient(rx, ry, rx, ry + rh);
         mbg.addColorStop(0, tr.bg || '#0d261d'); mbg.addColorStop(0.58, '#08111a'); mbg.addColorStop(1, '#04060a');
         fctx.fillStyle = mbg; fctx.fillRect(rx, ry, rw, rh);
-        // Zone A: 112x112 crisp rounded album art (dx=30, dy=28)
-        const ag = fctx.createLinearGradient(rx + 30, ry + 28, rx + 142, ry + 140);
+        // Zone A: 112x112 crisp rounded album art (dx=30, dy=34)
+        const ag = fctx.createLinearGradient(rx + 30, ry + 34, rx + 142, ry + 146);
         ag.addColorStop(0, tr.glow || '#10b981'); ag.addColorStop(0.55, '#0ea5e9'); ag.addColorStop(1, '#1e293b');
-        fctx.fillStyle = ag; roundRectPath(fctx, rx + 30, ry + 28, 112, 112, 10); fctx.fill();
+        fctx.fillStyle = ag; roundRectPath(fctx, rx + 30, ry + 34, 112, 112, 10); fctx.fill();
         fctx.fillStyle = 'rgba(255,255,255,0.92)'; fctx.font = '800 30px Pretendard, sans-serif'; fctx.textAlign = 'center'; fctx.textBaseline = 'middle';
-        fctx.fillText('♪', rcx, ry + 84);
-        // Zone B1: Tight-cropped, luma-sharpened Song Title (dx=2..170, dy=158..200)
+        fctx.fillText('♪', rcx, ry + 90);
+        // Zone B1: Tight-cropped, luma-sharpened Song Title (dx=2..170, dy=168..210)
         fctx.fillStyle = '#ffffff'; fctx.font = '800 22px SensusPlayKR, Pretendard, sans-serif';
-        fctx.fillText(tr.title, rcx, ry + 179, 160);
-        // Zone B2: Tight-cropped Artist Name (dx=6..166, dy=208..244)
+        fctx.fillText(tr.title, rcx, ry + 189, 160);
+        // Zone B2: Tight-cropped Artist Name (dx=6..166, dy=218..254)
         fctx.fillStyle = '#cbd5e1'; fctx.font = '600 16px SensusPlayKR, Pretendard, sans-serif';
-        fctx.fillText(tr.artist, rcx, ry + 226, 152);
-        // Zone C: CarPlay progress scrubber + timestamps (dx=8..164, dy=274..298)
+        fctx.fillText(tr.artist, rcx, ry + 236, 152);
+        // Zone C: CarPlay progress scrubber + timestamps anchored cleanly near bottom (dy=316..340)
         const frac = tr.dur ? Math.max(0.08, Math.min(0.95, mediaSec / tr.dur)) : 0.4;
-        fctx.fillStyle = 'rgba(255,255,255,0.18)'; roundRectPath(fctx, rx + 10, ry + 276, 152, 4, 2); fctx.fill();
-        fctx.fillStyle = '#f8fafc'; roundRectPath(fctx, rx + 10, ry + 276, Math.round(152 * frac), 4, 2); fctx.fill();
+        fctx.fillStyle = 'rgba(255,255,255,0.18)'; roundRectPath(fctx, rx + 10, ry + 318, 152, 4, 2); fctx.fill();
+        fctx.fillStyle = '#f8fafc'; roundRectPath(fctx, rx + 10, ry + 318, Math.round(152 * frac), 4, 2); fctx.fill();
         const fmtSec = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
         fctx.fillStyle = 'rgba(203,213,225,0.85)'; fctx.font = '600 11px Inter, Pretendard, sans-serif';
-        fctx.textAlign = 'left'; fctx.fillText(fmtSec(mediaSec), rx + 10, ry + 294);
-        fctx.textAlign = 'right'; fctx.fillText(fmtSec(tr.dur || 146), rx + 162, ry + 294);
+        fctx.textAlign = 'left'; fctx.fillText(fmtSec(mediaSec), rx + 10, ry + 336);
+        fctx.textAlign = 'right'; fctx.fillText(fmtSec(tr.dur || 146), rx + 162, ry + 336);
         fctx.textAlign = 'center';
       } else if (liveQmlMode && liveQmlState) {
         const cKey = `${liveQmlState.carModel}|${liveQmlState.carPaint}|${liveQmlState.dimBg}|${externalRangeKm}|${liveQmlState.weatherShort}|${JSON.stringify(liveQmlState.zones)}`;
@@ -2492,7 +2488,7 @@
         : '';
     const primaryTitle = phoneMode === 'android' ? 'Android Auto' : 'CarPlay';
     const primarySub = phoneMode === 'iphone'
-      ? 'iPhone · 전체화면'
+      ? 'iPhone 연결됨 · 전체화면'
       : phoneMode === 'android'
         ? 'Android 연결됨 · 전체화면'
         : '스마트폰 연결 대기';
@@ -2525,7 +2521,7 @@
               <span class="lv-status-dot ${hasAlert ? 'warn' : ''}"></span>
               <span>${esc(hasTyre ? '타이어 점검' : statusText)}</span>
             </button>
-            <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정">${ICONS.gear}</button>
+            <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정"><img src="./assets/qml/sliders${isDay ? '-day' : ''}.png" alt="" style="width:18px;height:18px;display:block;" /></button>
           </div>
         </div>
         <div class="lv-blank-dual-hero">
@@ -2593,7 +2589,7 @@
           <span class="lv-status-dot ${hasAlert ? 'warn' : ''}"></span>
           <span>${esc(statusText)}</span>
         </button>
-        <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정">${ICONS.gear}</button>
+        <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정"><img src="./assets/qml/sliders${isDay ? '-day' : ''}.png" alt="" style="width:18px;height:18px;display:block;" /></button>
       </div>
 
       ${(prefs.wantWeather || prefs.wantFuel) ? `<div class="lv-chip-row">
@@ -3225,7 +3221,7 @@
     if (cpView === 'cp-dash') {
       canvas = `<div class="cp-dash-wrap">
         <div class="cp-dash-map" data-cp-view="cp-nav" role="button" tabindex="0" aria-label="TMAP 전체화면 열기">
-          ${renderMapSvg()}
+          <canvas class="cp-live-map-canvas" width="520" height="320" data-cp-map="dash"></canvas>
           ${tmapTurnBox(true)}
           ${speedSign}
         </div>
@@ -3265,7 +3261,7 @@
       </div>`;
     } else if (cpView === 'cp-nav') {
       canvas = `<div class="cp-nav-full">
-        ${renderMapSvg()}
+        <canvas class="cp-live-map-canvas" width="520" height="540" data-cp-map="nav"></canvas>
         ${tmapTurnBox(false)}
         ${speedSign}
         <div class="cp-nav-top-right">
@@ -3299,43 +3295,37 @@
       ];
       let body = '';
       if (melonTab === 'now') {
-        body = `<div class="cp-melon-now">
-          <div class="cp-melon-hero">
-            ${renderAlbumArtSvg(tr.artId, 'lg')}
-            <div class="cp-melon-meta">
-              <span class="cp-melon-tag" style="color:${mus.accent};">${esc(mus.tag)}</span>
-              <strong>${esc(tr.title)}</strong>
-              <span class="artist">${esc(tr.artist)}</span>
-              <small>${esc(tr.album || '')}</small>
-            </div>
+        body = `<div class="cp-melon-now ios-np" style="background:radial-gradient(ellipse 90% 60% at 50% 24%, ${tr.glow || '#10b981'}38, transparent 70%);">
+          <div class="cp-np-top-bar">
+            <button class="cp-np-back" data-cp-view="cp-dash" aria-label="대시보드로">‹</button>
+            <span class="cp-melon-tag" style="color:${mus.accent};margin:0;">${esc(mus.tag)}</span>
+            <button class="cp-np-list-btn" data-melon-tab="top100">목록</button>
           </div>
-          <div class="cp-melon-actions">
-            <button class="cp-m-act-btn ${isLiked ? 'active' : ''}" data-act="toggle-like" aria-label="좋아요">
-              <svg viewBox="0 0 24 24" fill="${isLiked ? '#ef4444' : 'none'}" stroke="${isLiked ? '#ef4444' : 'currentColor'}" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-              <span>좋아요</span>
-            </button>
-            <button class="cp-m-act-btn ${shuffleOn ? 'active-g' : ''}" data-act="toggle-shuffle" aria-label="셔플">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
-              <span>셔플</span>
-            </button>
-            <button class="cp-m-act-btn ${repeatOn ? 'active-g' : ''}" data-act="toggle-repeat" aria-label="반복">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-              <span>반복</span>
-            </button>
-            <button class="cp-m-act-btn" data-melon-tab="top100" aria-label="차트 목록">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
-              <span>목록</span>
-            </button>
-          </div>
-          <div class="cp-prog melon">
-            <span class="js-cp-cur">${fmtTime(mediaSec)}</span>
-            <div class="prog-bar"><div class="prog-fill js-cp-fill" style="width:${pct}%;"></div></div>
-            <span class="js-cp-rem">-${fmtTime(remSec)}</span>
+          <div class="cp-np-art-center">${renderAlbumArtSvg(tr.artId, 'lg')}</div>
+          <div class="cp-np-title-stack">
+            <strong>${esc(tr.title)}</strong>
+            <span>${esc(tr.artist)}</span>
           </div>
           <div class="cp-mf-controls melon">
             <button class="m-btn-plain" data-m-act="prev" aria-label="이전 곡">${ICONS.prev}</button>
             <button class="m-btn-plain play" data-m-act="play" aria-label="재생">${playing ? ICONS.pause : ICONS.play}</button>
             <button class="m-btn-plain" data-m-act="next" aria-label="다음 곡">${ICONS.next}</button>
+          </div>
+          <div class="cp-prog melon" style="width:100%;">
+            <span class="js-cp-cur">${fmtTime(mediaSec)}</span>
+            <div class="prog-bar"><div class="prog-fill js-cp-fill" style="width:${pct}%;"></div></div>
+            <span class="js-cp-rem">-${fmtTime(remSec)}</span>
+          </div>
+          <div class="cp-np-icons-row">
+            <button class="cp-np-mini-btn ${isLiked ? 'active' : ''}" data-act="toggle-like" aria-label="좋아요">
+              <svg viewBox="0 0 24 24" fill="${isLiked ? '#ef4444' : 'none'}" stroke="${isLiked ? '#ef4444' : 'currentColor'}" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            </button>
+            <button class="cp-np-mini-btn ${shuffleOn ? 'active-g' : ''}" data-act="toggle-shuffle" aria-label="셔플">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+            </button>
+            <button class="cp-np-mini-btn ${repeatOn ? 'active-g' : ''}" data-act="toggle-repeat" aria-label="반복">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
           </div>
         </div>`;
       } else {
@@ -3512,28 +3502,27 @@
       ${prefs.pinchOn && prefs.ihuGen !== 30 && (cpView === 'cp-dash' || cpView === 'cp-nav') ? `<div class="cp-pinch-btns" title="핀치 줌 테스트"><button type="button" data-cp-zoom="-0.15">−</button><button type="button" data-cp-zoom="+0.15">+</button></div>` : ''}
       <div class="cp-canvas ${cpView}" ${cpMapZoom !== 1 ? `style="--cp-map-zoom:${cpMapZoom.toFixed(2)};"` : ''}>${canvas}</div>
       <div class="cp-dock">
-        <div class="cp-dock-status">
-          <strong class="js-lv-clock">${kstTime()}</strong>
-          <div class="cp-dock-sig">
-            <span class="cp-sig-bars"><i></i><i></i><i></i><i></i></span>
-            <span>5G</span>
+        <div class="cp-dock-left">
+          <button class="cp-dock-grid" data-cp-view="${cpView === 'cp-apps' ? 'cp-dash' : 'cp-apps'}" aria-label="CarPlay 홈 / 분할 대시보드">
+            ${cpView === 'cp-apps'
+              ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="11" height="18" rx="3"/><rect x="16" y="3" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/></svg>'
+              : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="4" width="4.4" height="4.4" rx="1.2"/><rect x="9.8" y="4" width="4.4" height="4.4" rx="1.2"/><rect x="17.1" y="4" width="4.4" height="4.4" rx="1.2"/><rect x="2.5" y="10.2" width="4.4" height="4.4" rx="1.2"/><rect x="9.8" y="10.2" width="4.4" height="4.4" rx="1.2"/><rect x="17.1" y="10.2" width="4.4" height="4.4" rx="1.2"/><rect x="2.5" y="16.4" width="4.4" height="4.4" rx="1.2"/><rect x="9.8" y="16.4" width="4.4" height="4.4" rx="1.2"/><rect x="17.1" y="16.4" width="4.4" height="4.4" rx="1.2"/></svg>'}
+          </button>
+          <div class="cp-dock-status">
+            <strong class="js-lv-clock">${kstTime()}</strong>
           </div>
         </div>
         <div class="cp-dock-apps">
           <button class="cp-dock-sq ${cpView === 'cp-nav' ? 'active' : ''}" data-cp-view="cp-nav" aria-label="내비게이션">${renderBrandSquircle(navSqId)}</button>
           <button class="cp-dock-sq ${cpView === 'cp-music' ? 'active' : ''}" data-cp-view="cp-music" aria-label="음악">${renderBrandSquircle(musSqId)}</button>
           <button class="cp-dock-sq ${cpView === 'cp-phone' ? 'active' : ''} ${activeCall ? 'calling' : ''}" data-cp-view="cp-phone" aria-label="전화">${renderBrandSquircle('phone')}</button>
+          <button class="cp-dock-sq ${cpView === 'cp-msg' ? 'active' : ''}" data-cp-view="cp-msg" aria-label="메시지">${renderBrandSquircle('msg')}</button>
         </div>
         <div class="cp-dock-right">
-          ${!liveQmlMode && prefs.homePill !== false ? `<button class="cp-sp-home-pill" data-act="back-to-sp" aria-label="Sensus Play 홈으로 이동">
-            <i class="cp-sp-pill-dot" aria-hidden="true"></i>
-            <span>홈</span>
-          </button>` : ''}
-          <button class="cp-dock-grid" data-cp-view="${cpView === 'cp-apps' ? 'cp-dash' : 'cp-apps'}" aria-label="CarPlay 홈 / 분할 대시보드">
-            ${cpView === 'cp-apps'
-              ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="11" height="18" rx="3"/><rect x="16" y="3" width="5" height="8" rx="2"/><rect x="16" y="13" width="5" height="8" rx="2"/></svg>'
-              : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="4" width="4.4" height="4.4" rx="1.2"/><rect x="9.8" y="4" width="4.4" height="4.4" rx="1.2"/><rect x="17.1" y="4" width="4.4" height="4.4" rx="1.2"/><rect x="2.5" y="10.2" width="4.4" height="4.4" rx="1.2"/><rect x="9.8" y="10.2" width="4.4" height="4.4" rx="1.2"/><rect x="17.1" y="10.2" width="4.4" height="4.4" rx="1.2"/><rect x="2.5" y="16.4" width="4.4" height="4.4" rx="1.2"/><rect x="9.8" y="16.4" width="4.4" height="4.4" rx="1.2"/><rect x="17.1" y="16.4" width="4.4" height="4.4" rx="1.2"/></svg>'}
-          </button>
+          <div class="cp-dock-sig">
+            <span class="cp-sig-bars"><i></i><i></i><i></i><i></i></span>
+            <span class="cp-batt"><i></i></span>
+          </div>
         </div>
       </div>
     </div>`;
@@ -3755,6 +3744,157 @@
     };
   }
 
+  function paintCpMapCanvases(vp) {
+    const canvases = vp.querySelectorAll('.cp-live-map-canvas');
+    canvases.forEach(cv => {
+      const mode = cv.dataset.cpMap || 'dash';
+      const w = cv.width, h = cv.height;
+      const cacheKey = `${mode}|${routeState.key}|${cpMapZoom.toFixed(2)}|${w}x${h}`;
+      if (cpMapCache.key !== cacheKey || !cpMapCache.canvas) {
+        const off = document.createElement('canvas');
+        off.width = w; off.height = h;
+        const octx = off.getContext('2d');
+        if (cpMapZoom !== 1) {
+          octx.save();
+          octx.translate(w / 2, h * 0.62);
+          octx.scale(cpMapZoom, cpMapZoom);
+          octx.translate(-w / 2, -h * 0.62);
+          drawRealisticKoreanMap(octx, 0, 0, w, h, false);
+          octx.restore();
+        } else {
+          drawRealisticKoreanMap(octx, 0, 0, w, h, false);
+        }
+        cpMapCache = { key: cacheKey, canvas: off };
+      }
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(cpMapCache.canvas, 0, 0);
+    });
+  }
+
+  function pillCssStyle(px, py) {
+    const leftPct = (((px - 10) / 748) * 100).toFixed(3);
+    const topPct = (((py - 56) / 856) * 100).toFixed(3);
+    const wPct = ((76 / 748) * 100).toFixed(3);
+    const hPct = ((40 / 856) * 100).toFixed(3);
+    return `left:${leftPct}%;top:${topPct}%;width:${wPct}%;height:${hPct}%;`;
+  }
+
+  function bindFloatingHomePill(pillEl, vpEl) {
+    if (!pillEl || !vpEl) return;
+    let startClientX = 0, startClientY = 0;
+    let startPillX = 564, startPillY = 834;
+    let nextPillX = 564, nextPillY = 834;
+    let holdTimer = null;
+    let dragged = false;
+    let activeId = null;
+
+    pillEl.onpointerdown = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      activeId = e.pointerId;
+      isPointerDown = true;
+      isDraggingPill = false;
+      dragged = false;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
+      startPillX = pillDragRef.x;
+      startPillY = pillDragRef.y;
+      nextPillX = startPillX;
+      nextPillY = startPillY;
+      try { pillEl.setPointerCapture(e.pointerId); } catch {}
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        if (activeId !== null) {
+          dragged = true;
+          isDraggingPill = true;
+          pillEl.classList.add('dragging');
+        }
+      }, 180);
+    };
+
+    pillEl.onpointermove = (e) => {
+      if (activeId !== e.pointerId) return;
+      const rect = vpEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dx748 = ((e.clientX - startClientX) / rect.width) * 748;
+      const dy856 = ((e.clientY - startClientY) / rect.height) * 856;
+      if (!dragged && Math.hypot(dx748, dy856) >= 5) {
+        clearTimeout(holdTimer);
+        dragged = true;
+        isDraggingPill = true;
+        pillEl.classList.add('dragging');
+      }
+      if (!dragged) return;
+      // Clamp cleanly inside FULL_X=10..758, FULL_Y=56..912 for 76x40 pill
+      nextPillX = Math.max(16, Math.min(676, Math.round(startPillX + dx748)));
+      nextPillY = Math.max(62, Math.min(868, Math.round(startPillY + dy856)));
+      const tx = ((nextPillX - startPillX) / 748) * 420.75;
+      const ty = ((nextPillY - startPillY) / 856) * 481.5;
+      pillEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+    };
+
+    const finishDrag = (e) => {
+      if (activeId === null || (e && e.pointerId !== undefined && e.pointerId !== activeId)) return;
+      clearTimeout(holdTimer);
+      try { pillEl.releasePointerCapture(activeId); } catch {}
+      activeId = null;
+      isPointerDown = false;
+      const wasDragged = dragged;
+      dragged = false;
+      isDraggingPill = false;
+      pillEl.classList.remove('dragging');
+      if (!wasDragged) {
+        // Clean tap -> instant return to Sensus Play Home
+        if (liveQmlMode) qmlControl({ vState: 'home', page: 'home' });
+        else { vState = 'home'; page = 'home'; syncScreens(); renderViewport(); }
+        return;
+      }
+      pillDragRef = { x: nextPillX, y: nextPillY };
+      prefs.pillX = nextPillX;
+      prefs.pillY = nextPillY;
+      savePrefs();
+      pillEl.style.left = `${(((nextPillX - 10) / 748) * 100).toFixed(3)}%`;
+      pillEl.style.top = `${(((nextPillY - 56) / 856) * 100).toFixed(3)}%`;
+      pillEl.style.transform = '';
+      if (liveQmlMode) {
+        if (liveQmlState) { liveQmlState.pillX = nextPillX; liveQmlState.pillY = nextPillY; }
+        fetch('/qml-sim/control', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pillX: nextPillX, pillY: nextPillY }),
+        }).catch(() => {});
+      }
+    };
+    pillEl.onpointerup = finishDrag;
+    pillEl.onpointercancel = finishDrag;
+  }
+
+  function renderFloatingHomePill(vp) {
+    const existing = document.getElementById('spFloatingHomePill');
+    if (prefs.homePill === false) {
+      if (existing) existing.remove();
+      return;
+    }
+    const px = Number.isFinite(pillDragRef.x) ? pillDragRef.x : 564;
+    const py = Number.isFinite(pillDragRef.y) ? pillDragRef.y : 834;
+    if (existing) {
+      if (!isDraggingPill) {
+        existing.style.cssText = pillCssStyle(px, py);
+      }
+      return;
+    }
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.id = 'spFloatingHomePill';
+    pill.className = 'sp-floating-home-pill';
+    pill.style.cssText = pillCssStyle(px, py);
+    pill.title = '탭: 홈 복귀 · 드래그: 위치 이동';
+    pill.setAttribute('aria-label', 'Sensus Play 홈으로 이동 (드래그로 위치 이동)');
+    pill.innerHTML = '<i aria-hidden="true"></i><span>홈</span>';
+    vp.appendChild(pill);
+    bindFloatingHomePill(pill, vp);
+  }
+
   function renderViewport() {
     const vp = document.getElementById('spViewport');
     if (!vp) return;
@@ -3777,43 +3917,13 @@
         return;
       }
       if (ls === 4 && showCp) {
-        const ovMode = liveQmlState.androidShown ? 'aa' : 'cp';
-        const existingOv = document.getElementById('qmlLiveOverlay');
-        if (existingOv && existingOv.dataset.ovMode === ovMode && vp.dataset.lastCpView === cpView) {
-          const im = existingOv.querySelector('img');
-          if (im && im.getAttribute('src') !== imgSrc) im.src = imgSrc;
-          const hit = existingOv.querySelector('[data-qml-pill-hit="1"]');
-          if (hit && liveQmlState.homePill) {
-            const px = (((liveQmlState.pillX || 564) - 10) / 748) * 100;
-            const py = (((liveQmlState.pillY || 834) - 56) / 856) * 100;
-            const pw = ((liveQmlState.pillW || 76) / 748) * 100;
-            const ph = ((liveQmlState.pillH || 40) / 856) * 100;
-            hit.style.left = `${px}%`; hit.style.top = `${py}%`; hit.style.width = `${pw}%`; hit.style.height = `${ph}%`;
-          }
-          return;
+        if (!isDraggingPill && Number.isFinite(liveQmlState.pillX) && Number.isFinite(liveQmlState.pillY)) {
+          pillDragRef = { x: liveQmlState.pillX, y: liveQmlState.pillY };
         }
-        vp.dataset.lastCpView = cpView;
-        vp.innerHTML = (liveQmlState.androidShown ? renderAaPreview() : renderCarPlay()) +
-          `<div class="qml-live-wrap" id="qmlLiveOverlay" data-ov-mode="${ovMode}" style="pointer-events:none;">
-            <img class="qml-live-img" src="${imgSrc}" alt="" draggable="false" />
-          </div>`;
+        vp.innerHTML = liveQmlState.androidShown ? renderAaPreview() : renderCarPlay();
         bindViewport(vp);
-        const ov = document.getElementById('qmlLiveOverlay');
-        if (ov && liveQmlState.homePill) {
-          const hit = document.createElement('div');
-          hit.dataset.qmlPillHit = '1';
-          const px = (((liveQmlState.pillX || 564) - 10) / 748) * 100;
-          const py = (((liveQmlState.pillY || 834) - 56) / 856) * 100;
-          const pw = ((liveQmlState.pillW || 76) / 748) * 100;
-          const ph = ((liveQmlState.pillH || 40) / 856) * 100;
-          hit.style.cssText = `position:absolute;left:${px}%;top:${py}%;width:${pw}%;height:${ph}%;pointer-events:auto;cursor:grab;z-index:50;`;
-          hit.title = '길게 눌러 위치 이동 · 탭하여 홈으로 복귀';
-          ov.appendChild(hit);
-          attachQmlPointerHandlers(ov, false, false);
-          hit.onpointerdown = ov.onpointerdown;
-          hit.onpointermove = ov.onpointermove;
-          hit.onpointerup = ov.onpointerup;
-        }
+        paintCpMapCanvases(vp);
+        renderFloatingHomePill(vp);
         return;
       }
       const existingTile = document.getElementById('qmlLiveTileInner');
@@ -3872,6 +3982,13 @@
     else if (page === 'waiting') vp.innerHTML = renderWaiting();
     else vp.innerHTML = renderHome();
     bindViewport(vp);
+    if (vState === 'carplay') {
+      paintCpMapCanvases(vp);
+      if (Number.isFinite(prefs.pillX) && Number.isFinite(prefs.pillY)) {
+        pillDragRef = { x: prefs.pillX, y: prefs.pillY };
+      }
+      renderFloatingHomePill(vp);
+    }
     if (prevKey === nextKey && prevScrollTop > 0) {
       const nextScrollEl = vp.querySelector('.lv-sub-scroll');
       if (nextScrollEl) nextScrollEl.scrollTop = prevScrollTop;
@@ -3910,6 +4027,9 @@
           vState = 'home';
           page = 'home';
         } else if (act === 'reset-pill') {
+          pillDragRef = { x: 564, y: 834 };
+          prefs.pillX = 564; prefs.pillY = 834; savePrefs();
+          if (liveQmlMode) qmlControl({ resetPill: true });
           showToast('홈 버튼 위치가 기본값으로 초기화되었습니다.');
           return;
         } else if (act === 'cycle-dest') {
@@ -4146,103 +4266,7 @@
         prefs.cityId = el.dataset.city;
         savePrefs();
         renderViewport();
-        const btnSensor = document.getElementById('btnSimSensor');
-    const popSensor = document.getElementById('simSensorPop');
-    const SENSOR_TEST_ITEMS = [
-      { id: 'doors:fl',        lbl: '운전석 문' },
-      { id: 'doors:fr',        lbl: '조수석 문' },
-      { id: 'doors:rl',        lbl: '2열 좌측' },
-      { id: 'doors:trunk',     lbl: '트렁크' },
-      { id: 'windows:fl',      lbl: '운전석 창문' },
-      { id: 'windows:sunroof', lbl: '선루프' },
-      { id: 'tyres:fl',        lbl: '전방 좌 타이어' },
-      { id: 'tyres:fr',        lbl: '전방 우 타이어' },
-    ];
-    function renderSensorPop() {
-      const alerts = getActiveCarAlerts();
-      if (btnSensor) {
-        btnSensor.textContent = alerts.length ? `센서 · ${alerts.length}` : '센서';
-        btnSensor.classList.toggle('active-warn', alerts.length > 0);
-      }
-      if (!popSensor) return;
-      const MOODS = [
-        ['auto', '자동'], ['clear', '맑음'], ['rain', '비'], ['snow', '눈'], ['dusk', '노을'], ['night', '야간'],
-      ];
-      popSensor.innerHTML = `
-        <div class="ssp-head">
-          <span>웹 센서 시뮬레이션 <small>실차 자동 감지</small></span>
-          <button type="button" class="ssp-reset" id="btnResetSensors">모두 정상</button>
-        </div>
-        <div class="ssp-grid">
-          ${SENSOR_TEST_ITEMS.map(it => {
-            const [g, k] = it.id.split(':');
-            const on = !!(carZones[g] && carZones[g][k]);
-            return `<button type="button" class="ssp-chip ${on ? 'on' : ''}" data-sim-zone="${it.id}">${esc(it.lbl)}</button>`;
-          }).join('')}
-        </div>
-        <div class="ssp-head" style="margin-top:8px;"><span>날씨 분위기 테스트</span></div>
-        <div class="ssp-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-          ${MOODS.map(([k, lbl]) => `<button type="button" class="ssp-chip ${weatherMood === k ? 'on' : ''}" data-sim-mood="${k}">${lbl}</button>`).join('')}
-        </div>`;
-      popSensor.querySelectorAll('[data-sim-mood]').forEach(btn => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          weatherMood = btn.dataset.simMood;
-          if (liveQmlMode) qmlControl({ weatherMood });
-          else renderViewport();
-          renderSensorPop();
-        };
-      });
-      popSensor.querySelectorAll('[data-sim-zone]').forEach(btn => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          const [g, k] = btn.dataset.simZone.split(':');
-          if (!carZones[g]) return;
-          carZones[g][k] = !carZones[g][k];
-          if (liveQmlMode) {
-            qmlControl({ zones: carZones });
-            renderSensorPop();
-            return;
-          }
-          if (vState !== 'home') { vState = 'home'; page = 'car'; }
-          cloudPushSnapshot();
-          syncScreens(); renderViewport(); renderSensorPop();
-        };
-      });
-      const resetBtn = document.getElementById('btnResetSensors');
-      if (resetBtn) resetBtn.onclick = (e) => {
-        e.stopPropagation();
-        for (const g of Object.keys(carZones)) for (const k of Object.keys(carZones[g])) carZones[g][k] = false;
-        if (liveQmlMode) {
-          qmlControl({ zones: carZones });
-          renderSensorPop();
-          showToast('모든 센서가 정상 상태로 초기화되었습니다.');
-          return;
-        }
-        cloudPushSnapshot();
-        syncScreens(); renderViewport(); renderSensorPop();
-        showToast('모든 센서가 정상 상태로 초기화되었습니다.');
-      };
-    }
-    if (btnSensor && popSensor) {
-      btnSensor.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const willOpen = popSensor.hidden;
-        popSensor.hidden = !willOpen;
-        if (willOpen) {
-          renderSensorPop();
-          if (vState !== 'home' || page === 'home') { /* keep current view so user sees home pill or car status */ }
-        }
-      });
-      document.addEventListener('click', (e) => {
-        if (!popSensor.hidden && !popSensor.contains(e.target) && e.target !== btnSensor) {
-          popSensor.hidden = true;
-        }
-      });
-      renderSensorPop();
-    }
-
-    fetchLiveWeather();
+        fetchLiveWeather();
       };
     });
     vp.querySelectorAll('[data-fuel-type]').forEach(el => {
@@ -4515,7 +4539,29 @@
     },
   };
 
+  function mountHardwareStage() {
+    const screenEl = document.querySelector('.sensus-screen');
+    if (!screenEl) return;
+    if (!screenEl.querySelector('.sensus-stage-768')) {
+      const stage = document.createElement('div');
+      stage.className = 'sensus-stage-768';
+      while (screenEl.firstChild) stage.appendChild(screenEl.firstChild);
+      screenEl.appendChild(stage);
+    }
+    const updateScale = () => {
+      const w = screenEl.clientWidth;
+      if (w > 0) screenEl.style.setProperty('--sensus-scale', (w / 432).toFixed(5));
+    };
+    updateScale();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(updateScale);
+      ro.observe(screenEl);
+    }
+    window.addEventListener('resize', updateScale);
+  }
+
   function init() {
+    mountHardwareStage();
     document.querySelectorAll('.seg-btn[data-vstate]').forEach(b => b.addEventListener('click', () => {
       const next = b.dataset.vstate;
       if (liveQmlMode) { qmlControl({ vState: next }); return; }
@@ -4763,10 +4809,14 @@
           applyLiveQmlState(st);
           if (!livePollTimer) {
             livePollTimer = setInterval(async () => {
-              if (!liveQmlMode) return;
+              if (!liveQmlMode || isDraggingPill || isPointerDown) return;
               try {
                 const rr = await fetch('/qml-sim/state', { cache: 'no-store' });
-                if (rr.ok) applyLiveQmlState(await rr.json());
+                if (!rr.ok) return;
+                const st = await rr.json();
+                if (isDraggingPill || isPointerDown) return;
+                if (liveQmlState && vState === 'carplay' && st.vState === 'carplay' && st.frameSeq === liveQmlState.frameSeq) return;
+                applyLiveQmlState(st);
               } catch {}
             }, 1500);
           }
