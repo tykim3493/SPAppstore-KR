@@ -2488,9 +2488,9 @@
         : '';
     const primaryTitle = phoneMode === 'android' ? 'Android Auto' : 'CarPlay';
     const primarySub = phoneMode === 'iphone'
-      ? 'iPhone 연결됨 · 전체화면'
+      ? 'iPhone 연결 · 전체화면'
       : phoneMode === 'android'
-        ? 'Android 연결됨 · 전체화면'
+        ? 'Android 연결 · 전체화면'
         : '스마트폰 연결 대기';
 
     const alerts = getActiveCarAlerts();
@@ -2521,7 +2521,7 @@
               <span class="lv-status-dot ${hasAlert ? 'warn' : ''}"></span>
               <span>${esc(hasTyre ? '타이어 점검' : statusText)}</span>
             </button>
-            <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정"><img src="./assets/qml/sliders${isDay ? '-day' : ''}.png" alt="" style="width:18px;height:18px;display:block;" /></button>
+            <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정">${ICONS.gear}</button>
           </div>
         </div>
         <div class="lv-blank-dual-hero">
@@ -2589,7 +2589,7 @@
           <span class="lv-status-dot ${hasAlert ? 'warn' : ''}"></span>
           <span>${esc(statusText)}</span>
         </button>
-        <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정"><img src="./assets/qml/sliders${isDay ? '-day' : ''}.png" alt="" style="width:18px;height:18px;display:block;" /></button>
+        <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정">${ICONS.gear}</button>
       </div>
 
       ${(prefs.wantWeather || prefs.wantFuel) ? `<div class="lv-chip-row">
