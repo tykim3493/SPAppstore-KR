@@ -913,5 +913,5 @@ footer { padding: 28px 0 42px; border-top: 1px solid var(--hairline); margin-top
   .brand { gap: 7px; }
   .brand-hammer { width: 21px; height: 14px; }
   .brand-main, .brand-sub { font-size: 15.5px; letter-spacing: 0.11em; }
-  nav a { padding: 0 6px; font-size: 11.5px; }
+  nav a { padding: 0 7px; font-size: 11px; }
 }

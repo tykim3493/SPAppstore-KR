@@ -1323,7 +1323,7 @@
     }
     const btnEng = document.getElementById('btnSimEngine');
     if (btnEng) {
-      btnEng.textContent = liveQmlMode ? '실제 QML 1:1' : '웹 프리뷰';
+      btnEng.textContent = liveQmlMode ? '라이브 엔진' : '웹 프리뷰';
       btnEng.classList.toggle('active-live', liveQmlMode);
     }
     const btnTheme = document.getElementById('btnSimTheme');
@@ -2492,7 +2492,7 @@
         : '';
     const primaryTitle = phoneMode === 'android' ? 'Android Auto' : 'CarPlay';
     const primarySub = phoneMode === 'iphone'
-      ? 'iPhone 연결됨 · 전체화면'
+      ? 'iPhone · 전체화면'
       : phoneMode === 'android'
         ? 'Android 연결됨 · 전체화면'
         : '스마트폰 연결 대기';
