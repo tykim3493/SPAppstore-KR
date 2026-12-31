@@ -59,6 +59,31 @@
               <span class="hero-dim-title">12.3인치 계기판 실시간 연동</span>
               <span class="hero-dim-meta">1440 × 540</span>
             </div>
+            <div class="whud-preview" id="whudPreview" aria-label="볼보 순정 W-HUD 전면유리 투사 미리보기">
+              <div class="whud-glass">
+                <div class="whud-speed-grp">
+                  <span class="whud-limit">60</span>
+                  <strong class="whud-spd tabular-nums" id="whudSpeed">58</strong>
+                  <small>km/h</small>
+                </div>
+                <div class="whud-turn-grp" id="whudTurnGrp">
+                  <span class="whud-arrow" id="whudTurnIcon" aria-hidden="true">↰</span>
+                  <div class="whud-turn-txt">
+                    <strong class="tabular-nums" id="whudDist">23m</strong>
+                    <span id="whudRoad">교차로 좌회전</span>
+                  </div>
+                </div>
+                <span class="whud-engine-tag" id="whudEngineTag">W-HUD · WASM</span>
+              </div>
+              <div class="whud-pills" role="group" aria-label="W-HUD 길안내 테스트">
+                <button type="button" class="whud-pill active" data-whud-preset="left">좌회전 23m</button>
+                <button type="button" class="whud-pill" data-whud-preset="right">우회전 1.2km</button>
+                <button type="button" class="whud-pill" data-whud-preset="straight">직진 450m</button>
+                <button type="button" class="whud-pill" data-whud-preset="uturn">유턴</button>
+                <button type="button" class="whud-pill" data-whud-preset="round">회전</button>
+                <button type="button" class="whud-pill" data-whud-preset="free">일반주행</button>
+              </div>
+            </div>
             <div class="dim-bezel" aria-label="12.3인치 볼보 계기판">
               <div class="dim-screen">
                 <canvas id="dimCanvas" class="dim-canvas" width="1440" height="540" aria-label="12.3인치 볼보 계기판 1440×540 실측 시뮬레이터"></canvas>
@@ -77,6 +102,7 @@
                 <button class="seg-btn" data-vstate="tile">순정 타일</button>
               </div>
               <div class="mode-toggles">
+                <button class="net-btn" id="btnSimIhuGen" type="button" aria-label="IHU 세대 전환">IHU 3.2</button>
                 <button class="net-btn active-dark" id="btnSimTheme" aria-label="주야간 테마 전환">야간</button>
                 <button class="net-btn" id="btnSimPhone" aria-label="스마트폰 연결 상태 전환">iPhone 연결</button>
                 <button class="net-btn" id="btnSimSensor" type="button" aria-label="웹 센서 시뮬레이션">센서</button>

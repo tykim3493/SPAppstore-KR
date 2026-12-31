@@ -2684,3 +2684,410 @@
   .lv-qr-box { width: 112px; height: 112px; }
   .lv-pair-code { font-size: 18px; }
 }
+
+/* ===== Sensus Play v2.3.0 — Authentic Font, Live QML Layer, W-HUD Preview, Ambient & Blank Layouts ===== */
+@font-face {
+  font-family: 'SensusPlayKR';
+  src: url('./assets/SensusPlayKR.ttf') format('truetype');
+  font-weight: 400 800;
+  font-display: swap;
+}
+.sp-viewport {
+  font-family: 'SensusPlayKR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  position: relative;
+}
+
+.net-btn.active-live {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #059669;
+  font-weight: 700;
+}
+.net-btn { white-space: nowrap; flex-shrink: 0; }
+
+/* Live QtQuick QML Overlay Layer (Admin :4840 real QML 1:1 mode) */
+.qml-live-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+.qml-live-wrap.interactive {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.qml-live-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.qml-live-badge {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 45;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(5, 150, 105, 0.88);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.qml-tile-slot {
+  position: relative;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0a101d;
+  min-height: 228px;
+}
+
+/* Volvo W-HUD Windshield Projection Preview */
+.whud-preview {
+  width: 100%;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: linear-gradient(180deg, #070c17 0%, #0d1629 100%);
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+.whud-glass {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.12), rgba(7, 12, 23, 0.1) 70%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: #f8fafc;
+}
+.whud-speed-grp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.whud-limit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0f172a;
+  border: 2.5px solid #dc2626;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.whud-spd {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  color: #f8fafc;
+}
+.whud-speed-grp small {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+.whud-turn-grp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  transition: opacity 0.18s ease;
+}
+.whud-turn-grp.idle {
+  opacity: 0.42;
+}
+.whud-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0f2fe;
+  font-size: 19px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.whud-turn-txt {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+.whud-turn-txt strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+}
+.whud-turn-txt span {
+  font-size: 10px;
+  color: #bae6fd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.whud-engine-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 999px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.whud-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.whud-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.whud-pill:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.whud-pill.active {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #fff;
+}
+
+/* 7-Mood Dynamic Weather Ambient Layer */
+.lv-ambient-mood {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.42;
+}
+.theme-day .lv-ambient-mood { opacity: 0.24; }
+.lv-ambient-rain i {
+  position: absolute;
+  top: -24px;
+  width: 1.5px;
+  height: 16px;
+  border-radius: 2px;
+  background: #9ec5f8;
+  opacity: 0.32;
+  transform: rotate(14deg);
+  animation: spRainFall 1.5s linear infinite;
+}
+.lv-ambient-snow i {
+  position: absolute;
+  top: -16px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e8f2ff;
+  opacity: 0.44;
+  animation: spSnowFall 4.2s linear infinite;
+}
+@keyframes spRainFall {
+  0% { transform: translateY(0) rotate(14deg); }
+  100% { transform: translateY(340px) translateX(-45px) rotate(14deg); }
+}
+@keyframes spSnowFall {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(340px) translateX(18px); }
+}
+
+/* Tyre Alert Highlight on Home status pill */
+.lv-status-btn.tyre-warn {
+  background: rgba(92, 58, 18, 0.42);
+  border-color: #f59e0b;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+/* Blank Model (carModel === 5) Typographic Hero & 2-Column Briefing Cards */
+.lv-home.is-blank .lv-blank-hero {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 4px 10px;
+}
+.lv-blank-clock {
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--sp-text);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.lv-blank-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.lv-blank-date {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sp-text2);
+  white-space: nowrap;
+}
+.lv-blank-brief-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.lv-blank-brief-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 12px 13px;
+  min-height: 98px;
+  border-radius: 18px;
+  background: var(--sp-card);
+  border: 1px solid var(--sp-line);
+  color: var(--sp-text);
+  text-align: left;
+  cursor: pointer;
+}
+.lv-blank-brief-card .top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sp-text2);
+}
+.lv-blank-brief-card .val {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--sp-text);
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lv-blank-brief-card .val.sm { font-size: 14px; }
+.lv-blank-brief-card .sub {
+  font-size: 11px;
+  color: var(--sp-text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* CarPlay Live FPS & Latency Badge */
+.lv-fps-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 46;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(13, 19, 32, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #e2f1ff;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* 4-Tile Banner & Live CarPlay Mini Preview */
+.oem-tile-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  background: var(--sp-surface);
+  border-bottom: 1px solid var(--sp-line);
+}
+.oem-tile-banner img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.oem-tile-banner strong { display: block; font-size: 13px; color: var(--sp-text); }
+.oem-tile-banner span { display: block; font-size: 10.5px; color: var(--sp-text2); }
+.oem-tile-live-pill {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(16, 23, 36, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.oem-tile-live-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+/* CarPlay Pinch Zoom control chip */
+.cp-pinch-btns {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 15;
+  display: flex;
+  gap: 4px;
+}
+.cp-pinch-btns button {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.82);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .whud-glass { flex-wrap: wrap; gap: 6px; }
+  .whud-engine-tag { margin-left: auto; }
+}
