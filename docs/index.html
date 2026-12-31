@@ -56,32 +56,43 @@
 
           <div class="hero-dim-wrap">
             <div class="hero-dim-head">
-              <span class="hero-dim-title">12.3인치 계기판 실시간 연동</span>
-              <span class="hero-dim-meta">1440 × 540</span>
+              <span class="hero-dim-title">12.3인치 계기판 · W-HUD</span>
+              <div class="dim-mode-pills" role="tablist" aria-label="계기판 표시 모드">
+                <button type="button" class="dim-mpill active" data-dim-mode-pill="map">길안내 지도</button>
+                <button type="button" class="dim-mpill" data-dim-mode-pill="split-music">지도 + 멜론</button>
+                <button type="button" class="dim-mpill" data-dim-mode-pill="split-car">지도 + 차량</button>
+                <button type="button" class="dim-mpill" data-dim-mode-pill="gauge">차량 게이지</button>
+              </div>
             </div>
             <div class="whud-preview" id="whudPreview" aria-label="볼보 순정 W-HUD 전면유리 투사 미리보기">
-              <div class="whud-glass">
-                <div class="whud-speed-grp">
-                  <span class="whud-limit">60</span>
-                  <strong class="whud-spd tabular-nums" id="whudSpeed">58</strong>
-                  <small>km/h</small>
+              <div class="whud-top-row">
+                <span class="whud-label">볼보 순정 W-HUD</span>
+                <div class="whud-pills" role="group" aria-label="W-HUD 길안내 테스트">
+                  <button type="button" class="whud-pill active" data-whud-preset="left">좌회전 23m</button>
+                  <button type="button" class="whud-pill" data-whud-preset="right">우회전 1.2km</button>
+                  <button type="button" class="whud-pill" data-whud-preset="straight">직진 450m</button>
+                  <button type="button" class="whud-pill" data-whud-preset="uturn">유턴</button>
+                  <button type="button" class="whud-pill" data-whud-preset="round">회전</button>
+                  <button type="button" class="whud-pill" data-whud-preset="free">일반주행</button>
                 </div>
-                <div class="whud-turn-grp" id="whudTurnGrp">
-                  <span class="whud-arrow" id="whudTurnIcon" aria-hidden="true">↰</span>
-                  <div class="whud-turn-txt">
-                    <strong class="tabular-nums" id="whudDist">23m</strong>
-                    <span id="whudRoad">교차로 좌회전</span>
+                <span class="whud-engine-tag" id="whudEngineTag">W-HUD · C/WASM</span>
+              </div>
+              <div class="whud-glass">
+                <div class="whud-horizon" aria-hidden="true"></div>
+                <div class="whud-hud-proj">
+                  <div class="whud-speed-grp">
+                    <span class="whud-limit">60</span>
+                    <strong class="whud-spd tabular-nums" id="whudSpeed">58</strong>
+                  </div>
+                  <div class="whud-turn-grp" id="whudTurnGrp">
+                    <span class="whud-arrow" id="whudTurnIcon" aria-hidden="true"></span>
+                    <span class="whud-sep" aria-hidden="true"></span>
+                    <div class="whud-turn-txt">
+                      <strong class="tabular-nums" id="whudDist">23 m</strong>
+                      <span id="whudRoad">교차로 좌회전</span>
+                    </div>
                   </div>
                 </div>
-                <span class="whud-engine-tag" id="whudEngineTag">W-HUD · WASM</span>
-              </div>
-              <div class="whud-pills" role="group" aria-label="W-HUD 길안내 테스트">
-                <button type="button" class="whud-pill active" data-whud-preset="left">좌회전 23m</button>
-                <button type="button" class="whud-pill" data-whud-preset="right">우회전 1.2km</button>
-                <button type="button" class="whud-pill" data-whud-preset="straight">직진 450m</button>
-                <button type="button" class="whud-pill" data-whud-preset="uturn">유턴</button>
-                <button type="button" class="whud-pill" data-whud-preset="round">회전</button>
-                <button type="button" class="whud-pill" data-whud-preset="free">일반주행</button>
               </div>
             </div>
             <div class="dim-bezel" aria-label="12.3인치 볼보 계기판">

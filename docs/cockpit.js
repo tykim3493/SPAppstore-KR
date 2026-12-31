@@ -426,12 +426,68 @@
   let liveCardKey = '';
   let livePollTimer = null;
   let hudDiagMsg = '';
+  let isPointerDown = false;
+  let deferredRender = false;
+  let qmlInputChain = Promise.resolve();
+  let vehTipTimer = null;
+
+  function showVehicleOnlyTip(targetEl, msg) {
+    let tip = document.getElementById('spVehTooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'spVehTooltip';
+      tip.className = 'sp-veh-tooltip';
+      document.body.appendChild(tip);
+    }
+    tip.textContent = msg;
+    tip.classList.add('show');
+    if (targetEl && targetEl.getBoundingClientRect) {
+      const r = targetEl.getBoundingClientRect();
+      const tw = Math.min(290, window.innerWidth - 24);
+      tip.style.maxWidth = `${tw}px`;
+      const left = Math.max(12, Math.min(window.innerWidth - tw - 12, r.left + r.width / 2 - tw / 2));
+      const top = Math.max(12, r.top - 56);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    }
+    clearTimeout(vehTipTimer);
+    vehTipTimer = setTimeout(() => { tip.classList.remove('show'); }, 3200);
+    showToast(msg);
+  }
+
+  function kstTime12() {
+    const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    let h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m} <small>${ap}</small>`;
+  }
+
+  function kstTime12Plain() {
+    const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    let h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m} ${ap}`;
+  }
+
+  function whudArrowSvg(code) {
+    const s = 'fill="none" stroke="#F4F8FF" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"';
+    if (code === 2) return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 40V17H14" ${s}/><polygon points="15,8 5,17 15,26" fill="#F4F8FF"/></svg>`;
+    if (code === 3) return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 40V17H34" ${s}/><polygon points="33,8 43,17 33,26" fill="#F4F8FF"/></svg>`;
+    if (code === 1) return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41V14" ${s}/><polygon points="14,16 24,5 34,16" fill="#F4F8FF"/></svg>`;
+    if (code === 6) return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M32 39V16C32 10 16 10 16 16V31" ${s}/><polygon points="7,29 16,40 25,29" fill="#F4F8FF"/></svg>`;
+    if (code === 7) return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="10" fill="none" stroke="#F4F8FF" stroke-width="4.4"/><path d="M24 42V36M24 16V9" ${s}/><polygon points="16,11 24,3 32,11" fill="#F4F8FF"/></svg>`;
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41V14" ${s}/><polygon points="14,16 24,5 34,16" fill="#F4F8FF"/></svg>`;
+  }
 
   const WHUD_PRESETS = {
     left:     { active: true,  arrow: '↰', code: 2, dist: '23m',   road: '교차로 좌회전',   speed: 58 },
     right:    { active: true,  arrow: '↱', code: 3, dist: '1.2km', road: '테헤란로 우회전', speed: 62 },
     straight: { active: true,  arrow: '↑', code: 1, dist: '450m',  road: '강남대로 직진',   speed: 74 },
-    uturn:    { active: true,  arrow: '↶', code: 6, dist: '180m',  road: '교차로 유턴',     speed: 32 },
+    uturn:    { active: true,  arrow: '↶', code: 6, dist: '80m',   road: '교차로 유턴',     speed: 32 },
     round:    { active: true,  arrow: '↻', code: 7, dist: '320m',  road: '회전교차로',      speed: 40 },
     free:     { active: false, arrow: '•', code: 0, dist: '',      road: '일반 주행 중',    speed: 68 },
   };
@@ -538,10 +594,12 @@
       ctx.fillRect(cx - 6, ay0 + 14, 12, cy - 16 - (ay0 + 14));
       ctx.beginPath(); ctx.moveTo(cx, ay0); ctx.lineTo(cx - 18, ay0 + 22); ctx.lineTo(cx + 18, ay0 + 22); ctx.closePath(); ctx.fill();
     }
-    ctx.font = 'bold 42px Helvetica, Arial, sans-serif';
+    ctx.font = 'bold 40px Helvetica, Arial, sans-serif';
     ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-    ctx.fillStyle = '#f8f8f8'; ctx.fillText(p.dist, bx0 + 160, by0 + 28);
-    ctx.fillStyle = '#dce0e6'; ctx.fillText('Turn', bx0 + 160, by0 + 88);
+    ctx.fillStyle = '#f8f8f8';
+    ctx.fillText(p.dist, bx0 + 158, by0 + 30);
+    ctx.fillStyle = '#dce0e6';
+    ctx.fillText('Turn', bx0 + 158, by0 + 88);
     return c;
   }
 
@@ -551,23 +609,27 @@
     const dst = document.getElementById('whudDist');
     const rd  = document.getElementById('whudRoad');
     const spd = document.getElementById('whudSpeed');
+    const lim = document.querySelector('.whud-limit');
     const tag = document.getElementById('whudEngineTag');
     if (spd) spd.textContent = String(preset.speed || 58);
+    if (lim) lim.textContent = String(routeState.limit || 60);
     if (tag) tag.textContent = engineLabel;
     if (!grp || !ico || !dst || !rd) return;
     if (!prefs.hudOn) {
       grp.classList.add('idle');
-      ico.textContent = '—'; dst.textContent = 'W-HUD 꺼짐'; rd.textContent = '계기판 설정에서 켜기';
+      ico.innerHTML = ''; dst.textContent = ''; rd.textContent = '';
       return;
     }
     if (res && res.active) {
       grp.classList.remove('idle');
-      ico.textContent = ARROW_CODE_MAP[res.arrow] || preset.arrow || '↑';
-      dst.textContent = res.distance || preset.dist || '-';
-      rd.textContent = `${ARROW_NAME_MAP[res.arrow] || '안내'} · ${preset.road}`;
+      ico.innerHTML = whudArrowSvg(res.arrow || preset.code);
+      const rawDist = String(res.distance || preset.dist || '');
+      const cleanDist = (preset.code === 3 && rawDist === '.2m') ? '1.2km' : rawDist;
+      dst.textContent = cleanDist.replace(/(\d)(km|m)$/i, '$1 $2');
+      rd.textContent = preset.road || ARROW_NAME_MAP[res.arrow] || '안내';
     } else {
       grp.classList.add('idle');
-      ico.textContent = '•'; dst.textContent = '대기'; rd.textContent = '상단 TBT 배너 없음 (일반주행)';
+      ico.innerHTML = ''; dst.textContent = ''; rd.textContent = '';
     }
   }
 
@@ -1066,20 +1128,19 @@
 
   function renderSensusChrome() {
     const statusEl = document.querySelector('.sensus-status');
-    const c = getCity();
     if (statusEl) {
       const online = !offlineMode;
       statusEl.innerHTML = `
         <div class="st-left">
-          <span class="st-sig ${online ? '' : 'off'}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span class="st-lte">${online ? 'LTE' : '오프'}</span>
-          <svg class="st-ico ${online ? 'on' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.2 6.4a8.2 8.2 0 0 1 11.6 0"/><path d="M4.6 9a5 5 0 0 1 6.8 0"/><circle cx="8" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+          <svg class="st-ico ${online ? 'on' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><path d="M2.2 8h11.6M8 2c2 2.2 2 9.8 0 12M8 2C6 4.2 6 11.8 8 14"/></svg>
           <svg class="st-ico ${phoneMode !== 'none' ? 'on' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M8 2.2v11.6l3.4-3L5 5.2"/><path d="M8 2.2l3.4 3L5 10.8"/></svg>
+          <svg class="st-ico on" viewBox="0 0 16 16" fill="currentColor"><path d="M2 8.2l11.5-5.2L8.4 14.5 7.2 9.4z"/></svg>
+          <svg class="st-ico ${online ? 'on' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.2 6.4a8.2 8.2 0 0 1 11.6 0"/><path d="M4.6 9a5 5 0 0 1 6.8 0"/><circle cx="8" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
         </div>
-        <span class="st-handle" aria-hidden="true"></span>
+        <span class="st-handle double" aria-hidden="true"><i></i><i></i></span>
         <div class="st-right">
-          <span class="st-temp js-st-temp">${c.temp.toFixed(1)}°</span>
-          <span class="st-clock" id="simClock">${kstTime()}</span>
+          <span class="st-play" aria-hidden="true">${playing ? '❚❚' : '▶'}</span>
+          <span class="st-clock" id="simClock">${kstTime12()}</span>
         </div>`;
     }
 
@@ -1089,15 +1150,15 @@
       const dotCol = (t) => t <= 19.0 ? '#38bdf8' : t >= 23.0 ? '#fb923c' : '#cbd5e1';
       climEl.innerHTML = `
         <div class="sc-zone left">
+          <div class="sc-temp-ctrl">
+            <button class="sc-step" data-clim="l-dn" aria-label="운전석 온도 내림">−</button>
+            <span class="sc-temp-val"><strong>${fmtClimateTemp(lt).replace('°', '°C')}</strong><i style="background:${dotCol(lt)}"></i></span>
+            <button class="sc-step" data-clim="l-up" aria-label="운전석 온도 올림">+</button>
+          </div>
           <button class="sc-seat-btn ${climateState.leftSeat > 0 ? 'lit' : ''}" data-clim="l-seat" aria-label="운전석 열선시트 ${climateState.leftSeat}단">
             ${renderVolvoSeatSvg(climateState.leftSeat, false)}
             <span class="sc-heat-bars">${[1,2,3].map(n => `<i class="${climateState.leftSeat >= n ? 'on' : ''}"></i>`).join('')}</span>
           </button>
-          <div class="sc-temp-ctrl">
-            <button class="sc-step" data-clim="l-dn" aria-label="운전석 온도 내림">−</button>
-            <span class="sc-temp-val"><strong>${fmtClimateTemp(lt)}</strong><i style="background:${dotCol(lt)}"></i></span>
-            <button class="sc-step" data-clim="l-up" aria-label="운전석 온도 올림">+</button>
-          </div>
         </div>
         <button class="sc-center" data-clim="fan" aria-label="공조 풍량 제어">
           <svg class="sc-person-svg" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1109,24 +1170,18 @@
             <strong>${climateState.auto ? 'AUTO' : `풍량 ${climateState.fan}`}</strong>
             <span class="sc-fan-ticks">${[1,2,3,4,5].map(n => `<i class="${climateState.fan >= n ? 'on' : ''}"></i>`).join('')}</span>
           </span>
-          <svg class="sc-fan-svg ${climateState.auto ? 'auto' : ''}" viewBox="0 0 20 20" fill="currentColor">
-            <circle cx="10" cy="10" r="1.7"/>
-            <path d="M10 8.2c0-2.6 1.2-5 3-5 1.1 0 1.4 1.3.7 2.5-.6 1.1-1.9 2.2-3.7 2.5z"/>
-            <path d="M11.8 10c2.6 0 5 1.2 5 3 0 1.1-1.3 1.4-2.5.7-1.1-.6-2.2-1.9-2.5-3.7z"/>
-            <path d="M10 11.8c0 2.6-1.2 5-3 5-1.1 0-1.4-1.3-.7-2.5.6-1.1 1.9-2.2 3.7-2.5z"/>
-            <path d="M8.2 10c-2.6 0-5-1.2-5-3 0-1.1 1.3-1.4 2.5-.7 1.1.6 2.2 1.9 2.5 3.7z"/>
-          </svg>
+          <span class="sc-ac-tag">AC<br/>OFF</span>
         </button>
         <div class="sc-zone right">
-          <div class="sc-temp-ctrl">
-            <button class="sc-step" data-clim="r-dn" aria-label="동승석 온도 내림">−</button>
-            <span class="sc-temp-val"><strong>${fmtClimateTemp(rt)}</strong><i style="background:${dotCol(rt)}"></i></span>
-            <button class="sc-step" data-clim="r-up" aria-label="동승석 온도 올림">+</button>
-          </div>
           <button class="sc-seat-btn ${climateState.rightSeat > 0 ? 'lit' : ''}" data-clim="r-seat" aria-label="동승석 열선시트 ${climateState.rightSeat}단">
             <span class="sc-heat-bars">${[1,2,3].map(n => `<i class="${climateState.rightSeat >= n ? 'on' : ''}"></i>`).join('')}</span>
             ${renderVolvoSeatSvg(climateState.rightSeat, true)}
           </button>
+          <div class="sc-temp-ctrl">
+            <button class="sc-step" data-clim="r-dn" aria-label="동승석 온도 내림">−</button>
+            <span class="sc-temp-val"><strong>${fmtClimateTemp(rt).replace('°', '°C')}</strong><i style="background:${dotCol(rt)}"></i></span>
+            <button class="sc-step" data-clim="r-up" aria-label="동승석 온도 올림">+</button>
+          </div>
         </div>`;
       climEl.querySelectorAll('[data-clim]').forEach(btn => {
         btn.onclick = () => {
@@ -1143,6 +1198,7 @@
             else { climateState.auto = true; climateState.fan = 3; }
           }
           renderSensusChrome();
+          showVehicleOnlyTip(btn, '실제 차량(IHU) 연동 시 순정 공조기 하드웨어와 직접 동기화됩니다.');
         };
       });
     }
@@ -1270,6 +1326,10 @@
     if (connBadge) {
       connBadge.textContent = offlineMode ? '오프라인' : (phoneMode === 'iphone' ? '카링킷 · LTE' : phoneMode === 'android' ? 'Android · USB' : '연결 대기 · LTE');
     }
+    const activeDimPill = !prefs.dimMapOn ? 'gauge' : (Number(prefs.dimSplit) === 1 ? 'split-music' : (Number(prefs.dimSplit) === 2 ? 'split-car' : 'map'));
+    document.querySelectorAll('[data-dim-mode-pill]').forEach(p => {
+      p.classList.toggle('active', p.dataset.dimModePill === activeDimPill);
+    });
     renderSensusChrome();
 
     // 12.3" DIM Hardware-Accurate Canvas Compositor (Sharp LQ123B5RW01 1440×540 / DU1 640×480)
@@ -1306,8 +1366,8 @@
     gradSide: 44,
     gradTop: 38,
     doorPreview: false,
-    previewMode: 'gauge-large',    // 'auto' | 'gauge-large' | 'gauge-small' | 'tmap-large' | 'tmap-small' | 'tmap-safe' | 'tmap-full' | 'gauge' | 'v200-bug'
-    showGuides: true,
+    previewMode: 'auto',
+    showGuides: false,
     customBgUrl: '',
   };
 
@@ -1556,64 +1616,285 @@
     ctx.closePath();
   }
 
-  function drawDial(ctx, cx, cy, R, value, maxVal, isSpeed, accentColor) {
-    const gradPx = dimCal.gradSide * DIM_DU_SCALE;
-    // Soft outer vignette shadow matching Volvo DIM bezel falloff
-    const outer = ctx.createRadialGradient(cx, cy, R - 8, cx, cy, R + gradPx);
-    outer.addColorStop(0, 'rgba(5, 8, 15, 1)');
-    outer.addColorStop(0.28, 'rgba(5, 8, 15, 0.92)');
-    outer.addColorStop(1, 'rgba(5, 8, 15, 0)');
-    ctx.fillStyle = outer;
+  function drawVolvoOverheadCar(ctx, cx, cy) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(cx, cy, R + gradPx, 0, Math.PI * 2);
+    ctx.roundRect ? ctx.roundRect(cx - 26, cy - 15, 52, 30, 8) : roundRectPath(ctx, cx - 26, cy - 15, 52, 30, 8);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24, -Math.PI * 0.8, -Math.PI * 0.2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24, Math.PI * 0.2, Math.PI * 0.8);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(cx - 11, cy - 10, 22, 20, 5) : roundRectPath(ctx, cx - 11, cy - 10, 22, 20, 5);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(241, 245, 249, 0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRealisticKoreanMap(fctx, x0, y0, w, h, showTbtBanner) {
+    fctx.save();
+    fctx.beginPath();
+    fctx.rect(x0, y0, w, h);
+    fctx.clip();
+
+    // Base Volvo/TMAP slate-day-evening urban map background matching IMG_4713.jpg / IMG_4714.jpg
+    const mbg = fctx.createLinearGradient(x0, y0, x0, y0 + h);
+    mbg.addColorStop(0, '#1e2c42');
+    mbg.addColorStop(0.55, '#2b3c54');
+    mbg.addColorStop(1, '#31445f');
+    fctx.fillStyle = mbg;
+    fctx.fillRect(x0, y0, w, h);
+
+    // Subtle park / green zone
+    fctx.fillStyle = '#2d4b44';
+    fctx.beginPath();
+    fctx.moveTo(x0 + w * 0.56, y0 + h * 0.55);
+    fctx.lineTo(x0 + w * 0.92, y0 + h * 0.58);
+    fctx.lineTo(x0 + w * 0.96, y0 + h * 0.95);
+    fctx.lineTo(x0 + w * 0.58, y0 + h * 0.95);
+    fctx.closePath();
+    fctx.fill();
+
+    // 3D-perspective apartment/urban blocks
+    const blocks = [
+      [0.06, 0.34, 0.16, 0.11, '305'], [0.25, 0.36, 0.14, 0.10, '306'],
+      [0.62, 0.35, 0.16, 0.10, '603'], [0.80, 0.37, 0.14, 0.09, '601'],
+      [0.08, 0.52, 0.18, 0.13, '301'], [0.64, 0.58, 0.17, 0.11, '309'],
+      [0.06, 0.72, 0.19, 0.14, '307'], [0.62, 0.76, 0.18, 0.13, '310'],
+    ];
+    for (const [bx, by, bw, bh, lbl] of blocks) {
+      const px = x0 + w * bx, py = y0 + h * by, pw = w * bw, ph = h * bh;
+      fctx.fillStyle = 'rgba(15, 23, 38, 0.45)';
+      fctx.fillRect(px + 4, py + 5, pw, ph);
+      fctx.fillStyle = '#3b4f6b';
+      fctx.fillRect(px, py, pw, ph);
+      fctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      fctx.lineWidth = 1;
+      fctx.strokeRect(px, py, pw, ph);
+      fctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+      fctx.font = '600 11px SensusPlayKR, Pretendard, sans-serif';
+      fctx.textAlign = 'center';
+      fctx.textBaseline = 'middle';
+      fctx.fillText(lbl, px + pw / 2, py + ph / 2);
+    }
+
+    // Perspective roads (main arterial + cross)
+    fctx.fillStyle = '#4e6480';
+    // Vertical main road tapering toward horizon
+    fctx.beginPath();
+    fctx.moveTo(x0 + w * 0.47, y0);
+    fctx.lineTo(x0 + w * 0.53, y0);
+    fctx.lineTo(x0 + w * 0.61, y0 + h);
+    fctx.lineTo(x0 + w * 0.39, y0 + h);
+    fctx.closePath();
+    fctx.fill();
+    // Cross arterial road
+    fctx.fillRect(x0, y0 + h * 0.47, w, h * 0.068);
+    // Dashed center lines
+    fctx.strokeStyle = 'rgba(241, 245, 249, 0.35)';
+    fctx.lineWidth = 1.8;
+    fctx.setLineDash([8, 8]);
+    fctx.beginPath();
+    fctx.moveTo(x0 + w * 0.5, y0);
+    fctx.lineTo(x0 + w * 0.5, y0 + h);
+    fctx.stroke();
+    fctx.beginPath();
+    fctx.moveTo(x0, y0 + h * 0.504);
+    fctx.lineTo(x0 + w, y0 + h * 0.504);
+    fctx.stroke();
+    fctx.setLineDash([]);
+
+    // Korean POI labels like IMG_4713.jpg / IMG_4714.jpg
+    const pois = [
+      [0.24, 0.30, '중계청구3차', '#f1f5f9', 12],
+      [0.72, 0.31, '수암초교앞', '#e2e8f0', 11.5],
+      [0.74, 0.66, '다람쥐공원', '#a7f3d0', 11.5],
+      [0.25, 0.67, '세븐일레븐', '#fde68a', 11],
+      [0.77, 0.44, 'GS25', '#bae6fd', 11],
+    ];
+    fctx.textAlign = 'center';
+    for (const [lx, ly, txt, col, sz] of pois) {
+      fctx.font = `700 ${sz}px SensusPlayKR, Pretendard, sans-serif`;
+      fctx.lineWidth = 3;
+      fctx.strokeStyle = 'rgba(15, 23, 38, 0.85)';
+      fctx.strokeText(txt, x0 + w * lx, y0 + h * ly);
+      fctx.fillStyle = col;
+      fctx.fillText(txt, x0 + w * lx, y0 + h * ly);
+    }
+
+    // Active blue route path with bright white chevrons
+    fctx.lineCap = 'round';
+    fctx.lineJoin = 'round';
+    fctx.strokeStyle = '#0c4a6e';
+    fctx.lineWidth = 17;
+    fctx.beginPath();
+    fctx.moveTo(x0 + w * 0.5, y0 + h * 0.92);
+    fctx.lineTo(x0 + w * 0.5, y0 + h * 0.504);
+    fctx.lineTo(x0 + w * (hudPreset === 'right' ? 0.86 : 0.16), y0 + h * 0.504);
+    fctx.stroke();
+
+    fctx.strokeStyle = '#0ea5e9';
+    fctx.lineWidth = 11;
+    fctx.stroke();
+
+    fctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    fctx.lineWidth = 2.6;
+    fctx.setLineDash([6, 12]);
+    fctx.stroke();
+    fctx.setLineDash([]);
+
+    // 3D Car Avatar at bottom-center (matching IMG_4706.jpg / IMG_4713.jpg blue vehicle marker)
+    const cx = x0 + w * 0.5;
+    const cy = y0 + h * 0.80;
+    fctx.fillStyle = 'rgba(37, 99, 235, 0.30)';
+    fctx.beginPath();
+    fctx.arc(cx, cy, 24, 0, Math.PI * 2);
+    fctx.fill();
+    fctx.fillStyle = '#1d4ed8';
+    fctx.strokeStyle = '#93c5fd';
+    fctx.lineWidth = 2;
+    roundRectPath(fctx, cx - 11, cy - 19, 22, 38, 7);
+    fctx.fill();
+    fctx.stroke();
+    fctx.fillStyle = '#dbeafe';
+    roundRectPath(fctx, cx - 8, cy - 11, 16, 10, 3);
+    fctx.fill();
+    fctx.fillStyle = '#eff6ff';
+    roundRectPath(fctx, cx - 7, cy + 5, 14, 7, 2);
+    fctx.fill();
+
+    // Exact IMG_4713.jpg frosted slate-gray CarPlay top TBT maneuver banner
+    if (showTbtBanner && hudPreset !== 'free') {
+      const p = WHUD_PRESETS[hudPreset] || WHUD_PRESETS.left;
+      const bw = Math.min(w - 116, 360);
+      const bh = 86;
+      const bx = x0 + Math.round((w - bw) / 2);
+      const by = y0 + 18;
+      fctx.fillStyle = 'rgba(84, 96, 112, 0.88)';
+      fctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      fctx.lineWidth = 1.5;
+      roundRectPath(fctx, bx, by, bw, bh, 18);
+      fctx.fill();
+      fctx.stroke();
+
+      // White geometric turn arrow inside left area
+      fctx.save();
+      fctx.strokeStyle = '#ffffff';
+      fctx.fillStyle = '#ffffff';
+      fctx.lineWidth = 6.5;
+      fctx.lineCap = 'square';
+      fctx.lineJoin = 'miter';
+      const ax = bx + 54, ay = by + 44;
+      if (p.code === 2) {
+        fctx.beginPath(); fctx.moveTo(ax + 12, ay + 20); fctx.lineTo(ax + 12, ay - 10); fctx.lineTo(ax - 12, ay - 10); fctx.stroke();
+        fctx.beginPath(); fctx.moveTo(ax - 10, ay - 22); fctx.lineTo(ax - 24, ay - 10); fctx.lineTo(ax - 10, ay + 2); fctx.closePath(); fctx.fill();
+      } else if (p.code === 3) {
+        fctx.beginPath(); fctx.moveTo(ax - 12, ay + 20); fctx.lineTo(ax - 12, ay - 10); fctx.lineTo(ax + 12, ay - 10); fctx.stroke();
+        fctx.beginPath(); fctx.moveTo(ax + 10, ay - 22); fctx.lineTo(ax + 24, ay - 10); fctx.lineTo(ax + 10, ay + 2); fctx.closePath(); fctx.fill();
+      } else if (p.code === 6) {
+        fctx.beginPath(); fctx.moveTo(ax + 10, ay + 20); fctx.lineTo(ax + 10, ay - 8); fctx.arc(ax - 1, ay - 8, 11, 0, Math.PI, true); fctx.lineTo(ax - 12, ay + 12); fctx.stroke();
+        fctx.beginPath(); fctx.moveTo(ax - 22, ay + 8); fctx.lineTo(ax - 12, ay + 22); fctx.lineTo(ax - 2, ay + 8); fctx.closePath(); fctx.fill();
+      } else if (p.code === 7) {
+        fctx.lineWidth = 5;
+        fctx.beginPath(); fctx.arc(ax, ay + 2, 12, 0, Math.PI * 2); fctx.stroke();
+        fctx.beginPath(); fctx.moveTo(ax, ay + 24); fctx.lineTo(ax, ay + 14); fctx.moveTo(ax, ay - 10); fctx.lineTo(ax, ay - 18); fctx.stroke();
+        fctx.beginPath(); fctx.moveTo(ax - 9, ay - 16); fctx.lineTo(ax, ay - 27); fctx.lineTo(ax + 9, ay - 16); fctx.closePath(); fctx.fill();
+      } else {
+        fctx.beginPath(); fctx.moveTo(ax, ay + 22); fctx.lineTo(ax, ay - 12); fctx.stroke();
+        fctx.beginPath(); fctx.moveTo(ax - 12, ay - 10); fctx.lineTo(ax, ay - 24); fctx.lineTo(ax + 12, ay - 10); fctx.closePath(); fctx.fill();
+      }
+      fctx.restore();
+
+      fctx.textAlign = 'left';
+      fctx.textBaseline = 'top';
+      fctx.fillStyle = '#ffffff';
+      fctx.font = '800 28px SensusPlayKR, Pretendard, sans-serif';
+      fctx.fillText(p.dist.replace(/(\d)(km|m)$/i, '$1$2'), bx + 102, by + 16);
+      fctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+      fctx.font = '600 18px SensusPlayKR, Pretendard, sans-serif';
+      fctx.fillText(p.road, bx + 102, by + 51);
+    }
+
+    fctx.restore();
+  }
+
+  function drawDial(ctx, cx, cy, R, value, maxVal, isSpeed) {
+    // Opaque circular face that masks map edges behind Volvo XC90 Dynamic round dials (IMG_4713.jpg)
+    ctx.save();
+    ctx.fillStyle = '#04060a';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + 6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Metallic dark dial face
-    const face = ctx.createRadialGradient(cx, cy - R * 0.25, R * 0.1, cx, cy, R);
-    face.addColorStop(0, '#0f1829');
-    face.addColorStop(0.7, '#080e1a');
-    face.addColorStop(1, '#04070d');
+    // Soft outer black halo where the round dial meets the center map
+    const halo = ctx.createRadialGradient(cx, cy, R - 2, cx, cy, R + 22);
+    halo.addColorStop(0, 'rgba(4, 6, 10, 0.95)');
+    halo.addColorStop(1, 'rgba(4, 6, 10, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Metallic brushed dark face
+    const face = ctx.createRadialGradient(cx, cy - R * 0.2, R * 0.08, cx, cy, R);
+    face.addColorStop(0, '#13161d');
+    face.addColorStop(0.75, '#07090e');
+    face.addColorStop(1, '#020306');
     ctx.fillStyle = face;
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fill();
 
-    // Outer chrome ring
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(203, 213, 225, 0.34)';
-    ctx.beginPath();
-    ctx.arc(cx, cy, R - 2, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Inner subtle ring
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-    ctx.beginPath();
-    ctx.arc(cx, cy, R - 18, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Scale geometry: 250° sweep (145° .. 395°)
-    const aStart = (145 * Math.PI) / 180;
-    const aSweep = (250 * Math.PI) / 180;
+    // Scale geometry matching Volvo XC90 Dynamic: 252° sweep
+    const aStart = (144 * Math.PI) / 180;
+    const aSweep = (252 * Math.PI) / 180;
     const frac = Math.max(0, Math.min(1, value / maxVal));
 
-    // Track arc
-    ctx.lineWidth = 12;
-    ctx.lineCap = 'butt';
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    // Authentic Volvo Performance Crimson translucent swept wedge behind active needle (IMG_4706.jpg)
+    if (frac > 0.01) {
+      const wedge = ctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R - 10);
+      wedge.addColorStop(0, 'rgba(220, 38, 38, 0.0)');
+      wedge.addColorStop(0.55, 'rgba(220, 38, 38, 0.36)');
+      wedge.addColorStop(1, 'rgba(239, 68, 68, 0.72)');
+      ctx.fillStyle = wedge;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, R - 10, aStart, aStart + aSweep * frac);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Double crimson/silver Volvo Dynamic outer bezel rings (IMG_4713.jpg)
+    ctx.lineWidth = 6.5;
+    ctx.strokeStyle = '#c81e1e';
     ctx.beginPath();
-    ctx.arc(cx, cy, R - 28, aStart, aStart + aSweep);
+    ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Active sweep arc
-    ctx.strokeStyle = accentColor;
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255, 160, 160, 0.55)';
     ctx.beginPath();
-    ctx.arc(cx, cy, R - 28, aStart, aStart + aSweep * frac);
+    ctx.arc(cx, cy, R - 8, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Tick marks & numbers
-    const majorCount = isSpeed ? 12 : 8;
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.30)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 1.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Dense crisp Volvo white graduation ticks & bold numerals (0..260 left, 0..7 right)
+    const majorCount = isSpeed ? 13 : 7;
     const minorPerMajor = isSpeed ? 2 : 5;
     const total = majorCount * minorPerMajor;
     ctx.textAlign = 'center';
@@ -1621,67 +1902,97 @@
     for (let i = 0; i <= total; i++) {
       const a = aStart + (aSweep * i) / total;
       const isMajor = i % minorPerMajor === 0;
-      const isRed = !isSpeed && (i / total) >= 0.78;
-      const r1 = R - 16;
-      const r2 = isMajor ? R - 38 : R - 27;
-      ctx.strokeStyle = isRed ? '#ef4444' : (isMajor ? 'rgba(241, 245, 249, 0.86)' : 'rgba(148, 163, 184, 0.44)');
-      ctx.lineWidth = isMajor ? 2.5 : 1.25;
+      const isRed = !isSpeed && (i / total) >= 0.85;
+      const r1 = R - 13;
+      const r2 = isMajor ? R - 34 : R - 24;
+      ctx.strokeStyle = isRed ? '#ef4444' : (isMajor ? '#ffffff' : 'rgba(226, 232, 240, 0.62)');
+      ctx.lineWidth = isMajor ? 2.8 : 1.3;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
       ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
       ctx.stroke();
-      if (isMajor && (isSpeed ? i % (minorPerMajor * 2) === 0 || i === 0 : true)) {
-        const lbl = isSpeed ? String(Math.round((i / total) * maxVal)) : String(Math.round((i / total) * maxVal));
-        const rl = R - 62;
-        ctx.fillStyle = isRed ? '#f87171' : 'rgba(226, 232, 240, 0.84)';
-        ctx.font = '600 18px Inter, -apple-system, sans-serif';
-        ctx.fillText(lbl, cx + Math.cos(a) * rl, cy + Math.sin(a) * rl);
+      if (isMajor && (isSpeed ? (i / minorPerMajor) % 2 === 0 || i === total : true)) {
+        const numVal = isSpeed ? (i / minorPerMajor) * 20 : (i / minorPerMajor);
+        const rl = R - 58;
+        ctx.fillStyle = isRed ? '#f87171' : '#f8fafc';
+        ctx.font = '700 22px Inter, Pretendard, sans-serif';
+        ctx.fillText(String(numVal), cx + Math.cos(a) * rl, cy + Math.sin(a) * rl);
       }
     }
 
-    // Speed limit badge inside speedometer dial
+    // Left dial: RSI red-ring speed limit badge inside lower-left (IMG_4706.jpg)
     if (isSpeed) {
-      const lx = cx + 62, ly = cy - 68;
+      const lx = cx + 70, ly = cy + 92;
       ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#ef4444';
+      ctx.strokeStyle = '#dc2626';
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.arc(lx, ly, 21, 0, Math.PI * 2);
+      ctx.arc(lx, ly, 23, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#0f172a';
-      ctx.font = '800 18px Inter, -apple-system, sans-serif';
+      ctx.font = '800 20px Inter, sans-serif';
       ctx.fillText(String(routeState.limit || 60), lx, ly + 1);
     }
 
-    // Pointer needle (Volvo subtle tapered line)
+    // Right dial: Green (A) Auto Hold + vertical P R N D + lower-right fuel arc (IMG_4706.jpg)
+    if (!isSpeed) {
+      // Green (A) hold icon
+      const ax = cx - 44, ay = cy + 96;
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(ax, ay, 14, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#22c55e';
+      ctx.font = '800 16px Inter, sans-serif';
+      ctx.fillText('A', ax, ay + 1);
+
+      // Vertical P R N D indicator
+      const gx = cx + 62;
+      const gears = ['P', 'R', 'N', 'D'];
+      gears.forEach((g, idx) => {
+        const gy = cy - 42 + idx * 30;
+        ctx.fillStyle = g === 'D' ? '#ffffff' : 'rgba(148, 163, 184, 0.5)';
+        ctx.font = g === 'D' ? '800 22px Inter, sans-serif' : '600 17px Inter, sans-serif';
+        ctx.fillText(g, gx, gy);
+      });
+
+      // Lower-right white fuel arc (0 .. 1/2 .. 1)
+      ctx.strokeStyle = 'rgba(241, 245, 249, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 50, (32 * Math.PI) / 180, (78 * Math.PI) / 180);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 50, (10 * Math.PI) / 180, (32 * Math.PI) / 180);
+      ctx.stroke();
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '700 12px Inter, sans-serif';
+      ctx.fillText('1/2', cx + 108, cy + 162);
+      ctx.fillText('⛽', cx + 56, cy + 138);
+    }
+
+    // Crisp Volvo white needle bar
     const na = aStart + aSweep * frac;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(na);
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.moveTo(R - 46, -3.5);
-    ctx.lineTo(R - 14, 0);
-    ctx.lineTo(R - 46, 3.5);
-    ctx.lineTo(R - 72, 2);
-    ctx.lineTo(R - 72, -2);
-    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    roundRectPath(ctx, R - 68, -3.2, 54, 6.4, 2);
     ctx.fill();
     ctx.restore();
 
     // Center digital readout
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 66px Inter, -apple-system, sans-serif';
-    ctx.fillText(isSpeed ? String(Math.round(value)) : value.toFixed(1), cx, cy - 2);
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 18px Inter, -apple-system, sans-serif';
-    ctx.fillText(isSpeed ? 'km/h' : 'RPM ×1000', cx, cy + 44);
-    if (!isSpeed) {
-      ctx.fillStyle = '#7dd3fc';
-      ctx.font = '800 28px Inter, -apple-system, sans-serif';
-      ctx.fillText('D', cx, cy + 106);
-    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 68px Inter, sans-serif';
+    ctx.fillText(isSpeed ? String(Math.round(value)) : '', cx, cy - 8);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 19px Inter, sans-serif';
+    ctx.fillText(isSpeed ? 'km/h' : '', cx, cy + 40);
+    ctx.restore();
   }
 
   function renderDimCluster() {
@@ -1908,60 +2219,14 @@
       fctx.fillStyle = '#000000';
       fctx.fillRect(0, 0, 640, 384);
 
-      // Left pane: Live TMAP / KakaoNavi / Naver Map (292 x 384 full height, cover fill, zero borders)
+      // Left pane: realistic 3D-perspective Korean map
       const lx = 64, ly = 0, lw = 292, lh = 384;
-      fctx.save();
-      fctx.beginPath();
-      fctx.rect(lx, ly, lw, lh);
-      fctx.clip();
-      const lbg = fctx.createLinearGradient(lx, ly, lx, ly + lh);
-      lbg.addColorStop(0, '#091122'); lbg.addColorStop(1, '#0d1a32');
-      fctx.fillStyle = lbg; fctx.fillRect(lx, ly, lw, lh);
-      fctx.fillStyle = 'rgba(18, 39, 74, 0.9)';
-      fctx.beginPath();
-      fctx.moveTo(lx, ly + 118); fctx.bezierCurveTo(lx + 90, ly + 88, lx + 200, ly + 148, lx + lw, ly + 112);
-      fctx.lineTo(lx + lw, ly + 154); fctx.bezierCurveTo(lx + 200, ly + 184, lx + 90, ly + 128, lx, ly + 162);
-      fctx.closePath(); fctx.fill();
-      fctx.strokeStyle = '#1b2e4d'; fctx.lineWidth = 3.5;
-      for (const gy of [78, 178, 276, 336]) { fctx.beginPath(); fctx.moveTo(lx, ly + gy); fctx.lineTo(lx + lw, ly + gy - 8); fctx.stroke(); }
-      for (const gx of [96, 168, 240]) { fctx.beginPath(); fctx.moveTo(lx + gx, ly); fctx.lineTo(lx + gx + 10, ly + lh); fctx.stroke(); }
-      const rg = fctx.createLinearGradient(lx + 156, ly + lh, lx + 216, ly + 78);
-      rg.addColorStop(0, c1); rg.addColorStop(0.55, c2); rg.addColorStop(1, c3);
-      fctx.strokeStyle = rg; fctx.lineWidth = 8; fctx.lineCap = 'round'; fctx.lineJoin = 'round';
-      fctx.beginPath();
-      fctx.moveTo(lx + 156, ly + lh); fctx.lineTo(lx + 156, ly + 224);
-      fctx.quadraticCurveTo(lx + 156, ly + 206, lx + 178, ly + 204);
-      fctx.lineTo(lx + 212, ly + 198); fctx.quadraticCurveTo(lx + 226, ly + 196, lx + 222, ly + 170);
-      fctx.lineTo(lx + 208, ly + 82); fctx.stroke();
-      fctx.fillStyle = c2; fctx.strokeStyle = '#ffffff'; fctx.lineWidth = 3;
-      fctx.beginPath(); fctx.arc(lx + 156, ly + 292, 10, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
-      // Top turn banner inside visible left opening (shifted inward from left dial feather)
-      fctx.fillStyle = 'rgba(10, 16, 30, 0.88)';
-      roundRectPath(fctx, lx + 74, ly + 26, 200, 48, 10); fctx.fill();
-      fctx.fillStyle = getNav().turnBg;
-      roundRectPath(fctx, lx + 80, ly + 33, 34, 34, 8); fctx.fill();
-      fctx.fillStyle = getNav().turnText; fctx.font = '800 19px Pretendard, sans-serif';
-      fctx.textAlign = 'center'; fctx.textBaseline = 'middle';
-      fctx.fillText(routeState.arrow, lx + 97, ly + 51);
-      fctx.textAlign = 'left'; fctx.fillStyle = '#ffffff'; fctx.font = '800 16px Pretendard, sans-serif';
-      fctx.fillText(routeState.dist.split(' ')[0], lx + 122, ly + 43);
-      fctx.fillStyle = '#bae6fd'; fctx.font = '600 11.5px Pretendard, sans-serif';
-      fctx.fillText(routeState.name.slice(0, 10), lx + 122, ly + 61);
-      // Bottom source & ETA pills inside visible safe band
-      fctx.fillStyle = 'rgba(5, 9, 17, 0.84)';
-      roundRectPath(fctx, lx + 74, ly + lh - 52, 62, 22, 11); fctx.fill();
-      fctx.fillStyle = '#93c5fd'; fctx.font = '700 11px Pretendard, sans-serif'; fctx.textAlign = 'center';
-      fctx.fillText(getNav().short, lx + 105, ly + lh - 40.5);
-      fctx.fillStyle = 'rgba(5, 9, 17, 0.84)';
-      roundRectPath(fctx, lx + 196, ly + lh - 52, 78, 22, 11); fctx.fill();
-      fctx.fillStyle = '#e2e8f0';
-      fctx.fillText(routeState.eta.split(' ')[0] + ' 도착', lx + 235, ly + lh - 40.5);
+      drawRealisticKoreanMap(fctx, lx, ly, lw, lh, false);
       // Subtle 10px edge shadow on right edge of map pane before seam
       const sh = fctx.createLinearGradient(lx + lw - 10, 0, lx + lw, 0);
       sh.addColorStop(0, 'rgba(0,0,0,0)');
-      sh.addColorStop(1, 'rgba(0,0,0,0.38)');
+      sh.addColorStop(1, 'rgba(0,0,0,0.45)');
       fctx.fillStyle = sh; fctx.fillRect(lx + lw - 10, 0, 10, lh);
-      fctx.restore();
 
       // Right pane: (216 x 384, visual center cx=86 -> global 442; right edge fades behind RPM ring)
       const rx = 356, ry = 0, rw = 216, rh = 384, rcx = rx + 86;
@@ -2079,151 +2344,12 @@
       fb.addColorStop(0, 'rgba(0,0,0,0)'); fb.addColorStop(1, '#000000');
       fctx.fillStyle = fb; fctx.fillRect(lx, 362, lw + rw, 22);
     } else if (s.isMap) {
-      const [c1, c2, c3] = getNav().route;
       if (prefs.dimKind !== 2) {
-        const bg = fctx.createLinearGradient(0, 0, 0, 384);
-        bg.addColorStop(0, '#091122');
-        bg.addColorStop(1, '#0d1a32');
-        fctx.fillStyle = bg;
-        fctx.fillRect(0, 0, 640, 384);
-
-        // Han River + parks + urban grid (edge-to-edge 640×384!)
-        fctx.fillStyle = 'rgba(18, 39, 74, 0.9)';
-        fctx.beginPath();
-        fctx.moveTo(0, 118);
-        fctx.bezierCurveTo(180, 74, 420, 148, 640, 108);
-        fctx.lineTo(640, 168);
-        fctx.bezierCurveTo(420, 206, 180, 134, 0, 178);
-        fctx.closePath();
-        fctx.fill();
-
-        fctx.fillStyle = 'rgba(15, 41, 40, 0.56)';
-        roundRectPath(fctx, 40, 206, 128, 86, 16); fctx.fill();
-        roundRectPath(fctx, 468, 214, 134, 96, 18); fctx.fill();
-
-        fctx.strokeStyle = '#1b2e4d';
-        fctx.lineWidth = 4;
-        for (const gy of [78, 198, 274, 336]) {
-          fctx.beginPath(); fctx.moveTo(0, gy); fctx.lineTo(640, gy - 8); fctx.stroke();
-        }
-        for (const gx of [96, 188, 320, 452, 548]) {
-          fctx.beginPath(); fctx.moveTo(gx, 0); fctx.lineTo(gx + 10, 384); fctx.stroke();
-        }
-
-        // Major arterial road
-        fctx.strokeStyle = '#2b446d';
-        fctx.lineWidth = 9;
-        fctx.beginPath(); fctx.moveTo(0, 210); fctx.lineTo(640, 196); fctx.stroke();
-        fctx.beginPath(); fctx.moveTo(316, 0); fctx.lineTo(324, 384); fctx.stroke();
-
-        // Active route polyline
-        const rg = fctx.createLinearGradient(320, 384, 500, 60);
-        rg.addColorStop(0, c1);
-        rg.addColorStop(0.55, c2);
-        rg.addColorStop(1, c3);
-        fctx.strokeStyle = rg;
-        fctx.lineWidth = 11;
-        fctx.lineCap = 'round';
-        fctx.lineJoin = 'round';
-        fctx.beginPath();
-        fctx.moveTo(322, 384);
-        fctx.lineTo(320, 214);
-        fctx.quadraticCurveTo(320, 198, 344, 198);
-        fctx.lineTo(486, 192);
-        fctx.quadraticCurveTo(506, 190, 502, 166);
-        fctx.lineTo(480, 64);
-        fctx.stroke();
-
-        fctx.strokeStyle = 'rgba(224, 242, 254, 0.8)';
-        fctx.lineWidth = 2.5;
-        fctx.setLineDash([7, 11]);
-        fctx.stroke();
-        fctx.setLineDash([]);
-
-        // Vehicle puck centered inside [sx .. sx+sw]
-        const px = 320, py = 266;
-        fctx.fillStyle = 'rgba(49, 130, 246, 0.25)';
-        fctx.beginPath(); fctx.arc(px, py, 22, 0, Math.PI * 2); fctx.fill();
-        fctx.fillStyle = c2;
-        fctx.strokeStyle = '#ffffff';
-        fctx.lineWidth = 3;
-        fctx.beginPath(); fctx.arc(px, py, 13, 0, Math.PI * 2); fctx.fill(); fctx.stroke();
-        fctx.fillStyle = getNav().turnText;
-        fctx.beginPath();
-        fctx.moveTo(px, py - 8); fctx.lineTo(px + 6, py + 6); fctx.lineTo(px, py + 3); fctx.lineTo(px - 6, py + 6);
-        fctx.closePath(); fctx.fill();
+        drawRealisticKoreanMap(fctx, 40, 0, 560, 384, prefs.dimKind !== 1);
       } else {
-        fctx.fillStyle = '#060a14';
+        fctx.fillStyle = '#04060a';
         fctx.fillRect(0, 0, 640, 384);
-      }
-
-      // CarPlay / TMAP Maneuver card inside [sx, sy, sw, sh]
-      if (prefs.dimKind !== 1) {
-        const cardH = prefs.dimKind === 2 ? 112 : 68;
-        const cardY = prefs.dimKind === 2 ? s.sy + Math.floor((s.sh - cardH) / 2) : s.sy;
-        const cardW = s.sw;
-        const cardX = s.sx;
-        fctx.fillStyle = 'rgba(10, 16, 30, 0.9)';
-        fctx.strokeStyle = 'rgba(96, 165, 250, 0.42)';
-        fctx.lineWidth = 2;
-        roundRectPath(fctx, cardX, cardY, cardW, cardH, 16);
-        fctx.fill();
-        fctx.stroke();
-
-        // Turn arrow badge
-        const ico = prefs.dimKind === 2 ? 64 : 44;
-        fctx.fillStyle = getNav().turnBg;
-        roundRectPath(fctx, cardX + 12, cardY + Math.floor((cardH - ico) / 2), ico, ico, 12);
-        fctx.fill();
-        fctx.fillStyle = getNav().turnText;
-        fctx.font = `800 ${prefs.dimKind === 2 ? 36 : 26}px Pretendard, sans-serif`;
-        fctx.textAlign = 'center';
-        fctx.textBaseline = 'middle';
-        fctx.fillText(routeState.arrow, cardX + 12 + ico / 2, cardY + cardH / 2 + 1);
-
-        // Distance + Road text
-        fctx.textAlign = 'left';
-        fctx.fillStyle = '#ffffff';
-        fctx.font = `800 ${prefs.dimKind === 2 ? 32 : 23}px Pretendard, -apple-system, sans-serif`;
-        fctx.fillText(routeState.dist.split(' ')[0], cardX + 12 + ico + 14, cardY + (prefs.dimKind === 2 ? 38 : 25));
-        fctx.fillStyle = '#bae6fd';
-        fctx.font = `600 ${prefs.dimKind === 2 ? 20 : 16}px Pretendard, -apple-system, sans-serif`;
-        const maxTw = cardW - ico - 38;
-        let roadTxt = routeState.name;
-        while (roadTxt.length > 2 && fctx.measureText(roadTxt).width > maxTw) roadTxt = roadTxt.slice(0, -1);
-        if (roadTxt !== routeState.name) roadTxt += '…';
-        fctx.fillText(roadTxt, cardX + 12 + ico + 14, cardY + (prefs.dimKind === 2 ? 76 : 49));
-      }
-
-      // ETA pill at bottom-right of safeArea
-      if (prefs.dimKind === 0) {
-        fctx.font = '700 15px Pretendard, -apple-system, sans-serif';
-        const etaTxt = routeState.eta;
-        const ew = Math.min(s.sw - 8, Math.ceil(fctx.measureText(etaTxt).width) + 22);
-        const ex = s.sx + s.sw - ew;
-        const ey = s.sy + s.sh - 34;
-        fctx.fillStyle = 'rgba(5, 9, 17, 0.88)';
-        fctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-        fctx.lineWidth = 1.5;
-        roundRectPath(fctx, ex, ey, ew, 30, 15);
-        fctx.fill();
-        fctx.stroke();
-        fctx.fillStyle = '#e2e8f0';
-        fctx.textAlign = 'center';
-        fctx.textBaseline = 'middle';
-        fctx.fillText(etaTxt, ex + ew / 2, ey + 15.5);
-
-        // Speed badge at bottom-left of safeArea (tests left-edge clearance for TMAP)
-        const bx = s.sx;
-        const by = s.sy + s.sh - 34;
-        fctx.fillStyle = 'rgba(5, 9, 17, 0.88)';
-        fctx.strokeStyle = 'rgba(96, 165, 250, 0.34)';
-        roundRectPath(fctx, bx, by, 78, 30, 15);
-        fctx.fill();
-        fctx.stroke();
-        fctx.fillStyle = '#93c5fd';
-        fctx.font = '700 13.5px Pretendard, -apple-system, sans-serif';
-        fctx.fillText(getNav().short, bx + 39, by + 15.5);
+        drawRealisticKoreanMap(fctx, 40, 0, 560, 384, true);
       }
     }
 
@@ -2254,133 +2380,79 @@
       }
     }
 
-    // --- Step C: DIMManager.exe 1440×540 Hardware Composite ---
-    ctx.fillStyle = '#05080f';
+    // --- Step C: Authentic Volvo XC90 1440×540 Hardware Composite (IMG_4706.jpg / IMG_4713.jpg) ---
+    ctx.fillStyle = '#030508';
     ctx.fillRect(0, 0, DIM_PANEL_W, DIM_PANEL_H);
     ctx.drawImage(dimDuCanvas, 0, 0, DIM_DU_W, DIM_DU_H, DIM_DU_X, 0, DIM_DU_W * DIM_DU_SCALE, DIM_PANEL_H);
 
-    // Exact Volvo vignette masks over DU1 region
-    const dxL = DIM_DU_X + DIM_DIAL_EDGE_L * DIM_DU_SCALE;
-    const dxR = DIM_DU_X + DIM_DIAL_EDGE_R * DIM_DU_SCALE;
-    const gSide = dimCal.gradSide * DIM_DU_SCALE;
+    // Top & bottom subtle black fade bars matching Volvo DIM frame
+    const topFade = ctx.createLinearGradient(0, 0, 0, 82);
+    topFade.addColorStop(0, '#030508');
+    topFade.addColorStop(0.65, 'rgba(3,5,8,0.88)');
+    topFade.addColorStop(1, 'rgba(3,5,8,0)');
+    ctx.fillStyle = topFade;
+    ctx.fillRect(0, 0, DIM_PANEL_W, 82);
 
-    ctx.fillStyle = '#05080f';
-    ctx.fillRect(0, 0, dxL, DIM_PANEL_H);
-    ctx.fillRect(dxR, 0, DIM_PANEL_W - dxR, DIM_PANEL_H);
-
-    const lg = ctx.createLinearGradient(dxL, 0, dxL + gSide, 0);
-    lg.addColorStop(0, 'rgba(5,8,15,1)');
-    lg.addColorStop(0.55, 'rgba(5,8,15,0.45)');
-    lg.addColorStop(1, 'rgba(5,8,15,0)');
-    ctx.fillStyle = lg;
-    ctx.fillRect(dxL, 0, gSide, DIM_PANEL_H);
-
-    const rg = ctx.createLinearGradient(dxR - gSide, 0, dxR, 0);
-    rg.addColorStop(0, 'rgba(5,8,15,0)');
-    rg.addColorStop(0.45, 'rgba(5,8,15,0.45)');
-    rg.addColorStop(1, 'rgba(5,8,15,1)');
-    ctx.fillStyle = rg;
-    ctx.fillRect(dxR - gSide, 0, gSide, DIM_PANEL_H);
-
-    // Top bar & top feather
-    const tyBar = DIM_TOP_BAR * DIM_DU_SCALE;
-    const gTop = dimCal.gradTop * DIM_DU_SCALE;
-    ctx.fillStyle = 'rgba(5,8,15,1)';
-    ctx.fillRect(0, 0, DIM_PANEL_W, tyBar);
-    const tg = ctx.createLinearGradient(0, tyBar - 2, 0, tyBar + gTop);
-    tg.addColorStop(0, 'rgba(5,8,15,1)');
-    tg.addColorStop(0.5, 'rgba(5,8,15,0.42)');
-    tg.addColorStop(1, 'rgba(5,8,15,0)');
-    ctx.fillStyle = tg;
-    ctx.fillRect(0, tyBar - 2, DIM_PANEL_W, gTop + 2);
-
-    // Bottom bar & bottom feather
-    const byBar = DIM_BOT_BAR * DIM_DU_SCALE;
-    ctx.fillStyle = 'rgba(5,8,15,1)';
-    ctx.fillRect(0, byBar, DIM_PANEL_W, DIM_PANEL_H - byBar);
-    const bg = ctx.createLinearGradient(0, byBar - 30, 0, byBar + 2);
-    bg.addColorStop(0, 'rgba(5,8,15,0)');
-    bg.addColorStop(1, 'rgba(5,8,15,1)');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, byBar - 30, DIM_PANEL_W, 32);
+    const botFade = ctx.createLinearGradient(0, 456, 0, DIM_PANEL_H);
+    botFade.addColorStop(0, 'rgba(3,5,8,0)');
+    botFade.addColorStop(0.45, 'rgba(3,5,8,0.92)');
+    botFade.addColorStop(1, '#030508');
+    ctx.fillStyle = botFade;
+    ctx.fillRect(0, 456, DIM_PANEL_W, DIM_PANEL_H - 456);
 
     // Off message
     if (!s.isGauge && !s.isMap) {
-      ctx.fillStyle = 'rgba(100, 116, 139, 0.85)';
-      ctx.font = '600 22px Pretendard, -apple-system, sans-serif';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+      ctx.font = '600 22px SensusPlayKR, Pretendard, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('표시 꺼짐', DIM_PANEL_W / 2, DIM_PANEL_H / 2);
     }
 
-    // Volvo top status bar & bottom odometer bar
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.94)';
-    ctx.font = '600 22px Inter, -apple-system, sans-serif';
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    ctx.fillText('2.0°C', 474, 24);
-    ctx.textAlign = 'right';
-    ctx.fillText(kstTime(), 966, 24);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.92)';
-    ctx.fillText('T1  248.4 km', 474, 516);
-    ctx.textAlign = 'right';
-    ctx.fillText('64,820 km', 966, 516);
-
-    // Full-size left speedometer & right tachometer (exact 463 DU1 dots clear gap)
+    // Draw opaque Volvo XC90 Dynamic round dials OVER the curved map edges!
     const speedNum = Number(routeState.speed) || 58;
-    const rpmVal = 1.1 + speedNum * 0.013;
-    drawDial(ctx, 232, 270, 228, speedNum, 240, true, '#38bdf8');
-    drawDial(ctx, 1208, 270, 228, rpmVal, 8, false, '#cbd5e1');
+    const rpmVal = 1.1 + speedNum * 0.014;
+    drawDial(ctx, 196, 274, 248, speedNum, 260, true);
+    drawDial(ctx, 1244, 274, 248, rpmVal, 7, false);
 
-    // --- Step D: Diagnostic Guide Overlay (console calibrator toggle) ---
-    if (dimCal.showGuides) {
-      const clr = computeDimClearance();
-      ctx.save();
-      ctx.setLineDash([7, 5]);
-      ctx.lineWidth = 2;
+    // Volvo authentic top status bar (2°C ❄ · low-beam · 3D wireframe car · / \ LKA · 10:42 PM)
+    const ct = getCity();
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 24px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${Math.round(ct.temp)}°C`, 464, 34);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = '600 18px Inter, sans-serif';
+    ctx.fillText('❄', 524, 34);
+    ctx.fillStyle = '#4ade80';
+    ctx.font = '700 18px Inter, sans-serif';
+    ctx.fillText('ED', 572, 34);
+    drawVolvoOverheadCar(ctx, 720, 34);
+    ctx.strokeStyle = 'rgba(241, 245, 249, 0.82)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(812, 46); ctx.lineTo(824, 22); ctx.moveTo(850, 46); ctx.lineTo(838, 22); ctx.stroke();
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(831, 46); ctx.lineTo(831, 22); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'right';
+    ctx.font = '700 24px Inter, sans-serif';
+    ctx.fillText(kstTime12Plain(), 978, 34);
 
-      // Red: hard dial bezel boundary (463 DU1 px)
-      ctx.strokeStyle = 'rgba(248, 113, 113, 0.92)';
-      ctx.beginPath(); ctx.moveTo(dxL, 0); ctx.lineTo(dxL, DIM_PANEL_H); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(dxR, 0); ctx.lineTo(dxR, DIM_PANEL_H); ctx.stroke();
-
-      // Amber: inner feather-free rectangle
-      const sx1 = DIM_DU_X + clr.safe.safeMinX * DIM_DU_SCALE;
-      const sx2 = DIM_DU_X + clr.safe.safeMaxX * DIM_DU_SCALE;
-      const sy1 = clr.safe.safeMinY * DIM_DU_SCALE;
-      const sy2 = clr.safe.safeMaxY * DIM_DU_SCALE;
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
-      ctx.strokeRect(sx1, sy1, sx2 - sx1, sy2 - sy1);
-
-      // Green/Red: active text/UI zone
-      if (clr.active && clr.box) {
-        const bx1 = DIM_DU_X + clr.box.x0 * DIM_DU_SCALE;
-        const bx2 = DIM_DU_X + clr.box.x1 * DIM_DU_SCALE;
-        const by1 = clr.box.y0 * DIM_DU_SCALE;
-        const by2 = clr.box.y1 * DIM_DU_SCALE;
-        ctx.setLineDash([]);
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = clr.isClear ? '#10b981' : '#ef4444';
-        ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
-
-        // Label badge
-        const tag = clr.isClear
-          ? `SAFE · 좌 +${clr.leftClearPx}px · 상 +${clr.topClearPx}px`
-          : `CLIP · 좌 ${clr.leftClearPx}px · 상 ${clr.topClearPx}px`;
-        ctx.font = '700 16px Pretendard, -apple-system, sans-serif';
-        const tw = Math.ceil(ctx.measureText(tag).width) + 20;
-        ctx.fillStyle = clr.isClear ? 'rgba(5, 150, 105, 0.92)' : 'rgba(220, 38, 38, 0.92)';
-        roundRectPath(ctx, (DIM_PANEL_W - tw) / 2, 462, tw, 28, 14);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(tag, DIM_PANEL_W / 2, 476.5);
-      }
-      ctx.restore();
-    }
+    // Volvo authentic bottom odometer & range bar
+    ctx.fillStyle = '#cbd5e1';
+    ctx.textAlign = 'left';
+    ctx.font = '600 20px Inter, sans-serif';
+    ctx.fillText('904 km', 298, 506);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 20px SensusPlayKR, Pretendard, sans-serif';
+    ctx.fillText('위치  ---', 474, 506);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '700 20px Inter, sans-serif';
+    ctx.fillText(`→ ⛽ ${externalRangeKm} km`, 1142, 506);
+    // ZERO debug guide lines rendered!
   }
 
   // --- Subpage Header Helper ---
@@ -2423,36 +2495,56 @@
       : (!hasAlert ? '모든 도어 닫힘' : alerts.length === 1 ? alerts[0].label : `${alerts.length}곳 확인 필요`);
 
     if (isBlank) {
-      const hasBrief = prefs.wantWeather || prefs.wantFuel;
       const d = new Date();
       const wk = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'][d.getDay()];
+      const wxIcon = city.sky.includes('비') ? 'rain' : (city.sky.includes('눈') ? 'snow' : (city.sky.includes('흐림') ? 'cloud' : (city.sky.includes('구름') ? 'partly' : (isDay ? 'sun' : 'moon'))));
+      const wxSrc = `./assets/qml/${wxIcon}${isDay ? '-day' : ''}.png`;
+      const dimModeTxt = !prefs.dimMapOn ? (prefs.dimGauge ? '12.3인치 차량 게이지' : '계기판 연동 대기') : (Number(prefs.dimSplit) === 1 ? '듀얼 분할 · 지도 + 미디어' : (Number(prefs.dimSplit) === 2 ? '듀얼 분할 · 지도 + 차량' : '12.3인치 전체 길안내'));
       return `<div class="lv-home is-blank">
         ${renderAmbientHtml()}
         ${hasAlert ? `<button class="lv-alarm" data-go-page="car"><span class="lv-alarm-dot"></span><span>${esc(statusText)} · 탭하여 확인</span>${ICONS.fwd}</button>` : ''}
-        <div class="lv-blank-hero">
-          <span class="lv-blank-clock js-lv-clock" id="spHomeClock">${kstTime()}</span>
-          <div class="lv-blank-meta">
-            <span class="lv-blank-date">${d.getMonth() + 1}월 ${d.getDate()}일 ${wk}</span>
+        <div class="lv-top-row lv-blank-top">
+          <div class="lv-blank-clock-grp">
+            <span class="lv-clock js-lv-clock" id="spHomeClock">${kstTime()}</span>
+            <span class="lv-blank-date-inline">${d.getMonth() + 1}월 ${d.getDate()}일 ${wk}</span>
+          </div>
+          <div class="lv-blank-top-right">
             <button class="lv-status-btn ${hasTyre ? 'tyre-warn' : ''}" data-go-page="car">
               <span class="lv-status-dot ${hasAlert ? 'warn' : ''}"></span>
-              <span>${esc(statusText)}</span>
+              <span>${esc(hasTyre ? '타이어 점검' : statusText)}</span>
             </button>
+            <button class="lv-gear-btn" data-go-page="setup" data-setup-tab="0" aria-label="설정">${ICONS.gear}</button>
           </div>
-          <button class="lv-gear-btn" style="margin-left:auto;" data-go-page="setup" data-setup-tab="0" aria-label="설정">${ICONS.gear}</button>
         </div>
-        ${hasBrief ? `<div class="lv-blank-brief-grid">
-          ${prefs.wantWeather ? `<button class="lv-blank-brief-card" data-go-page="weather">
-            <div class="top">${ICONS.sun}<span>${esc(city.name)} · 현재 차량 위치</span></div>
-            <div class="val">${city.temp.toFixed(1)}°</div>
-            <div class="sub">${esc(city.sky)} · 미세 ${esc(city.pmText)}</div>
-          </button>` : ''}
-          ${prefs.wantFuel && cheapest ? `<button class="lv-blank-brief-card" data-go-page="fuel">
-            <div class="top">${ICONS.fuel}<span>현재 차량 위치 (GPS)</span></div>
-            <div class="val sm">${esc(cheapest.name)}</div>
-            <div class="sub">${Number(cheapest.distKm).toFixed(1)}km · ${fmtWon(cheapest.price)}</div>
-          </button>` : ''}
-        </div>` : ''}
-        <div class="lv-dual-row" style="margin-top:auto;position:relative;z-index:2;">
+        <div class="lv-blank-dual-hero">
+          <button class="lv-bdh-cell" data-go-page="car">
+            <span class="lv-bdh-k">주행 가능 거리 · 연비</span>
+            <div class="lv-bdh-v"><strong class="tabular-nums">${externalRangeKm}</strong><span>km</span></div>
+            <span class="lv-bdh-sub">평균 ${externalAvgKmL.toFixed(1)} km/L · 실시간 CAN</span>
+          </button>
+          <span class="lv-bdh-sep" aria-hidden="true"></span>
+          <button class="lv-bdh-cell" data-go-page="weather">
+            <div class="lv-bdh-k-row">
+              <span class="lv-bdh-k">현재 위치 날씨 · ${esc(city.name.split(' ')[0])}</span>
+              <img class="lv-bdh-wx-ico" src="${wxSrc}" alt="" />
+            </div>
+            <div class="lv-bdh-v"><strong class="tabular-nums">${Math.round(city.temp)}°</strong><span class="sky">${esc(city.sky)}</span></div>
+            <span class="lv-bdh-sub">미세먼지 ${esc(city.pmText)} · GPS 실시간 기상</span>
+          </button>
+        </div>
+        <div class="lv-blank-brief-grid">
+          <button class="lv-blank-brief-card" data-go-page="fuel">
+            <div class="top"><span>주변 최저가 · 최단 주유소</span><em class="tabular-nums">${cheapest ? `${Number(cheapest.distKm).toFixed(1)} km` : 'GPS'}</em></div>
+            <div class="val sm">${cheapest ? esc(cheapest.name) : '반경 5km 주유소 조회'}</div>
+            <div class="sub">${cheapest ? `${fmtWon(cheapest.price)} · ${esc(fuelLabel)}` : '탭하여 유종별 가격 · 거리 보기'}</div>
+          </button>
+          <button class="lv-blank-brief-card" data-shortcut="wheel">
+            <div class="top"><span>계기판 · 순정 W-HUD</span><i class="lv-brief-dot ${prefs.dimMapOn ? 'on' : ''}"></i></div>
+            <div class="val sm">${dimModeTxt}</div>
+            <div class="sub">${prefs.hudOn ? 'W-HUD 길안내 켜짐' : 'W-HUD 꺼짐'} · 탭하여 설정</div>
+          </button>
+        </div>
+        <div class="lv-dual-row lv-blank-cta">
           <button class="lv-cta-card primary" data-act="open-carplay">
             <div class="lv-cta-text">
               <strong class="lv-cta-title">${primaryTitle}</strong>
@@ -2462,13 +2554,13 @@
           </button>
           <button class="lv-cta-card" data-go-page="car">
             <div class="lv-cta-text">
-              <div class="lv-range-wrap"><strong class="lv-range-num">${externalRangeKm}</strong><span class="lv-range-unit">km</span></div>
-              <span class="lv-cta-sub">주행 가능 · ${externalAvgKmL.toFixed(1)} km/L</span>
+              <strong class="lv-cta-title">내 차 상태</strong>
+              <span class="lv-cta-sub ${hasAlert ? 'warn' : ''}">${hasAlert ? '열림 · 점검 항목 확인' : '도어 · 창문 · 타이어 정상'}</span>
             </div>
             <span class="lv-cta-circle ghost">${ICONS.fwd}</span>
           </button>
         </div>
-        ${prefs.shortcuts.length ? `<div class="lv-bar" style="position:relative;z-index:2;grid-template-columns:repeat(${prefs.shortcuts.length},minmax(0,1fr));">
+        ${prefs.shortcuts.length ? `<div class="lv-bar lv-blank-bar" style="grid-template-columns:repeat(${prefs.shortcuts.length},minmax(0,1fr));">
           ${prefs.shortcuts.map(id => {
             const m = SHORTCUT_META[id];
             const dot = id === 'wheel' && prefs.dimMapOn;
@@ -3532,18 +3624,24 @@
 
   async function qmlSendInput(payload) {
     if (!liveQmlMode) return;
-    try {
-      const r = await fetch('/qml-sim/input', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (r.ok) applyLiveQmlState(await r.json());
-    } catch {}
+    qmlInputChain = qmlInputChain.then(async () => {
+      try {
+        const r = await fetch('/qml-sim/input', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (r.ok) applyLiveQmlState(await r.json());
+      } catch {}
+    });
+    return qmlInputChain;
   }
 
   function attachQmlPointerHandlers(el, isTile, fullOverlay) {
-    let dragging = false;
+    let downPt = null;
+    let downTime = 0;
+    let dragMode = false;
+    let longTimer = null;
     const toLocal = (e) => {
       const rect = el.getBoundingClientRect();
       const vw = 748;
@@ -3566,20 +3664,48 @@
       if (!fullOverlay && !isTile && !inPill(pt)) return;
       e.stopPropagation();
       e.preventDefault();
-      dragging = true;
+      isPointerDown = true;
+      downPt = pt;
+      downTime = Date.now();
+      dragMode = false;
       try { el.setPointerCapture(e.pointerId); } catch {}
-      qmlSendInput({ type: 'down', x: pt.x, y: pt.y });
+      clearTimeout(longTimer);
+      if (!fullOverlay || inPill(pt)) {
+        longTimer = setTimeout(() => {
+          if (downPt && !dragMode) {
+            dragMode = true;
+            qmlSendInput({ type: 'down', x: downPt.x, y: downPt.y });
+          }
+        }, 320);
+      }
     };
     el.onpointermove = (e) => {
-      if (!dragging) return;
+      if (!downPt) return;
       const pt = toLocal(e);
-      qmlSendInput({ type: 'move', x: pt.x, y: pt.y });
+      const dist = Math.hypot(pt.x - downPt.x, pt.y - downPt.y);
+      if (!dragMode && dist > 6) {
+        clearTimeout(longTimer);
+        dragMode = true;
+        qmlSendInput({ type: 'down', x: downPt.x, y: downPt.y });
+      }
+      if (dragMode) qmlSendInput({ type: 'move', x: pt.x, y: pt.y });
     };
     el.onpointerup = (e) => {
-      if (!dragging) return;
-      dragging = false;
+      if (!downPt) return;
+      clearTimeout(longTimer);
       const pt = toLocal(e);
-      qmlSendInput({ type: 'up', x: pt.x, y: pt.y });
+      const wasDrag = dragMode;
+      downPt = null;
+      dragMode = false;
+      isPointerDown = false;
+      if (wasDrag) qmlSendInput({ type: 'up', x: pt.x, y: pt.y });
+      else qmlSendInput({ type: 'tap', x: pt.x, y: pt.y });
+    };
+    el.onpointercancel = () => {
+      clearTimeout(longTimer);
+      downPt = null;
+      dragMode = false;
+      isPointerDown = false;
     };
     el.onwheel = (e) => {
       if (!fullOverlay) return;
@@ -3597,6 +3723,12 @@
       const showCp = liveQmlState.showing || liveQmlState.androidShown;
       const imgSrc = liveQmlImgUrl || `/qml-sim/overlay.png?seq=${liveQmlState.frameSeq}`;
       if (ls === 4 && !showCp) {
+        const existing = document.getElementById('qmlLiveFull');
+        if (existing) {
+          const im = existing.querySelector('img');
+          if (im && im.getAttribute('src') !== imgSrc) im.src = imgSrc;
+          return;
+        }
         vp.innerHTML = `<div class="qml-live-wrap interactive" id="qmlLiveFull">
           <img class="qml-live-img" src="${imgSrc}" alt="실제 Sensus Play QML 화면" draggable="false" />
           <span class="qml-live-badge">실제 QML 1:1 · v2.3.0</span>
@@ -3628,6 +3760,12 @@
         }
         return;
       }
+      const existingTile = document.getElementById('qmlLiveTileInner');
+      if (existingTile) {
+        const im = existingTile.querySelector('img');
+        if (im && im.getAttribute('src') !== imgSrc) im.src = imgSrc;
+        return;
+      }
       const tr = TRACKS[trackIdx];
       vp.innerHTML = `<div class="sensus-oem-home">
         <div class="oem-tile"><span>내비게이션</span><strong>${esc(routeState.name)} · ${esc(routeState.eta)}</strong></div>
@@ -3644,6 +3782,19 @@
       const ti = document.getElementById('qmlLiveTileInner');
       if (ti) attachQmlPointerHandlers(ti, true, true);
       return;
+    }
+
+    if (isPointerDown) { deferredRender = true; return; }
+    if (!vp.dataset.ptrBound) {
+      vp.dataset.ptrBound = '1';
+      vp.addEventListener('pointerdown', () => { isPointerDown = true; });
+      const endPtr = () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        if (deferredRender) { deferredRender = false; renderViewport(); }
+      };
+      window.addEventListener('pointerup', endPtr);
+      window.addEventListener('pointercancel', endPtr);
     }
 
     if (vState === 'tile') vp.innerHTML = renderTile();
@@ -3717,7 +3868,7 @@
         } else if (act === 'calibrate-car') {
           calibrated = true;
           for (const g of Object.keys(carZones)) for (const k of Object.keys(carZones[g])) carZones[g][k] = false;
-          showToast('도어·창문·타이어 기준점이 저장되었습니다.');
+          showVehicleOnlyTip(el, '실제 차량(IHU) 연동 시 CAN 버스 센서 기준점을 저장합니다 (시뮬레이터 초기화 완료).');
         } else if (act === 'toggle-aa') {
           androidOn = !androidOn;
         } else if (act === 'toggle-aa-map') {
@@ -3806,8 +3957,8 @@
     const hudDiagBtn = vp.querySelector('[data-act="hud-diag"]');
     if (hudDiagBtn) {
       hudDiagBtn.onclick = () => {
-        hudDiagMsg = 'USB 진단 완료 · DIMManager 0x6B0DACAB · W-HUD 정상';
-        showToast(hudDiagMsg);
+        hudDiagMsg = '실제 차량(IHU) 연동 시에만 제공 — 차량 USB에 HUD 진단 덤프 생성';
+        showVehicleOnlyTip(hudDiagBtn, hudDiagMsg);
         renderViewport();
       };
     }
@@ -4393,6 +4544,22 @@
           renderDimCluster();
         }
         updateWhudFromCluster();
+      });
+    });
+
+    // 12.3" DIM cluster mode selector pills (synced 2-way with 9" settings & live QML)
+    document.querySelectorAll('[data-dim-mode-pill]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.dimModePill;
+        if (mode === 'gauge') { prefs.dimMapOn = false; prefs.dimGauge = true; prefs.dimSplit = 0; }
+        else if (mode === 'split-music') { prefs.dimMapOn = true; prefs.dimSplit = 1; }
+        else if (mode === 'split-car') { prefs.dimMapOn = true; prefs.dimSplit = 2; }
+        else { prefs.dimMapOn = true; prefs.dimSplit = 0; }
+        savePrefs();
+        if (liveQmlMode) {
+          qmlControl({ dimSplit: prefs.dimSplit, map: prefs.dimMapOn ? 5 : 0 });
+        }
+        syncScreens();
       });
     });
 
