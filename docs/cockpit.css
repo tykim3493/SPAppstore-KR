@@ -2454,11 +2454,11 @@
 .cp-dock-right { display: inline-flex; align-items: center; gap: 6px; }
 /* Mirrors real-car v2.2.1 OpenGL ES 2 76x40 translucent frosted glass HOME_PILL_RGBA */
 .cp-sp-home-pill {
-  height: 26px;
+  height: 24px;
   padding: 0 9px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  background: rgba(18, 24, 38, 0.69);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(18, 24, 38, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: #ffffff;
@@ -2466,7 +2466,7 @@
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 3.5px;
+  gap: 5px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -2475,7 +2475,15 @@
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .cp-sp-home-pill:hover { background: rgba(30, 41, 59, 0.84); border-color: rgba(255, 255, 255, 0.5); }
-.cp-sp-home-pill svg { width: 12px; height: 12px; }
+.cp-sp-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffffff;
+  opacity: 0.92;
+  display: inline-block;
+  flex-shrink: 0;
+}
 .lv-inline-reset {
   margin-left: 6px;
   padding: 2px 8px;
@@ -2819,31 +2827,25 @@
 /* Volvo W-HUD Windshield Optical Projection Preview */
 .whud-preview {
   width: 100%;
-  margin-bottom: 10px;
-  border-radius: 14px;
+  margin-bottom: 7px;
+  border-radius: 11px;
   border: 1px solid rgba(15, 23, 42, 0.12);
   background: linear-gradient(180deg, #0b1019 0%, #05080f 100%);
-  padding: 8px 10px 10px;
+  padding: 6px 8px 7px;
   box-sizing: border-box;
 }
 .whud-top-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
+  justify-content: center;
+  gap: 4px 8px;
   flex-wrap: wrap;
-  margin-bottom: 7px;
-}
-.whud-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #cbd5e1;
-  white-space: nowrap;
+  margin-bottom: 5px;
 }
 .whud-glass {
   position: relative;
-  height: 76px;
-  border-radius: 10px;
+  height: 46px;
+  border-radius: 8px;
   overflow: hidden;
   background:
     radial-gradient(ellipse 68% 90% at 50% 108%, rgba(30, 58, 96, 0.34), transparent 70%),
@@ -2855,7 +2857,7 @@
 }
 .whud-horizon {
   position: absolute;
-  left: 0; right: 0; bottom: 0; height: 22px;
+  left: 0; right: 0; bottom: 0; height: 14px;
   background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
   border-top: 1px solid rgba(148, 163, 184, 0.08);
   pointer-events: none;
@@ -2866,14 +2868,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 36px;
+  gap: 22px;
   width: 100%;
-  padding: 0 28px;
+  padding: 0 16px;
 }
 .whud-speed-grp {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -2881,31 +2883,31 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: #ffffff;
   color: #0f172a;
-  border: 3px solid #dc2626;
-  font-size: 12.5px;
+  border: 2.2px solid #dc2626;
+  font-size: 10px;
   font-weight: 800;
   flex-shrink: 0;
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.22);
 }
 .whud-spd {
-  font-size: 38px;
+  font-size: 25px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
   color: #f4f8ff;
-  text-shadow: 0 0 18px rgba(186, 230, 253, 0.55);
+  text-shadow: 0 0 12px rgba(186, 230, 253, 0.48);
 }
 .whud-turn-grp {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 180px;
-  transition: opacity 0.18s ease;
+  gap: 8px;
+  min-width: 132px;
+  transition: opacity 0.16s ease;
 }
 .whud-turn-grp.idle {
   opacity: 0;
@@ -2915,15 +2917,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 10px rgba(224, 242, 254, 0.5));
+  filter: drop-shadow(0 0 8px rgba(224, 242, 254, 0.45));
 }
-.whud-arrow svg { width: 38px; height: 38px; display: block; }
+.whud-arrow svg { width: 24px; height: 24px; display: block; }
 .whud-sep {
-  width: 2px;
-  height: 36px;
+  width: 1.5px;
+  height: 22px;
   border-radius: 2px;
   background: rgba(244, 248, 255, 0.42);
   flex-shrink: 0;
@@ -2931,49 +2933,39 @@
 .whud-turn-txt {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.1;
   min-width: 0;
 }
 .whud-turn-txt strong {
-  font-size: 22px;
+  font-size: 15.5px;
   font-weight: 700;
   color: #f4f8ff;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  text-shadow: 0 0 14px rgba(186, 230, 253, 0.5);
+  text-shadow: 0 0 10px rgba(186, 230, 253, 0.45);
 }
 .whud-turn-txt span {
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 500;
   color: rgba(224, 242, 254, 0.85);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.whud-engine-tag {
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #7dd3fc;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  border-radius: 999px;
-  padding: 2px 7px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
 .whud-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  justify-content: center;
+  gap: 3.5px;
   margin-top: 0;
 }
 .whud-pill {
-  padding: 2px 7px;
+  padding: 1.5px 6px;
   border-radius: 999px;
   border: 1px solid rgba(148, 163, 184, 0.24);
   background: rgba(255, 255, 255, 0.06);
   color: #cbd5e1;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;

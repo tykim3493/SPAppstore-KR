@@ -430,6 +430,11 @@
   let deferredRender = false;
   let qmlInputChain = Promise.resolve();
   let vehTipTimer = null;
+  const whudExtractCache = new Map();
+  let lastWhudStateKey = '';
+  let lastClusterKey = '';
+  let qmlSettleTimer = null;
+  let prefRenderTimer = null;
 
   function showVehicleOnlyTip(targetEl, msg) {
     let tip = document.getElementById('spVehTooltip');
@@ -603,17 +608,15 @@
     return c;
   }
 
-  function applyWhudUi(res, engineLabel, preset) {
+  function applyWhudUi(res, preset) {
     const grp = document.getElementById('whudTurnGrp');
     const ico = document.getElementById('whudTurnIcon');
     const dst = document.getElementById('whudDist');
     const rd  = document.getElementById('whudRoad');
     const spd = document.getElementById('whudSpeed');
     const lim = document.querySelector('.whud-limit');
-    const tag = document.getElementById('whudEngineTag');
     if (spd) spd.textContent = String(preset.speed || 58);
     if (lim) lim.textContent = String(routeState.limit || 60);
-    if (tag) tag.textContent = engineLabel;
     if (!grp || !ico || !dst || !rd) return;
     if (!prefs.hudOn) {
       grp.classList.add('idle');
@@ -637,6 +640,12 @@
     const preset = WHUD_PRESETS[hudPreset] || WHUD_PRESETS.left;
     const grp = document.getElementById('whudTurnGrp');
     if (!grp) return;
+    const modeTag = liveQmlMode ? 'native' : (spWasm && spWasm.wasm_hud_extract ? 'wasm' : 'preview');
+    const cacheKey = `${modeTag}:${hudPreset}`;
+    if (whudExtractCache.has(cacheKey)) {
+      applyWhudUi(whudExtractCache.get(cacheKey), preset);
+      return;
+    }
     const c = drawWhudTestBannerCanvas(hudPreset);
     if (liveQmlMode) {
       try {
@@ -648,7 +657,8 @@
         });
         if (r.ok) {
           const data = await r.json();
-          return applyWhudUi(data, 'SPHud.dll · Native C', preset);
+          whudExtractCache.set(cacheKey, data);
+          return applyWhudUi(data, preset);
         }
       } catch {}
     }
@@ -667,9 +677,13 @@
         let end = 0; while (end < 24 && raw[end] !== 0) end++;
         distance = spWasmDistDecoder.decode(raw.subarray(0, end));
       }
-      return applyWhudUi({ active, arrow, distance }, 'W-HUD · C/WASM', preset);
+      const data = { active, arrow, distance };
+      whudExtractCache.set(cacheKey, data);
+      return applyWhudUi(data, preset);
     }
-    applyWhudUi({ active: preset.active, arrow: preset.code, distance: preset.dist }, 'W-HUD · Preview', preset);
+    const data = { active: preset.active, arrow: preset.code, distance: preset.dist };
+    whudExtractCache.set(cacheKey, data);
+    applyWhudUi(data, preset);
   }
 
   let routeState = { ...ROUTES.office, key: 'office' };
@@ -1845,12 +1859,8 @@
     ctx.arc(cx, cy, R + 22, 0, Math.PI * 2);
     ctx.fill();
 
-    // Metallic brushed dark face
-    const face = ctx.createRadialGradient(cx, cy - R * 0.2, R * 0.08, cx, cy, R);
-    face.addColorStop(0, '#13161d');
-    face.addColorStop(0.75, '#07090e');
-    face.addColorStop(1, '#020306');
-    ctx.fillStyle = face;
+    // Authentic Volvo XC90 Dynamic matte-black dial interior (IMG_4713.jpg — zero radial red glow smear)
+    ctx.fillStyle = '#05070b';
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fill();
@@ -1859,20 +1869,6 @@
     const aStart = (144 * Math.PI) / 180;
     const aSweep = (252 * Math.PI) / 180;
     const frac = Math.max(0, Math.min(1, value / maxVal));
-
-    // Authentic Volvo Performance Crimson translucent swept wedge behind active needle (IMG_4706.jpg)
-    if (frac > 0.01) {
-      const wedge = ctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R - 10);
-      wedge.addColorStop(0, 'rgba(220, 38, 38, 0.0)');
-      wedge.addColorStop(0.55, 'rgba(220, 38, 38, 0.36)');
-      wedge.addColorStop(1, 'rgba(239, 68, 68, 0.72)');
-      ctx.fillStyle = wedge;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, R - 10, aStart, aStart + aSweep * frac);
-      ctx.closePath();
-      ctx.fill();
-    }
 
     // Double crimson/silver Volvo Dynamic outer bezel rings (IMG_4713.jpg)
     ctx.lineWidth = 6.5;
@@ -2235,29 +2231,32 @@
       fctx.rect(rx, ry, rw, rh);
       fctx.clip();
       if (spMode === 1 || spMode === 3) {
+        // Exact 1:1 preview of upgraded real-car display.c sp_draw_music_reflow() (216x384, ~2.35x larger tight-cropped text)
+        const tr = TRACKS[trackIdx] || TRACKS[0];
         const mbg = fctx.createLinearGradient(rx, ry, rx, ry + rh);
-        mbg.addColorStop(0, '#0f2d21'); mbg.addColorStop(0.55, '#0b1620'); mbg.addColorStop(1, '#070b12');
+        mbg.addColorStop(0, tr.bg || '#0d261d'); mbg.addColorStop(0.58, '#08111a'); mbg.addColorStop(1, '#04060a');
         fctx.fillStyle = mbg; fctx.fillRect(rx, ry, rw, rh);
-        fctx.fillStyle = '#00cd3c';
-        fctx.beginPath(); fctx.arc(rcx - 42, ry + 54, 4.5, 0, Math.PI * 2); fctx.fill();
-        fctx.fillStyle = '#d1fae5'; fctx.font = '800 12.5px Pretendard, sans-serif'; fctx.textAlign = 'left'; fctx.textBaseline = 'middle';
-        fctx.fillText('멜론 · CarPlay', rcx - 32, ry + 54.5);
-        const ag = fctx.createLinearGradient(rcx - 52, ry + 78, rcx + 52, ry + 182);
-        ag.addColorStop(0, '#10b981'); ag.addColorStop(0.5, '#0ea5e9'); ag.addColorStop(1, '#1e293b');
-        fctx.fillStyle = ag; roundRectPath(fctx, rcx - 52, ry + 78, 104, 104, 14); fctx.fill();
-        fctx.fillStyle = 'rgba(255,255,255,0.92)'; fctx.font = '800 28px Pretendard, sans-serif'; fctx.textAlign = 'center';
-        fctx.fillText('♪', rcx, ry + 130);
-        fctx.fillStyle = '#ffffff'; fctx.font = '800 16px Pretendard, sans-serif';
-        fctx.fillText('Supernova', rcx, ry + 214);
-        fctx.fillStyle = '#94a3b8'; fctx.font = '600 12px Pretendard, sans-serif';
-        fctx.fillText('aespa · 실시간 가사', rcx, ry + 236);
-        fctx.fillStyle = 'rgba(255,255,255,0.16)'; roundRectPath(fctx, rcx - 64, ry + 266, 128, 4, 2); fctx.fill();
-        fctx.fillStyle = '#00cd3c'; roundRectPath(fctx, rcx - 64, ry + 266, 79, 4, 2); fctx.fill();
-        fctx.fillStyle = '#cbd5e1'; fctx.font = '700 15px Pretendard, sans-serif';
-        fctx.fillText('⏮', rcx - 42, ry + 306);
-        fctx.fillStyle = '#ffffff'; fctx.beginPath(); fctx.arc(rcx, ry + 305, 17, 0, Math.PI * 2); fctx.fill();
-        fctx.fillStyle = '#061016'; fctx.font = '800 14px Pretendard, sans-serif'; fctx.fillText('❚❚', rcx, ry + 306);
-        fctx.fillStyle = '#cbd5e1'; fctx.font = '700 15px Pretendard, sans-serif'; fctx.fillText('⏭', rcx + 42, ry + 306);
+        // Zone A: 112x112 crisp rounded album art (dx=30, dy=28)
+        const ag = fctx.createLinearGradient(rx + 30, ry + 28, rx + 142, ry + 140);
+        ag.addColorStop(0, tr.glow || '#10b981'); ag.addColorStop(0.55, '#0ea5e9'); ag.addColorStop(1, '#1e293b');
+        fctx.fillStyle = ag; roundRectPath(fctx, rx + 30, ry + 28, 112, 112, 10); fctx.fill();
+        fctx.fillStyle = 'rgba(255,255,255,0.92)'; fctx.font = '800 30px Pretendard, sans-serif'; fctx.textAlign = 'center'; fctx.textBaseline = 'middle';
+        fctx.fillText('♪', rcx, ry + 84);
+        // Zone B1: Tight-cropped, luma-sharpened Song Title (dx=2..170, dy=158..200)
+        fctx.fillStyle = '#ffffff'; fctx.font = '800 22px SensusPlayKR, Pretendard, sans-serif';
+        fctx.fillText(tr.title, rcx, ry + 179, 160);
+        // Zone B2: Tight-cropped Artist Name (dx=6..166, dy=208..244)
+        fctx.fillStyle = '#cbd5e1'; fctx.font = '600 16px SensusPlayKR, Pretendard, sans-serif';
+        fctx.fillText(tr.artist, rcx, ry + 226, 152);
+        // Zone C: CarPlay progress scrubber + timestamps (dx=8..164, dy=274..298)
+        const frac = tr.dur ? Math.max(0.08, Math.min(0.95, mediaSec / tr.dur)) : 0.4;
+        fctx.fillStyle = 'rgba(255,255,255,0.18)'; roundRectPath(fctx, rx + 10, ry + 276, 152, 4, 2); fctx.fill();
+        fctx.fillStyle = '#f8fafc'; roundRectPath(fctx, rx + 10, ry + 276, Math.round(152 * frac), 4, 2); fctx.fill();
+        const fmtSec = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+        fctx.fillStyle = 'rgba(203,213,225,0.85)'; fctx.font = '600 11px Inter, Pretendard, sans-serif';
+        fctx.textAlign = 'left'; fctx.fillText(fmtSec(mediaSec), rx + 10, ry + 294);
+        fctx.textAlign = 'right'; fctx.fillText(fmtSec(tr.dur || 146), rx + 162, ry + 294);
+        fctx.textAlign = 'center';
       } else if (liveQmlMode && liveQmlState) {
         const cKey = `${liveQmlState.carModel}|${liveQmlState.carPaint}|${liveQmlState.dimBg}|${externalRangeKm}|${liveQmlState.weatherShort}|${JSON.stringify(liveQmlState.zones)}`;
         if (cKey !== liveCardKey) {
@@ -2351,6 +2350,19 @@
         fctx.fillRect(0, 0, 640, 384);
         drawRealisticKoreanMap(fctx, 40, 0, 560, 384, true);
       }
+      // Authentic display.c 4-edge black feather_rect_ex (zero hard top/bottom/side cutoff lines)
+      const fl = fctx.createLinearGradient(40, 0, 84, 0);
+      fl.addColorStop(0, '#000000'); fl.addColorStop(1, 'rgba(0,0,0,0)');
+      fctx.fillStyle = fl; fctx.fillRect(40, 0, 44, 384);
+      const fr = fctx.createLinearGradient(556, 0, 600, 0);
+      fr.addColorStop(0, 'rgba(0,0,0,0)'); fr.addColorStop(1, '#000000');
+      fctx.fillStyle = fr; fctx.fillRect(556, 0, 44, 384);
+      const ft = fctx.createLinearGradient(0, 0, 0, 26);
+      ft.addColorStop(0, '#000000'); ft.addColorStop(1, 'rgba(0,0,0,0)');
+      fctx.fillStyle = ft; fctx.fillRect(40, 0, 560, 26);
+      const fb = fctx.createLinearGradient(0, 358, 0, 384);
+      fb.addColorStop(0, 'rgba(0,0,0,0)'); fb.addColorStop(1, '#000000');
+      fctx.fillStyle = fb; fctx.fillRect(40, 358, 560, 26);
     }
 
     // --- Step B: display.c transform onto DU1 640×480 ---
@@ -2386,19 +2398,19 @@
     ctx.drawImage(dimDuCanvas, 0, 0, DIM_DU_W, DIM_DU_H, DIM_DU_X, 0, DIM_DU_W * DIM_DU_SCALE, DIM_PANEL_H);
 
     // Top & bottom subtle black fade bars matching Volvo DIM frame
-    const topFade = ctx.createLinearGradient(0, 0, 0, 82);
+    const topFade = ctx.createLinearGradient(0, 0, 0, 88);
     topFade.addColorStop(0, '#030508');
-    topFade.addColorStop(0.65, 'rgba(3,5,8,0.88)');
+    topFade.addColorStop(0.68, 'rgba(3,5,8,0.92)');
     topFade.addColorStop(1, 'rgba(3,5,8,0)');
     ctx.fillStyle = topFade;
-    ctx.fillRect(0, 0, DIM_PANEL_W, 82);
+    ctx.fillRect(0, 0, DIM_PANEL_W, 88);
 
-    const botFade = ctx.createLinearGradient(0, 456, 0, DIM_PANEL_H);
+    const botFade = ctx.createLinearGradient(0, 452, 0, DIM_PANEL_H);
     botFade.addColorStop(0, 'rgba(3,5,8,0)');
-    botFade.addColorStop(0.45, 'rgba(3,5,8,0.92)');
+    botFade.addColorStop(0.42, 'rgba(3,5,8,0.94)');
     botFade.addColorStop(1, '#030508');
     ctx.fillStyle = botFade;
-    ctx.fillRect(0, 456, DIM_PANEL_W, DIM_PANEL_H - 456);
+    ctx.fillRect(0, 452, DIM_PANEL_W, DIM_PANEL_H - 452);
 
     // Off message
     if (!s.isGauge && !s.isMap) {
@@ -3513,8 +3525,8 @@
           <button class="cp-dock-sq ${cpView === 'cp-phone' ? 'active' : ''} ${activeCall ? 'calling' : ''}" data-cp-view="cp-phone" aria-label="전화">${renderBrandSquircle('phone')}</button>
         </div>
         <div class="cp-dock-right">
-          ${prefs.homePill !== false ? `<button class="cp-sp-home-pill" data-act="back-to-sp" aria-label="Sensus Play 홈으로 이동">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 9.2L10 3l7.2 6.2"/><path d="M5 8.5v7.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8.5"/></svg>
+          ${!liveQmlMode && prefs.homePill !== false ? `<button class="cp-sp-home-pill" data-act="back-to-sp" aria-label="Sensus Play 홈으로 이동">
+            <i class="cp-sp-pill-dot" aria-hidden="true"></i>
             <span>홈</span>
           </button>` : ''}
           <button class="cp-dock-grid" data-cp-view="${cpView === 'cp-apps' ? 'cp-dash' : 'cp-apps'}" aria-label="CarPlay 홈 / 분할 대시보드">
@@ -3602,12 +3614,34 @@
     }
     if (st.lastToast && st.lastToast !== prevToast) showToast(st.lastToast);
     if (st.clickSeq > prevClick && prefs.clickVol > 0) playTactileClick();
-    if (st.frameSeq !== prevFrame) {
+    if (st.frameDataUrl) {
+      liveQmlImgUrl = st.frameDataUrl;
+      renderViewport();
+    } else if (st.frameSeq !== prevFrame) {
       liveQmlImgUrl = `/qml-sim/overlay.png?seq=${st.frameSeq}&t=${Date.now()}`;
       renderViewport();
     }
-    syncScreens();
-    updateWhudFromCluster();
+    const cKey = `${vState}|${phoneMode}|${prefs.ihuGen}|${prefs.theme}|${prefs.accent}|${prefs.carModel}|${prefs.carPaint}|${prefs.dimMapOn}|${prefs.dimSplit}|${prefs.dimKind}|${prefs.dimScale}|${prefs.dimOffsetX}|${prefs.dimOffsetY}|${prefs.dimCarSize}|${prefs.dimBg}|${prefs.dimGauge}|${prefs.hudOn}|${routeState.key}|${routeState.speed}|${trackIdx}|${st.weatherShort || ''}|${JSON.stringify(carZones)}`;
+    if (cKey !== lastClusterKey) {
+      lastClusterKey = cKey;
+      syncScreens();
+    }
+    const wKey = `${liveQmlMode}|${hudPreset}|${prefs.hudOn}|${prefs.dimMapOn}`;
+    if (wKey !== lastWhudStateKey) {
+      lastWhudStateKey = wKey;
+      updateWhudFromCluster();
+    }
+  }
+
+  function scheduleQmlSettleFetch() {
+    clearTimeout(qmlSettleTimer);
+    qmlSettleTimer = setTimeout(async () => {
+      if (!liveQmlMode || isPointerDown) return;
+      try {
+        const r = await fetch('/qml-sim/state?frame=1');
+        if (r.ok) applyLiveQmlState(await r.json());
+      } catch {}
+    }, 150);
   }
 
   async function qmlControl(patch) {
@@ -3618,7 +3652,10 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
       });
-      if (r.ok) applyLiveQmlState(await r.json());
+      if (r.ok) {
+        applyLiveQmlState(await r.json());
+        scheduleQmlSettleFetch();
+      }
     } catch {}
   }
 
@@ -3631,7 +3668,10 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        if (r.ok) applyLiveQmlState(await r.json());
+        if (r.ok) {
+          applyLiveQmlState(await r.json());
+          if (payload.type === 'tap' || payload.type === 'up') scheduleQmlSettleFetch();
+        }
       } catch {}
     });
     return qmlInputChain;
@@ -3730,28 +3770,44 @@
           return;
         }
         vp.innerHTML = `<div class="qml-live-wrap interactive" id="qmlLiveFull">
-          <img class="qml-live-img" src="${imgSrc}" alt="실제 Sensus Play QML 화면" draggable="false" />
-          <span class="qml-live-badge">실제 QML 1:1 · v2.3.0</span>
+          <img class="qml-live-img" src="${imgSrc}" alt="Sensus Play 화면" draggable="false" />
         </div>`;
         const wrap = document.getElementById('qmlLiveFull');
         if (wrap) attachQmlPointerHandlers(wrap, false, true);
         return;
       }
       if (ls === 4 && showCp) {
+        const ovMode = liveQmlState.androidShown ? 'aa' : 'cp';
+        const existingOv = document.getElementById('qmlLiveOverlay');
+        if (existingOv && existingOv.dataset.ovMode === ovMode && vp.dataset.lastCpView === cpView) {
+          const im = existingOv.querySelector('img');
+          if (im && im.getAttribute('src') !== imgSrc) im.src = imgSrc;
+          const hit = existingOv.querySelector('[data-qml-pill-hit="1"]');
+          if (hit && liveQmlState.homePill) {
+            const px = (((liveQmlState.pillX || 564) - 10) / 748) * 100;
+            const py = (((liveQmlState.pillY || 834) - 56) / 856) * 100;
+            const pw = ((liveQmlState.pillW || 76) / 748) * 100;
+            const ph = ((liveQmlState.pillH || 40) / 856) * 100;
+            hit.style.left = `${px}%`; hit.style.top = `${py}%`; hit.style.width = `${pw}%`; hit.style.height = `${ph}%`;
+          }
+          return;
+        }
+        vp.dataset.lastCpView = cpView;
         vp.innerHTML = (liveQmlState.androidShown ? renderAaPreview() : renderCarPlay()) +
-          `<div class="qml-live-wrap" id="qmlLiveOverlay" style="pointer-events:none;">
+          `<div class="qml-live-wrap" id="qmlLiveOverlay" data-ov-mode="${ovMode}" style="pointer-events:none;">
             <img class="qml-live-img" src="${imgSrc}" alt="" draggable="false" />
           </div>`;
         bindViewport(vp);
         const ov = document.getElementById('qmlLiveOverlay');
         if (ov && liveQmlState.homePill) {
           const hit = document.createElement('div');
+          hit.dataset.qmlPillHit = '1';
           const px = (((liveQmlState.pillX || 564) - 10) / 748) * 100;
           const py = (((liveQmlState.pillY || 834) - 56) / 856) * 100;
           const pw = ((liveQmlState.pillW || 76) / 748) * 100;
           const ph = ((liveQmlState.pillH || 40) / 856) * 100;
           hit.style.cssText = `position:absolute;left:${px}%;top:${py}%;width:${pw}%;height:${ph}%;pointer-events:auto;cursor:grab;z-index:50;`;
-          hit.title = '길게 눌러 위치 이동 · 탭하여 홈으로 복귀 (실제 QML)';
+          hit.title = '길게 눌러 위치 이동 · 탭하여 홈으로 복귀';
           ov.appendChild(hit);
           attachQmlPointerHandlers(ov, false, false);
           hit.onpointerdown = ov.onpointerdown;
@@ -3774,8 +3830,7 @@
         <div class="qml-tile-slot" id="qmlLiveTile">
           ${liveQmlState.tileLive ? renderMapSvg() : ''}
           <div class="qml-live-wrap interactive" id="qmlLiveTileInner">
-            <img class="qml-live-img" src="${imgSrc}" alt="실제 4분할 QML" draggable="false" />
-            <span class="qml-live-badge">${liveQmlState.tileLive ? '실제 QML 실시간 미리보기' : '실제 QML 4분할'}</span>
+            <img class="qml-live-img" src="${imgSrc}" alt="4분할 화면" draggable="false" />
           </div>
         </div>
       </div>`;
@@ -3797,6 +3852,12 @@
       window.addEventListener('pointercancel', endPtr);
     }
 
+    const prevScrollEl = vp.querySelector('.lv-sub-scroll');
+    const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+    const prevKey = vp.dataset.viewKey || '';
+    const nextKey = `${vState}|${page}|${setupTab}`;
+    vp.dataset.viewKey = nextKey;
+
     if (vState === 'tile') vp.innerHTML = renderTile();
     else if (vState === 'carplay') vp.innerHTML = (phoneMode === 'android' ? renderAaPreview() : renderCarPlay());
     else if (page === 'weather') vp.innerHTML = renderWeather();
@@ -3811,6 +3872,10 @@
     else if (page === 'waiting') vp.innerHTML = renderWaiting();
     else vp.innerHTML = renderHome();
     bindViewport(vp);
+    if (prevKey === nextKey && prevScrollTop > 0) {
+      const nextScrollEl = vp.querySelector('.lv-sub-scroll');
+      if (nextScrollEl) nextScrollEl.scrollTop = prevScrollTop;
+    }
   }
 
   function bindViewport(vp) {
@@ -3932,8 +3997,16 @@
       el.onclick = () => {
         const k = el.dataset.pref;
         prefs[k] = !prefs[k];
-        savePrefs(); syncScreens(); renderViewport();
+        el.classList.toggle('on', !!prefs[k]);
+        savePrefs();
+        const needsCluster = ['dimMapOn', 'dimGauge', 'hudOn', 'ambientOn', 'welcomeLights'].includes(k);
+        const needsRerender = ['dimMapOn', 'dimGauge', 'hudOn', 'tilePreview', 'homePill', 'fpsBadge', 'wantWeather', 'wantFuel', 'pinchOn'].includes(k);
         if (k === 'hudOn') updateWhudFromCluster();
+        if (needsCluster) requestAnimationFrame(() => syncScreens());
+        if (needsRerender) {
+          clearTimeout(prefRenderTimer);
+          prefRenderTimer = setTimeout(() => renderViewport(), 165);
+        }
       };
     });
     vp.querySelectorAll('[data-pic30]').forEach(el => {
