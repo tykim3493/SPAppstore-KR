@@ -2742,7 +2742,10 @@
 /* Live QtQuick QML Overlay Layer (Admin :4840 real QML 1:1 mode) */
 .qml-live-wrap {
   position: absolute;
-  inset: 0;
+  left: 1.302083%;
+  right: 1.302083%;
+  top: 0;
+  bottom: 0;
   z-index: 40;
   pointer-events: none;
   display: flex;
