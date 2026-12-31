@@ -10,11 +10,11 @@
 - **최신 릴리즈**: https://github.com/tykim3493/SPAppstore-KR/releases/latest
 
 ## 구성 요소
-1. **`Sensus Play` (`0x000000EC` · `0x4F4900EC`, `v2.2.22`)**
+1. **`Sensus Play` (`0x000000EC` · `0x4F4900EC`, `v2.3.0`)**
    - `Lysview` (GPL-2.0) 기반 한국화 통합 대시보드: IHU 3.2(`KoreaDrive.exe`) · IHU 3.0(`SensusPlay30.exe`) 통합 지원, 9인치 전체화면 CarPlay(`748×856 · 60fps`), Android Auto(`SPAuto.exe`·`SPAuto30.exe`, GPL-3.0), 12.3인치 계기판 실시간 지도 및 주행정보 연동
    - 연결 기기에 따른 `CarPlay` ↔ `Android Auto` 메인 카드 자동 전환, 토스·애플 글라스모피즘 UI, 주야간 테마 및 5색 포인트 지원
    - 실시간 날씨·초미세먼지(Open-Meteo HTTPS), 주변 주유소(OpenStreetMap Overpass), 한국형 내장 브라우저(네이버·다음·뉴스·볼보 커뮤니티) 및 8대 주요 도시 원탭 선택
-   - 서브셋 한글 폰트(`SensusPlayKR.ttf`, NanumGothic SIL OFL 1.1) 내장, 전체 통합 소스 공개(`sources/SensusPlay-2.2.22.zip`)
+   - 서브셋 한글 폰트(`SensusPlayKR.ttf`, NanumGothic SIL OFL 1.1) 내장, 전체 통합 소스 공개(`sources/SensusPlay-2.3.0.zip`)
 2. **`Homebrew KR` (`v1.7.0.3` Release · `SPAppstore v1.7.0` 기반)**
    - `tykim3493/SPAppstore-KR` 및 `aaayd/SPAppstore-Repo` 기본 저장소 등록
    - 차량 네트워크 연결 시 설치된 애플리케이션 자동 업데이트 (`Settings`에서 해제 가능)
@@ -28,7 +28,7 @@
 
 ## 라이선스 및 상표 보호 고지
 - **상표 및 브랜드 사용 제한 (Trademark Reservation)**: 코드가 GPL-2.0/PolyForm Noncommercial 라이선스로 공개되어 있더라도 **`SENSUS PLAY`**, **`센서스 플레이`**, 토르의 망치 워드마크·아이콘 및 **`OpenIHU Korea` 공식 배포 채널 인증 배지**는 라이선스 허여 대상이 아닌 `tykim3493 / Pinkpaper`의 고유 브랜드 자산입니다. 포크(Fork) 및 수정본을 재배포할 경우 반드시 위 명칭·로고·공식 채널 표기를 제거하고 비공식 수정본임을 명시해야 합니다.
-- `Sensus Play` (IHU 3.2 `0x000000EC` · IHU 3.0 `0x4F4900EC`, `v2.2.22`): **GPL-2.0** (`sources/SensusPlay-2.2.22.zip`, `Lysview` · `kaamo5/lysviewv2.0` 기반 / `SPAuto.exe`·`SPAuto30.exe` GPL-3.0 / FFmpeg LGPL-2.1+)
+- `Sensus Play` (IHU 3.2 `0x000000EC` · IHU 3.0 `0x4F4900EC`, `v2.3.0`): **GPL-2.0** (`sources/SensusPlay-2.3.0.zip`, `Lysview` · `kaamo5/lysviewv2.0` 기반 / `SPAuto.exe`·`SPAuto30.exe` GPL-3.0 / FFmpeg LGPL-2.1+)
 - `Homebrew KR`: **PolyForm Noncommercial License 1.0.0** (`LICENSE.md`)
   - Required Notice: Copyright (c) 2026 aaayd (https://github.com/aaayd)
   - Required Notice: Copyright (c) 2026 Zephyre195 (https://github.com/Zephyre195)
