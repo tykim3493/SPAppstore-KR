@@ -223,7 +223,7 @@
         autoBoot: r.autoBoot !== false,
         autoCarplay: r.autoCarplay !== false,
         homePill: r.homePill !== false,
-        clickVol: [0, 1, 2, 3].includes(r.clickVol) ? r.clickVol : 2,
+        clickVol: [0, 1, 2, 3].includes(r.clickVol) ? r.clickVol : 0,
         dimMapOn: r.dimMapOn !== false,
         dimKind: [0, 1, 2].includes(r.dimKind) ? r.dimKind : 0, // 0: map+turn, 1: map, 2: turn
         dimFit: r.dimFit === 1 ? 1 : 0, // 0: inward text/safeArea on 100% full map (default), 1: shrink whole frame
@@ -247,7 +247,7 @@
         theme: 'night', lookMode: 0, accent: 1, welcomeLights: true,
         wantWeather: true, wantFuel: true,
         shortcuts: ['wheel', 'fuel', 'naver', 'news', 'web'],
-        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 2, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimOffsetX: 0, dimCarSize: 1, dimBg: 0, dimSplit: 0, carModel: 0, carPaint: 0, dimGauge: true,
+        carplaySize: 'full', autoBoot: true, autoCarplay: true, homePill: true, clickVol: 0, dimMapOn: true, dimKind: 0, dimFit: 0, dimChip: 0, dimScale: 100, dimOffsetY: 0, dimOffsetX: 0, dimCarSize: 1, dimBg: 0, dimSplit: 0, carModel: 0, carPaint: 0, dimGauge: true,
         navProvider: 'tmap', musicProvider: 'melon', cityId: 'seoul', fuelType: 'gasoline',
       };
     }
