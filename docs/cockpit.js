@@ -233,7 +233,7 @@
         dimOffsetX: (r.dimOffsetX !== undefined && Number.isFinite(Number(r.dimOffsetX)) && Number(r.dimOffsetX) >= -36 && Number(r.dimOffsetX) <= 36) ? Math.round(Number(r.dimOffsetX) / 2) * 2 : 0,
         dimCarSize: (r.dimCarSize >= 0 && r.dimCarSize <= 2) ? Number(r.dimCarSize) : 1,
         dimBg: (r.dimBg >= 0 && r.dimBg <= 4) ? Number(r.dimBg) : 0, // 0: 기본, 1: 블랙, 2: 미드나잇, 3: 앰버, 4: 이미지
-        dimSplit: (r.dimSplit >= 0 && r.dimSplit <= 2) ? Number(r.dimSplit) : 0, // 0: 단독 전체, 1: 지도+앱(멜론), 2: 지도+차량정보
+        dimSplit: (r.dimSplit >= 0 && r.dimSplit <= 3) ? Number(r.dimSplit) : 0, // 0: 단독, 1: 뮤직자동, 2: 차량·날씨, 3: 대시보드
         carModel: (typeof r.carModel === 'number' && r.carModel >= 0 && r.carModel <= 4) ? Math.floor(r.carModel) : 0,
         carPaint: (typeof r.carPaint === 'number' && r.carPaint >= 0 && r.carPaint <= 4) ? Math.floor(r.carPaint) : 0,
         dimGauge: r.dimGauge !== false,
@@ -1304,7 +1304,7 @@
         y0 = s.top + 38;
         y1 = s.top + 346;
       }
-      modeLabel = Number(prefs.dimSplit) === 1 ? '분할화면 · 지도+뮤직·앱' : '분할화면 · 지도+차량정보';
+      modeLabel = Number(prefs.dimSplit) === 1 ? '분할화면 · 뮤직자동' : (Number(prefs.dimSplit) === 3 ? '분할화면 · 대시보드 뮤직' : '분할화면 · 차량·날씨');
     } else {
       if (s.isFitShrink || s.isUserZoom) {
         const sb = dimShrinkBox();
@@ -1735,7 +1735,7 @@
       fctx.beginPath();
       fctx.rect(rx, ry, rw, rh);
       fctx.clip();
-      if (spMode === 1) {
+      if (spMode === 1 || spMode === 3) {
         const mbg = fctx.createLinearGradient(rx, ry, rx, ry + rh);
         mbg.addColorStop(0, '#0f2d21'); mbg.addColorStop(0.55, '#0b1620'); mbg.addColorStop(1, '#070b12');
         fctx.fillStyle = mbg; fctx.fillRect(rx, ry, rw, rh);
@@ -2584,11 +2584,12 @@
             <button class="lv-toggle ${prefs.dimMapOn ? 'on' : ''}" data-pref="dimMapOn"></button>
           </div>
           <div class="lv-row">
-            <div class="lv-row-title">계기판 분할화면 <small>좌 내비 · 우 앱/차량</small></div>
+            <div class="lv-row-title">계기판 분할화면 <small>좌 내비 · 우 뮤직/차량</small></div>
             <div class="lv-seg">
-              <button class="${(prefs.dimSplit || 0) === 0 ? 'active' : ''}" data-dim-split="0">단독 전체</button>
-              <button class="${Number(prefs.dimSplit) === 1 ? 'active' : ''}" data-dim-split="1">지도+앱(멜론)</button>
-              <button class="${Number(prefs.dimSplit) === 2 ? 'active' : ''}" data-dim-split="2">지도+차량정보</button>
+              <button class="${(prefs.dimSplit || 0) === 0 ? 'active' : ''}" data-dim-split="0">단독</button>
+              <button class="${Number(prefs.dimSplit) === 1 ? 'active' : ''}" data-dim-split="1">뮤직자동</button>
+              <button class="${Number(prefs.dimSplit) === 2 ? 'active' : ''}" data-dim-split="2">차량·날씨</button>
+              <button class="${Number(prefs.dimSplit) === 3 ? 'active' : ''}" data-dim-split="3">대시보드</button>
             </div>
           </div>
           <div class="lv-row">
