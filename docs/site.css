@@ -915,3 +915,8 @@ footer { padding: 28px 0 42px; border-top: 1px solid var(--hairline); margin-top
   .brand-main, .brand-sub { font-size: 15.5px; letter-spacing: 0.11em; }
   nav a { padding: 0 7px; font-size: 11px; }
 }
+
+/* Keep updates category & date single-line on desktop */
+.t-updates th, .t-updates td:nth-child(1), .t-updates td:nth-child(2), .t-updates td:nth-child(3) {
+  white-space: nowrap;
+}
