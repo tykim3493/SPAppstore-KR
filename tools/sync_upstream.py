@@ -23,6 +23,8 @@ REPO = os.path.dirname(HERE)
 INDEX_PATH = os.path.join(REPO, "spappstore.json")
 CATALOG_PATH = os.path.join(REPO, "docs", "catalog.json")
 README_PATH = os.path.join(REPO, "README.md")
+FEEDBACK_HTML_PATH = os.path.join(REPO, "docs", "feedback.html")
+UPDATES_HTML_PATH = os.path.join(REPO, "docs", "updates.html")
 CONSOLE_STATE_PATH = os.path.join(os.path.dirname(REPO), "console", "state.json")
 PKGS_DIR = os.path.join(REPO, "packages")
 IMGS_DIR = os.path.join(REPO, "images")
@@ -525,6 +527,57 @@ def update_readme(core_components):
     return False
 
 
+def update_feedback_html(core_components):
+    """Keep static fallback #wrAppVer options and adminVerInput placeholder synced in docs/feedback.html."""
+    if not os.path.isfile(FEEDBACK_HTML_PATH) or not isinstance(core_components, dict):
+        return False
+    sp_ver = str((core_components.get("sensusPlay") or {}).get("version") or "").lstrip("vV").strip()
+    found = set()
+    if sp_ver and re.fullmatch(r"\d+\.\d+\.\d+", sp_ver):
+        found.add(sp_ver)
+    if os.path.isfile(UPDATES_HTML_PATH):
+        with open(UPDATES_HTML_PATH, encoding="utf-8") as f:
+            up_html = f.read()
+        for m in re.finditer(r'<span class="app-name[^"]*">\s*v(\d+\.\d+\.\d+)\s*</span>', up_html):
+            found.add(m.group(1))
+    if not found:
+        return False
+    versions = sorted(found, key=parse_semver_tuple, reverse=True)[:14]
+    latest_ver = versions[0]
+
+    with open(FEEDBACK_HTML_PATH, encoding="utf-8") as f:
+        text = f.read()
+    orig = text
+
+    opt_lines = [f'                  <option value="v{latest_ver}">v{latest_ver} (최신)</option>']
+    for v in versions[1:]:
+        opt_lines.append(f'                  <option value="v{v}">v{v}</option>')
+    opt_lines.append('                  <option value="이전 구버전">이전 버전 (구버전)</option>')
+    opt_lines.append('                  <option value="확인 전">확인 전 / 설치 전</option>')
+    select_block = '<select id="wrAppVer" class="fb-input">\n' + "\n".join(opt_lines) + "\n                </select>"
+
+    text, n_sel = re.subn(
+        r'<select id="wrAppVer" class="fb-input">.*?</select>',
+        select_block,
+        text,
+        count=1,
+        flags=re.S,
+    )
+    if sp_ver:
+        text = re.sub(
+            r'(id="adminVerInput"[^>]*placeholder=")반영 버전 \(예: v[^")]+\)(")',
+            rf"\g<1>반영 버전 (예: v{sp_ver})\2",
+            text,
+        )
+
+    if n_sel and text != orig:
+        with open(FEEDBACK_HTML_PATH, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"[done] feedback.html version dropdown synced (latest v{latest_ver}, {len(versions)} versions).")
+        return True
+    return False
+
+
 def main():
     os.makedirs(PKGS_DIR, exist_ok=True)
     os.makedirs(IMGS_DIR, exist_ok=True)
@@ -620,6 +673,7 @@ def main():
     }
     save_json(CATALOG_PATH, catalog)
     update_readme(core_components)
+    update_feedback_html(core_components)
     print(f"[done] Sync complete at {now_kst}: {len(index['apps'])} apps ({updated_count} updated).")
 
 

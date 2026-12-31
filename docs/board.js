@@ -185,7 +185,7 @@
         phoneOs: post.envMeta.phoneOs || '',
         connType: post.envMeta.connType || '',
         connDetail: post.envMeta.connDetail || '',
-        appVer: post.envMeta.appVer || 'v2.2.11',
+        appVer: post.envMeta.appVer || '확인 전',
       };
     }
     const out = { carBase: '', carYearLabel: '', ihuGen: '', phoneOs: '', connType: '', connDetail: '', appVer: '확인 전' };
@@ -235,7 +235,108 @@
     // Link modal target
     linkTarget: 'editor', // 'editor' | 'comment'
     savedRange: null,
+    latestAppVer: (document.querySelector('#wrAppVer option')?.value || 'v2.3.1'),
   };
+
+  function parseSemverTuple(ver) {
+    const parts = String(ver || '').replace(/^[vV]/, '').split('.').map((t) => {
+      const d = t.replace(/\D+/g, '');
+      return d ? Number(d) : 0;
+    });
+    while (parts.length < 3) parts.push(0);
+    return parts.slice(0, 3);
+  }
+
+  function cmpSemverDesc(a, b) {
+    const pa = parseSemverTuple(a);
+    const pb = parseSemverTuple(b);
+    for (let i = 0; i < 3; i += 1) {
+      if (pb[i] !== pa[i]) return pb[i] - pa[i];
+    }
+    return 0;
+  }
+
+  function ensureAppVerOption(ver) {
+    const sel = document.getElementById('wrAppVer');
+    const clean = String(ver || '').trim();
+    if (!sel || !clean) return;
+    if ([...sel.options].some((o) => o.value === clean)) return;
+    const opt = document.createElement('option');
+    opt.value = clean;
+    opt.textContent = clean;
+    const anchor = [...sel.options].find((o) => o.value === '이전 구버전' || o.value === '확인 전') || null;
+    sel.insertBefore(opt, anchor);
+  }
+
+  async function hydrateAppVersionDropdown() {
+    const sel = document.getElementById('wrAppVer');
+    if (!sel) return;
+    const found = new Set();
+    const [catRes, upRes] = await Promise.allSettled([
+      fetch('./catalog.json', { cache: 'no-store' }),
+      fetch('./updates.html', { cache: 'no-store' }),
+    ]);
+
+    let catalogLatest = '';
+    if (catRes.status === 'fulfilled' && catRes.value.ok) {
+      const cat = await catRes.value.json().catch(() => null);
+      const ccVer = cat?.coreComponents?.sensusPlay?.version
+        || (Array.isArray(cat?.apps) ? cat.apps.find((a) => String(a.id || '').toUpperCase() === '0X000000EC')?.version : '');
+      const cleanCc = String(ccVer || '').replace(/^[vV]/, '').trim();
+      if (/^\d+\.\d+\.\d+$/.test(cleanCc)) {
+        catalogLatest = cleanCc;
+        found.add(cleanCc);
+      }
+    }
+
+    if (upRes.status === 'fulfilled' && upRes.value.ok) {
+      const html = await upRes.value.text().catch(() => '');
+      const re = /<span class="app-name[^"]*">\s*v(\d+\.\d+\.\d+)\s*<\/span>/g;
+      let m;
+      while ((m = re.exec(html)) !== null) {
+        found.add(m[1]);
+      }
+    }
+
+    if (!found.size) return;
+    const versions = [...found].sort(cmpSemverDesc).slice(0, 14);
+    const latestNum = catalogLatest && (!versions.length || cmpSemverDesc(catalogLatest, versions[0]) <= 0)
+      ? catalogLatest
+      : versions[0];
+    if (!versions.includes(latestNum)) versions.unshift(latestNum);
+    const latestVer = `v${latestNum}`;
+    const prevValue = sel.value;
+
+    sel.innerHTML = '';
+    versions.slice(0, 14).forEach((v, idx) => {
+      const opt = document.createElement('option');
+      const val = `v${v}`;
+      opt.value = val;
+      opt.textContent = idx === 0 ? `${val} (최신)` : val;
+      sel.appendChild(opt);
+    });
+    const oldOpt = document.createElement('option');
+    oldOpt.value = '이전 구버전';
+    oldOpt.textContent = '이전 버전 (구버전)';
+    sel.appendChild(oldOpt);
+    const unkOpt = document.createElement('option');
+    unkOpt.value = '확인 전';
+    unkOpt.textContent = '확인 전 / 설치 전';
+    sel.appendChild(unkOpt);
+
+    state.latestAppVer = latestVer;
+    const adminVerInput = document.getElementById('adminVerInput');
+    if (adminVerInput) adminVerInput.placeholder = `반영 버전 (예: ${latestVer})`;
+    const wrResolvedVer = document.getElementById('wrResolvedVer');
+    if (wrResolvedVer) wrResolvedVer.placeholder = `반영 버전 (예: ${latestVer})`;
+
+    if (state.editPostId && prevValue) {
+      ensureAppVerOption(prevValue);
+      sel.value = prevValue;
+    } else {
+      sel.value = latestVer;
+    }
+  }
 
   function resolveUrl(u) {
     if (!u) return '';
@@ -1257,7 +1358,9 @@
     document.getElementById('wrPhoneOs').value = '';
     document.getElementById('wrConnType').value = '';
     document.getElementById('wrConnDetail').value = '';
-    document.getElementById('wrAppVer').value = 'v2.2.11';
+    const defVer = state.latestAppVer || document.querySelector('#wrAppVer option')?.value || '확인 전';
+    ensureAppVerOption(defVer);
+    document.getElementById('wrAppVer').value = defVer;
     document.getElementById('wrAuthor').value = state.isAdmin ? '뚜따미' : '';
     document.getElementById('wrAuthor').readOnly = state.isAdmin;
     document.getElementById('wrTitle').value = '';
@@ -1291,7 +1394,9 @@
     document.getElementById('wrPhoneOs').value = env.phoneOs || '';
     document.getElementById('wrConnType').value = env.connType || '';
     document.getElementById('wrConnDetail').value = env.connDetail || '';
-    document.getElementById('wrAppVer').value = env.appVer || 'v2.2.11';
+    const targetVer = env.appVer || state.latestAppVer || '확인 전';
+    ensureAppVerOption(targetVer);
+    document.getElementById('wrAppVer').value = targetVer;
     syncEnvFormUi();
     document.getElementById('wrAuthor').value = post.author || '';
     document.getElementById('wrAuthor').readOnly = true;
@@ -1430,7 +1535,7 @@
       }
       const data = await r.json().catch(() => ({}));
       if (!r.ok || !data.ok) throw new Error(data.error || '저장에 실패했습니다.');
-      await loadPosts();
+      await Promise.all([hydrateAppVersionDropdown(), loadPosts()]);
       await openDetail(data.post.id);
     } catch (e) {
       setMsg(msg, e.message || '오류가 발생했습니다.', 'bad');
@@ -1656,7 +1761,7 @@
       applyAdminUi();
     }
 
-    await loadPosts();
+    await Promise.all([hydrateAppVersionDropdown(), loadPosts()]);
     const pid = new URLSearchParams(location.search).get('post');
     if (pid) openDetail(pid, false);
   })();
