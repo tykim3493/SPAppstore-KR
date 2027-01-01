@@ -1,7 +1,7 @@
 {
   "repo": "tykim3493/SPAppstore-KR",
   "name": "OpenIHU Korea (SPAppstore-KR)",
-  "syncedAtKst": "2027-01-01 08:44 KST",
+  "syncedAtKst": "2027-01-01 09:18 KST",
   "updatedAppsCount": 0,
   "upstreamStoreRelease": {
     "tag": "1.7.0",
@@ -39,8 +39,8 @@
       "ihu": [
         "3.2"
       ],
-      "size": 11283422,
-      "sha256Short": "3792d5152494",
+      "size": 11283388,
+      "sha256Short": "7ed4927164e6",
       "url": "packages/0x000000EC-2.3.1.zip",
       "icon": "images/korea-drive.png"
     },
@@ -54,8 +54,8 @@
       "ihu": [
         "3.0"
       ],
-      "size": 11260751,
-      "sha256Short": "799aaa151fca",
+      "size": 11260749,
+      "sha256Short": "ae8ff08d4c98",
       "url": "packages/0x4F4900EC-2.3.1.zip",
       "icon": "images/korea-drive.png"
     },

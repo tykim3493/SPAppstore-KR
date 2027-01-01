@@ -11,8 +11,8 @@
       "summary": "9인치 전체화면 CarPlay(60fps) · Android Auto · 계기판 실시간 지도 및 한국형 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
       "url": "packages/0x000000EC-2.3.1.zip",
-      "size": 11283422,
-      "sha256": "3792d51524940d58fb03257f598d8de71ab5d4fa8c97064de2c8668ec2dcbbb6",
+      "size": 11283388,
+      "sha256": "7ed4927164e6dc25666ee8bcbbf0a04f7fc013ceaaaf41d6b99f41bab42bed97",
       "ihu": [
         "3.2"
       ],
@@ -26,8 +26,8 @@
       "summary": "IHU 3.0(2016~2018년식) 전용 9인치 전체화면 CarPlay · Android Auto · 계기판 지도 및 한국형 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
       "url": "packages/0x4F4900EC-2.3.1.zip",
-      "size": 11260751,
-      "sha256": "799aaa151fcacd9e928e848145c29af00b6da524354caa2a70b195ea519a7870",
+      "size": 11260749,
+      "sha256": "ae8ff08d4c98bd54a3faa70d31d2487bb5bd310ee5def308c361448e441ba70d",
       "ihu": [
         "3.0"
       ],
