@@ -43,7 +43,7 @@
           <h1>업데이트 내역 및 수록 앱 카탈로그</h1>
           <p>차량 네트워크로 자동 배포되는 버전별 변경 사항과 Homebrew 스토어에서 바로 설치할 수 있는 전체 앱 목록입니다.</p>
         </div>
-        <span class="page-head-meta" data-core-summary>Sensus Play v2.3.4 · Homebrew KR v1.7.0.3 · 2027.01.01</span>
+        <span class="page-head-meta" data-core-summary>Sensus Play v2.3.5 · Homebrew KR v1.7.0.3 · 2027.01.01</span>
       </div>
     </div>
 
@@ -59,7 +59,7 @@
             <div>
               <div class="core-ver-head">
                 <span class="card-kicker">Sensus Play</span>
-                <span class="core-ver-num" data-core-ver="sensusPlay">v2.3.4</span>
+                <span class="core-ver-num" data-core-ver="sensusPlay">v2.3.5</span>
               </div>
               <p class="core-ver-desc">9인치 전체화면·계기판 연동 통합 디스플레이 앱</p>
             </div>
@@ -107,7 +107,7 @@
       <div class="container">
         <div class="sec-head">
           <h2>버전별 업데이트 히스토리</h2>
-          <span class="sec-meta" id="upCountMeta">전체 29개 릴리즈</span>
+          <span class="sec-meta" id="upCountMeta">전체 30개 릴리즈</span>
         </div>
 
         <div class="glass-card" style="margin-bottom:14px;">
@@ -136,6 +136,12 @@
               </tr>
             </thead>
             <tbody id="updatesBody">
+              <tr data-up-cat="core">
+                <td><span class="app-name tabular-nums">v2.3.5</span></td>
+                <td class="tabular-nums">2027.01.01</td>
+                <td><span class="app-cat">긴급 수정 · 무한로딩 해소</span></td>
+                <td>IHU 3.2 · 3.0 시동 및 실행 시 <b>센서스 플레이와 홈브루까지 동반 무한로딩</b>되던 근본 원인 해소: ① <code>click.c</code>에서 <code>QGuiApplication</code> 생성 전 우선순위 250 백그라운드 스레드로 호출되던 <code>QtVictoriaIF::Initialize()</code>를 완전 제거하고 버튼음 스레드를 첫 탭 이후 지연 기동(우선순위 252)으로 전환, ② <code>hud_bridge</code>를 <code>shell_qml_loaded()</code> 이후·선택 활성화 시에만 기동, ③ 차량 GPS(<code>QVICIFLocation</code>)를 첫 프레임 및 12초 안정화 후에만 조회하고 1회 실패 즉시 <code>where-bad</code> 보호 적용, ④ <code>screen_start()</code>에서 <code>libEGL.dll</code> 및 미사용 <code>Uniform2fv</code> 조회를 제거해 <code>v2.2.21</code> 기준 순정 GL 초기화로 복원, ⑤ <code>SPBoot</code>가 <code>QCoreApplication</code> 등록 이후(1.5초 대기 후) 프로세스 스캔·선패치를 시작하도록 교정하고 부팅 3분 내 OTA 직후 홈브루 충돌 방지</td>
+              </tr>
               <tr data-up-cat="core">
                 <td><span class="app-name tabular-nums">v2.3.4</span></td>
                 <td class="tabular-nums">2027.01.01</td>
