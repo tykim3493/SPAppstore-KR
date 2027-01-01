@@ -1,7 +1,7 @@
 {
   "repo": "tykim3493/SPAppstore-KR",
   "name": "OpenIHU Korea (SPAppstore-KR)",
-  "syncedAtKst": "2027-01-01 09:18 KST",
+  "syncedAtKst": "2027-01-01 10:06 KST",
   "updatedAppsCount": 0,
   "upstreamStoreRelease": {
     "tag": "1.7.0",
@@ -10,7 +10,7 @@
   },
   "coreComponents": {
     "sensusPlay": {
-      "version": "2.3.1",
+      "version": "2.3.2",
       "sub": "IHU 3.2 · IHU 3.0 동시 지원"
     },
     "homebrewKr": {
@@ -32,31 +32,31 @@
     {
       "id": "0x000000EC",
       "name": "Sensus Play",
-      "version": "2.3.1",
-      "versionCode": 63,
+      "version": "2.3.2",
+      "versionCode": 64,
       "summary": "9인치 전체화면 CarPlay(60fps) · Android Auto · 계기판 실시간 지도 및 한국형 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
       "ihu": [
         "3.2"
       ],
-      "size": 11283388,
-      "sha256Short": "7ed4927164e6",
-      "url": "packages/0x000000EC-2.3.1.zip",
+      "size": 11287071,
+      "sha256Short": "45c4752e599d",
+      "url": "packages/0x000000EC-2.3.2.zip",
       "icon": "images/korea-drive.png"
     },
     {
       "id": "0x4F4900EC",
       "name": "Sensus Play (IHU 3.0)",
-      "version": "2.3.1",
-      "versionCode": 26,
+      "version": "2.3.2",
+      "versionCode": 27,
       "summary": "IHU 3.0(2016~2018년식) 전용 9인치 전체화면 CarPlay · Android Auto · 계기판 지도 및 한국형 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
       "ihu": [
         "3.0"
       ],
-      "size": 11260749,
-      "sha256Short": "ae8ff08d4c98",
-      "url": "packages/0x4F4900EC-2.3.1.zip",
+      "size": 11263590,
+      "sha256Short": "b79765268647",
+      "url": "packages/0x4F4900EC-2.3.2.zip",
       "icon": "images/korea-drive.png"
     },
     {
