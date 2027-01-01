@@ -607,16 +607,19 @@
         ? `<span class="author-official">${esc(p.author)}</span>`
         : esc(p.author);
 
+      const envSub = !p.pinned ? [p.carModel, p.ihuConn].filter(Boolean).join(' · ') : '';
+
       return `<tr class="fb-row-main ${p.pinned ? 'is-pinned' : ''}" data-post-id="${esc(p.id)}">
         <td class="col-num nowrap">${numCell}</td>
-        <td class="col-st nowrap"><span class="fb-status ${esc(stCls)}">${stFull}</span></td>
-        <td class="col-cat nowrap"><span class="app-name" style="font-size:12.5px;">${esc(p.category)}</span><span class="sub-name">${esc(p.carModel)} · ${esc(p.ihuConn)}</span></td>
+        <td class="col-cat nowrap"><span class="fb-cat-tag">${esc(p.category)}</span></td>
         <td class="col-title">
           <div class="title-line">
             <span class="fb-title-cell">${esc(p.title)}</span>${cmBadge}
             ${badges.length ? `<span class="row-badges">${badges.join('')}</span>` : ''}
           </div>
+          ${envSub ? `<div class="fb-title-sub">${esc(envSub)}</div>` : ''}
         </td>
+        <td class="col-st nowrap"><span class="fb-status ${esc(stCls)}">${stFull}</span></td>
         <td class="col-author nowrap">${authorHtml}</td>
         <td class="col-date nowrap"><span class="tabular-nums">${esc(p.createdAtKst || '')}</span><span class="sub-name tabular-nums">조회 ${p.views || 0}</span></td>
       </tr>`;
