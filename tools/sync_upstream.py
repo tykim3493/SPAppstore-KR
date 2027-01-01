@@ -210,7 +210,7 @@ def ensure_local_korea_drive(index):
         "url": f"packages/{pkg_name}",
         "size": size,
         "sha256": digest,
-        "ihu": ["3.2"],
+        "ihu": ["3.1", "3.2"],
     }
     if os.path.isfile(os.path.join(IMGS_DIR, "korea-drive.png")):
         entry["icon"] = "images/korea-drive.png"

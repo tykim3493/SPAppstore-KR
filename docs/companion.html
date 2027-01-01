@@ -404,7 +404,7 @@
       if (pairCode) pairInput.value = pairCode;
 
       // 5 Volvo showroom front studio profiles (Korean LHD: driver/left side = right side of image)
-      const PAINT_NAMES = ['오닉스 블랙', '크리스탈 화이트', '실버 던', '플래티넘 그레이', '데님 블루'];
+      const PAINT_NAMES = ['오닉스 블랙', '크리스탈 화이트', '실버 던', '플래티넘 그레이', '데님 블루', '오스뮴 그레이'];
       const MODEL_META = [
         { label: 'XC90',      slug: '_xc90' },
         { label: 'XC60',      slug: '_xc60' },
@@ -449,7 +449,7 @@
           const parts = d.split('.');
           if (parts.length >= 7) {
             const carModel = Math.max(0, Math.min(4, parseInt(parts[0], 10) || 0));
-            const carPaint = Math.max(0, Math.min(4, parseInt(parts[1], 10) || 0));
+            const carPaint = Math.max(0, Math.min(5, parseInt(parts[1], 10) || 0));
             const rangeKm = parseInt(parts[2], 10) || 482;
             const avgKmL = (parseInt(parts[3], 10) || 114) / 10;
             const mask = parseInt(parts[4], 16) || 0;
@@ -508,7 +508,7 @@
 
       function renderSnapshot(snap, fuelSummary, hasBackup, backupAt, pendingCount) {
         const m = (typeof snap.carModel === 'number' && snap.carModel >= 0 && snap.carModel <= 4) ? Math.floor(snap.carModel) : 0;
-        const p = (typeof snap.carPaint === 'number' && snap.carPaint >= 0 && snap.carPaint <= 4) ? Math.floor(snap.carPaint) : 0;
+        const p = (typeof snap.carPaint === 'number' && snap.carPaint >= 0 && snap.carPaint <= 5) ? Math.floor(snap.carPaint) : 0;
         const meta = MODEL_META[m] || MODEL_META[0];
         const paintSlug = p > 0 ? `_p${p}` : '';
         const titleEl = document.getElementById('remoteCarTitle');

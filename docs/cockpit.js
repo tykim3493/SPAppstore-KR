@@ -242,7 +242,7 @@
         dimBg: (r.dimBg >= 0 && r.dimBg <= 4) ? Number(r.dimBg) : 0, // 0: 기본, 1: 블랙, 2: 미드나잇, 3: 앰버, 4: 이미지
         dimSplit: (r.dimSplit >= 0 && r.dimSplit <= 3) ? Number(r.dimSplit) : 0, // 0: 단독, 1: 뮤직자동, 2: 차량·날씨, 3: 대시보드
         carModel: (typeof r.carModel === 'number' && r.carModel >= 0 && r.carModel <= 5) ? Math.floor(r.carModel) : 0,
-        carPaint: (typeof r.carPaint === 'number' && r.carPaint >= 0 && r.carPaint <= 4) ? Math.floor(r.carPaint) : 0,
+        carPaint: (typeof r.carPaint === 'number' && r.carPaint >= 0 && r.carPaint <= 5) ? Math.floor(r.carPaint) : 0,
         dimGauge: r.dimGauge !== false,
         navProvider: NAV_PROVIDERS[r.navProvider] ? r.navProvider : 'tmap',
         musicProvider: MUSIC_PROVIDERS[r.musicProvider] ? r.musicProvider : 'melon',
@@ -355,6 +355,7 @@
     { label: '실버 던',         short: '실버',     slug: '_p2', swatch: '#b8c0c9' },
     { label: '플래티넘 그레이', short: '그레이',   slug: '_p3', swatch: '#596069' },
     { label: '데님 블루',       short: '데님 블루', slug: '_p4', swatch: '#283f59' },
+    { label: '오스뮴 그레이',   short: '오스뮴',    slug: '_p5', swatch: '#747c86' },
   ];
   const FRONT_ZONE_PROFILES = [
     // 0: XC90
