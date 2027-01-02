@@ -240,7 +240,7 @@
         dimOffsetX: (r.dimOffsetX !== undefined && Number.isFinite(Number(r.dimOffsetX)) && Number(r.dimOffsetX) >= -36 && Number(r.dimOffsetX) <= 36) ? Math.round(Number(r.dimOffsetX) / 2) * 2 : 0,
         dimCarSize: (r.dimCarSize >= 0 && r.dimCarSize <= 2) ? Number(r.dimCarSize) : 1,
         dimBg: (r.dimBg >= 0 && r.dimBg <= 4) ? Number(r.dimBg) : 0, // 0: 기본, 1: 블랙, 2: 미드나잇, 3: 앰버, 4: 이미지
-        dimSplit: (r.dimSplit >= 0 && r.dimSplit <= 3) ? Number(r.dimSplit) : 0, // 0: 단독, 1: 뮤직자동, 2: 차량·날씨, 3: 대시보드
+        dimSplit: 0,
         carModel: (typeof r.carModel === 'number' && r.carModel >= 0 && r.carModel <= 5) ? Math.floor(r.carModel) : 0,
         carPaint: (typeof r.carPaint === 'number' && r.carPaint >= 0 && r.carPaint <= 5) ? Math.floor(r.carPaint) : 0,
         dimGauge: r.dimGauge !== false,
@@ -2936,12 +2936,6 @@
             </button>`).join('')}
           </div>
         </div>
-        <div class="lv-row">
-          <div class="lv-row-title">버튼 터치음</div>
-          <div class="lv-seg">
-            ${['꺼짐', '작게', '보통', '크게'].map((lbl, i) => `<button class="${prefs.clickVol === i ? 'active' : ''}" data-click-vol="${i}">${lbl}</button>`).join('')}
-          </div>
-        </div>
         <div class="lv-row lv-row-inline">
           <div class="lv-row-info"><strong>웰컴 헤드램프</strong><span>대시보드 진입 시 LED 주간주행등 점등</span></div>
           <button class="lv-toggle ${prefs.welcomeLights ? 'on' : ''}" data-pref="welcomeLights"></button>
@@ -3037,15 +3031,6 @@
           <div class="lv-row lv-row-inline">
             <div class="lv-row-info"><strong>계기판 실시간 지도</strong><span>${prefs.dimMapOn ? '12.3인치 계기판 중앙에 투사 중' : '꺼짐'}</span></div>
             <button class="lv-toggle ${prefs.dimMapOn ? 'on' : ''}" data-pref="dimMapOn"></button>
-          </div>
-          <div class="lv-row">
-            <div class="lv-row-title">계기판 분할화면 <small>좌 내비 · 우 뮤직/차량</small></div>
-            <div class="lv-seg">
-              <button class="${(prefs.dimSplit || 0) === 0 ? 'active' : ''}" data-dim-split="0">단독</button>
-              <button class="${Number(prefs.dimSplit) === 1 ? 'active' : ''}" data-dim-split="1">뮤직자동</button>
-              <button class="${Number(prefs.dimSplit) === 2 ? 'active' : ''}" data-dim-split="2">차량·날씨</button>
-              <button class="${Number(prefs.dimSplit) === 3 ? 'active' : ''}" data-dim-split="3">대시보드</button>
-            </div>
           </div>
           <div class="lv-row">
             <div class="lv-row-title">표시 구성</div>
@@ -3174,7 +3159,7 @@
           <span class="lv-status-badge">정상</span>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>배포 채널 · HUD 연구 진단</strong><span>${esc(hudDiagMsg || '공식 · SPAppstore-KR · v2.3.1')}</span></div>
+          <div class="lv-row-info"><strong>배포 채널 · HUD 연구 진단</strong><span>${esc(hudDiagMsg || '공식 · SPAppstore-KR · v2.3.7')}</span></div>
           <button class="lv-btn-sm" data-act="hud-diag">HUD 진단</button>
         </div>
       </div>`;
