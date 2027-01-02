@@ -6,19 +6,30 @@
     {
       "id": "0x000000EC",
       "name": "Sensus Play",
-      "version": "2.3.7-dev.3",
-      "versionCode": 71,
+      "version": "2.3.7-dev.4",
+      "versionCode": 72,
       "summary": "[DEV 테스트 채널] 9인치 전체화면 CarPlay · 계기판 · 한국형 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
-      "url": "packages/0x000000EC-2.3.7-dev.3.zip",
-      "size": 12853140,
-      "sha256": "8197f4f7f9d84a969d95f5c5c5419643ac8192281152c794277a621e18b0db45",
+      "url": "packages/0x000000EC-2.3.7-dev.4.zip",
+      "size": 12851868,
+      "sha256": "e209b4b5fa8757b387844f221be0ddbd636aa02474e51a96bc94dc2f8552c9f9",
       "ihu": [
         "3.1",
         "3.2"
       ],
       "icon": "images/korea-drive.png",
       "versions": [
+        {
+          "version": "2.3.7-dev.3",
+          "versionCode": 71,
+          "url": "packages/0x000000EC-2.3.7-dev.3.zip",
+          "size": 12853140,
+          "sha256": "8197f4f7f9d84a969d95f5c5c5419643ac8192281152c794277a621e18b0db45",
+          "ihu": [
+            "3.1",
+            "3.2"
+          ]
+        },
         {
           "version": "2.3.7-dev.2",
           "versionCode": 70,
@@ -57,18 +68,28 @@
     {
       "id": "0x4F4900EC",
       "name": "Sensus Play (IHU 3.0)",
-      "version": "2.3.7-dev.3",
-      "versionCode": 34,
+      "version": "2.3.7-dev.4",
+      "versionCode": 35,
       "summary": "[DEV 테스트 채널] IHU 3.0 전용 9인치 전체화면 CarPlay · 계기판 · 대시보드",
       "author": "tykim3493 / OpenIHU-KR",
-      "url": "packages/0x4F4900EC-2.3.7-dev.3.zip",
-      "size": 12841988,
-      "sha256": "8221b3ce169b0a5228647394a44834fa93edaee9b32af45ec7a4c7bc3450ef1b",
+      "url": "packages/0x4F4900EC-2.3.7-dev.4.zip",
+      "size": 12841797,
+      "sha256": "13f3357a699e303e3034e04240b4668ea05ebab4a1426c1d7fbdedf13c86e3d7",
       "ihu": [
         "3.0"
       ],
       "icon": "images/korea-drive.png",
       "versions": [
+        {
+          "version": "2.3.7-dev.3",
+          "versionCode": 34,
+          "url": "packages/0x4F4900EC-2.3.7-dev.3.zip",
+          "size": 12841988,
+          "sha256": "8221b3ce169b0a5228647394a44834fa93edaee9b32af45ec7a4c7bc3450ef1b",
+          "ihu": [
+            "3.0"
+          ]
+        },
         {
           "version": "2.3.7-dev.2",
           "versionCode": 33,
