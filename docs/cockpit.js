@@ -3159,7 +3159,7 @@
           <span class="lv-status-badge">정상</span>
         </div>
         <div class="lv-row lv-row-inline">
-          <div class="lv-row-info"><strong>배포 채널 · HUD 연구 진단</strong><span>${esc(hudDiagMsg || '공식 · SPAppstore-KR · v2.3.7')}</span></div>
+          <div class="lv-row-info"><strong>배포 채널 · HUD 연구 진단</strong><span>${esc(hudDiagMsg || '공식 · SPAppstore-KR · v2.3.8')}</span></div>
           <button class="lv-btn-sm" data-act="hud-diag">HUD 진단</button>
         </div>
       </div>`;
